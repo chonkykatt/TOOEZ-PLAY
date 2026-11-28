@@ -58,7 +58,7 @@ const pickQ = (k, used, boss) => {
 const thumb = (ep, n, mood = 'happy') => `<div class="pthumb">${SC().bg(ep.bg, ep.time)}${ep.boss ? `<div class="pt-mon">${P.mon.svg(ep.boss, 54)}</div>` : ''}<div class="pt-cat">${G().cat(52, SG.look(n), mood)}</div></div>`;
 P.route(/^\/$/, view => {
   const s = S(), g = SG.st(); M().rollQuests(); M().rollLeague(); SG.tryUnlock(true);
-  if (!s.onboard && !Object.keys(s.cards).length && !s.cnt.tok && !SG.doneCount()) return P.go('#/tap/1');
+  if (!s.introShown && !s.onboard && !Object.keys(s.cards).length && !s.cnt.tok && !SG.doneCount()) { s.introShown = 1; P.save(); return P.go('#/tap/1'); }
   const done = SG.doneCount(), pe = SG.pending(), p = SG.prog(), eps = ST().eps, dl = SG.daysLeft(Math.min(done + 1, 30));
   const gifts = (M().questsLeft() ? 1 : 0) + (M().spins() ? 1 : 0) + (M().checkinReady() ? 1 : 0) + (M().pigReady() ? 1 : 0);
   const pct = Math.max(0, Math.min(100, (g.score - 300) / (ST().goal - 300) * 100)), goalPct = (ST().goal - 300) / (990 - 300) * 100;
