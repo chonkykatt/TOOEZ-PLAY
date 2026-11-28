@@ -138,6 +138,8 @@ P.route(/^\/tap\/(\d+)$/, (view, nStr) => {
   /* ---- chạm để tiếp ---- */
   let waiter = null, typing = null;
   const tap = (auto) => new Promise(r => { waiter = r; if (auto) setTimeout(() => { if (waiter === r) { waiter = null; r(); } }, auto); });
+  // tự qua câu sau khi đọc XONG (và ít nhất ms mili giây); chạm thì qua luôn. Trước đây tự qua sau 1,8 giây nên câu dài bị cắt giữa chừng.
+  const tapVoice = ms => new Promise(r => { waiter = r; Promise.all([wait(ms), Promise.race([st.voiceP || Promise.resolve(), wait(15000)])]).then(() => { if (waiter === r) { waiter = null; r(); } }); });
   const onTap = e => { if (e.target.closest('button,a,.vn-panel')) return; if (typing) { typing(); return; } if (waiter) { const w = waiter; waiter = null; P.sfx('tap'); w(); } };
   stage.addEventListener('click', onTap); box.addEventListener('click', onTap);
   const key = e => { if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') { if (!panel.hidden) return; e.preventDefault(); onTap({ target: box }); } };
@@ -170,7 +172,7 @@ P.route(/^\/tap\/(\d+)$/, (view, nStr) => {
     const en = text.includes(' ~ ') ? text.split(' ~ ') : null, c = CAST[who];
     if (who === 'n') { whoEl.hidden = true; box.classList.add('narr'); actors.forEach(a => a.el.classList.remove('talk', 'dim')); }
     else { box.classList.remove('narr'); whoEl.hidden = false; whoEl.textContent = c ? c.name : who; whoEl.className = 'who w-' + who; speak(who, mood); }
-    viEl.hidden = !en; if (en) { viEl.textContent = en[1]; if (voiceOn()) P.audio.say(en[0], (c && c.role) || 'M'); } else if (voiceOn()) P.audio.vi(text, VOICE[who] || VOICE.n);
+    viEl.hidden = !en; st.voiceP = null; if (en) { viEl.textContent = en[1]; if (voiceOn()) st.voiceP = P.audio.say(en[0], (c && c.role) || 'M'); } else if (voiceOn()) st.voiceP = P.audio.vi(text, VOICE[who] || VOICE.n);
     box.classList.toggle('en', !!en); await type(lineEl, en ? en[0] : text);
   };
   const beat = async b => {
@@ -301,7 +303,7 @@ P.route(/^\/tap\/(\d+)$/, (view, nStr) => {
   const main = async res => {
     await wait(350);
     if (res) { Object.assign(st, { score: res.score, conf: res.conf, ok: res.ok || 0, of: res.of || 0 }); hud(); }
-    else { await say('n', `📺 TẬP ${n}: ${ep.t.toUpperCase()}`); await tap(1800); }
+    else { await say('n', `📺 TẬP ${n}: ${ep.t.toUpperCase()}`); await tapVoice(1800); }
     const stage = res ? res.stage : 'b', b = ep.b || [];
     if (stage === 'b') { const i0 = res ? Math.min(res.i, b.length) : 0; b.slice(0, i0).forEach(fastBeat);
       for (let i = i0; i < b.length; i++) { if (st.dead) return; mark('b', i); const r = await beat(b[i]); if (r === 'auto') await tap(1300); else if (r) await tap(); } }
