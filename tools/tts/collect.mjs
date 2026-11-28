@@ -41,7 +41,17 @@ const beat = (b, src) => {
     const en = tx.includes(' ~ ') ? tx.split(' ~ ') : null; return en ? add((CAST[who] && CAST[who].role) || 'M', en[0], src) : addVi(tx, src); }
 };
 const walk = (o, src) => { if (typeof o === 'string') return beat(o, src); if (Array.isArray(o)) return o.forEach(x => walk(x, src)); if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) { if (k === 'ask' && typeof v === 'string') addVi('⚡ ' + v, src); else walk(v, src); } };
-(W.STORY.eps || []).forEach((ep, i) => walk(ep, 'tap' + (i + 1)));
+(W.STORY.eps || []).forEach((ep, i) => {
+  walk(ep, 'tap' + (i + 1));
+  addVi(`📺 TẬP ${i + 1}: ${ep.t.toUpperCase()}`, 'tap' + (i + 1));                 // dòng mở tập (js/story.js)
+  const q = ep.q; if (q && q.n) {                                                     // dòng kết quả thử thách
+    const per = q.k === 'final' ? 6 : q.k === 'boss' ? 5 : 4;
+    for (let of = 1; of <= q.n; of++) for (let ok = 0; ok <= of; ok++) {
+      addVi(`Kết quả: ${ok}/${of} câu đúng - TOEIC của Tooez +${ok * per}`, 'tap-kq');
+      addVi(`Kết quả: ${ok}/${of} câu đúng`, 'tap-kq'); }
+  }
+});
+walk(W.STORY.endings || {}, 'ket');
 
 const list = [...out.values()];
 fs.writeFileSync(OUT, JSON.stringify(list, null, 0));
