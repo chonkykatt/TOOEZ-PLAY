@@ -59,7 +59,10 @@ A.say = (text, role = 'W') => A.play([[role, text]]);
 /* Giọng tiếng Việt cho lời kể và thoại tiếng Việt trong truyện (giọng của máy). Tiếng Anh luôn đi qua A.say, không bao giờ đọc chữ Anh bằng giọng Việt. */
 A.hasVi = () => viVoices.length > 0;
 // chuẩn hóa câu tiếng Việt: PHẢI giống tools/tts/collect.mjs (viText) để ra đúng mã file
-const viText = t => norm(String(t).replace(/[*_#~]/g, '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\bTOEIC\b/gi, 'tô ích').replace(/\bTOOEZ\b/gi, 'Tu-i-đi'));
+const ACR = new Set(['IT', 'CV', 'HR', 'OK', 'ID', 'VIP', 'PDF', 'USB', 'AI', 'KPI', 'CEO', 'PR', 'QR', 'SMS', 'GPS', 'TV']);
+const deCaps = t => { const s = String(t).replace(/[\p{L}]+/gu, w => w.length > 1 && w === w.toUpperCase() && w !== w.toLowerCase() && !ACR.has(w) ? w.toLowerCase() : w);
+  return s.replace(/(^|[.!?:]\s+)(\p{Ll})/gu, (m, a, c) => a + c.toUpperCase()); };
+const viText = t => norm(deCaps(norm(String(t).replace(/[*_#~]/g, '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\bTOEIC\b/gi, 'tô ích').replace(/\bTOOEZ\b/gi, 'Tu-i-di'))));
 const deviceVi = (t, opt, tk) => new Promise(res => {
   if (!('speechSynthesis' in window) || !viVoices.length) return res(false);
   try { const u = new SpeechSynthesisUtterance(t); const v = viVoices.slice().sort((a, b) => (/google|natural|online|linh|an/i.test(b.name) ? 1 : 0) - (/google|natural|online|linh|an/i.test(a.name) ? 1 : 0))[0];
