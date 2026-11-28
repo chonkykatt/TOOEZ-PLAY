@@ -37,7 +37,7 @@ const round = (forceKey) => {
     const cands = P.shuffle([x, ...ds]).map(o => ({ ok: o.id === x.id, big: o.w, small: `${o.ipa || ''} - ${o.pos || ''}`, bio: o.ex ? '“' + ex(o.w, o.ex) + '”' : P.pick(BIOS), say: o.w }));
     return { t: 'voc', key: `voc|${id}|t`, ask: 'Tìm từ tiếng Anh có nghĩa', target: shortVi(x.vi), cands, pair: [x.w, shortVi(x.vi)], ex: `${x.w} = ${x.vi}` }; }
   if (t === 'para') { const x = c.PARA.find(y => y.id === id); if (!x) return null; const ds = P.shuffle(c.PARA.filter(o => o.c !== x.c && o.b !== x.b)).slice(0, 3);
-    const cands = P.shuffle([{ ok: 1, big: x.b }, ...ds.map(o => ({ big: o.b }))]).map(o => ({ ...o, small: 'cách nói khác', bio: P.pick(BIOS) }));
+    const cands = P.shuffle([{ ok: 1, big: x.b }, ...ds.map(o => ({ big: o.b }))]).map(o => ({ ...o, small: '', bio: P.pick(BIOS) }));
     return { t: 'para', key: `para|${id}|t`, ask: 'Người ấy nói', target: '“' + x.a + '”', sub: 'Tìm người nói cùng nghĩa', cands, pair: [x.a, x.b], ex: `“${x.a}” = “${x.b}”` }; }
   if (t === 'p2x') { const x = c.P2.find(y => y.id === id); if (!x) return null;
     const cands = P.shuffle(x.o.map((o, j) => ({ ok: j === x.a, big: o, small: 'câu đáp', role: 'A', bio: P.pick(['Nói chuyện tự nhiên lắm', 'Nghe kỹ giọng mình nha', 'Mình có hợp với câu hỏi không?', 'Đừng nhìn mặt mà bắt hình dong']), flag: j === x.a ? '' : (D().TRAPS[D().trapOf(x.why[j])] || {}).name, why: x.why[j], say: o })));

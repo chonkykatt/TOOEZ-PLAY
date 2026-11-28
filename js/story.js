@@ -84,10 +84,10 @@ P.route(/^\/$/, view => {
       <button class="giftbtn" data-gift>🎁${gifts ? `<i class="badge">${gifts}</i>` : ''}</button>
     </div>
     ${cta}
-    <div class="modes4"><a href="#/tok"><span>📱</span><b>Lướt</b><small>2-3⭐</small></a><a href="#/ghep"><span>💘</span><b>Ghép Đôi</b><small>2-3⭐</small></a><a href="#/an"><span>🕵️</span><b>Phá Án</b><small>6⭐</small></a><a href="#/sua"><span>✉️</span><b>Sửa email</b><small>4⭐</small></a><a href="#/drama"><span>🍵</span><b>Hóng Drama</b><small>8⭐</small></a></div><p class="sg-explain">Câu càng khó, ⭐ càng nhiều. Đủ ⭐ là mở tập mới.</p>${P.ad ? P.ad('home') : ''}
+    <div class="modes4"><a href="#/tok"><span>📱</span><b>Lướt</b><small>2-3⭐</small></a><a href="#/ghep"><span>💘</span><b>Ghép Đôi</b><small>2-3⭐</small></a><a href="#/an"><span>🕵️</span><b>Phá Án</b><small>6⭐</small></a><a href="#/sua"><span>✉️</span><b>Sửa email</b><small>4⭐</small></a><a href="#/drama"><span>🍵</span><b>Hóng Drama</b><small>8⭐</small></a></div><p class="sg-explain">Câu càng khó, ⭐ càng nhiều. Đủ ⭐ là mở tập mới.</p>${P.ad ? P.ad('home') : ''}${P.ttBox ? `<div class="home-tt">${P.ttBox()}</div>` : ''}
     <div class="path">${nodes.join('')}</div>
   </div>`;
-  $('[data-gift]', view).onclick = giftSheet;
+  $('[data-gift]', view).onclick = giftSheet; if (P.ttWire) P.ttWire(view);
   $('[data-pet]', view).onclick = e => { if (e.target.closest('a')) return; const c = e.currentTarget; c.classList.remove('jump'); void c.offsetWidth; c.classList.add('jump'); P.sfx('pop'); };
   const now = $('#sg-now', view); if (now && done > 1) setTimeout(() => now.scrollIntoView({ block: 'center', behavior: 'smooth' }), 250);
   const last = s.league.last; if (last && !last.seen) P.hub.leagueResult(last);

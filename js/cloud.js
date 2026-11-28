@@ -116,6 +116,7 @@ CL.mountCard = async view => {
 /* ---------- giải đấu, bảng xếp hạng, thống kê câu, báo lỗi ---------- */
 CL.myLeague = () => ON ? quiet(async () => { await CL.flush(); return (await CL.session()) ? rpc('my_league') : null; }) : Promise.resolve(null);
 CL.top = mode => ON ? quiet(async () => { await CL.flush(); await CL.session(); return rpc('top_week', { mode: mode || null, lim: 50 }); }) : Promise.resolve(null);
+CL.redeem = code => ON ? quiet(async () => (await CL.ensure()) ? rpc('redeem_code', { p_code: code }) : null) : Promise.resolve(null);
 CL.hardest = () => ON ? quiet(() => rpc('hardest_week', { lim: 6 }), []) : Promise.resolve([]);
 CL.logAnswer = (key, ok) => ON && CL.user ? quiet(() => rpc('log_answer', { qkey: key, ok: !!ok })) : Promise.resolve(null);
 CL.report = (key, reason) => ON ? quiet(async () => (await CL.ensure()) ? rpc('report_question', { qkey: key, reason: reason || null }) : false, false) : Promise.resolve(false);

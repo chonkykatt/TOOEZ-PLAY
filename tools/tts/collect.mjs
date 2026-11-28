@@ -14,7 +14,7 @@ for (const f of ['cards', 'story', 'cases']) vm.runInContext(fs.readFileSync(pat
 const W = ctx.window, C = W.CARDS;
 
 export const norm = t => String(t).replace(/\s+/g, ' ').trim();
-export const viText = t => norm(String(t).replace(/[*_#~]/g, '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, ''));
+export const viText = t => norm(String(t).replace(/[*_#~]/g, '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\bTOEIC\b/gi, 'tô ích').replace(/\bTOOEZ\b/gi, 'Tu-i-đi'));
 const split = t => { const m = norm(t).match(/^\(?([A-D])[).]\s+(.+)$/); return m ? [m[1] + '.', m[2]] : [norm(t)]; };
 const out = new Map();
 const add = (role, text, src) => { for (const p of split(text)) { if (!p || p.length > 600) continue; const k = role + '|' + p; if (!out.has(k)) out.set(k, { role, text: p, src }); } };

@@ -858,3 +858,11 @@ h2.sec{font:800 19px var(--fd);margin:20px 0 4px}
 /* máy tính: thanh điều hướng ở bên trái nên không cần chừa chỗ dưới đáy */
 @media (min-width:900px){#view{padding-bottom:28px}}
 .tt-m small b{display:inline;font:inherit;font-weight:800}
+/* thẻ TikTok ở trang chủ + cột phải máy tính; máy tính vẫn thấy nút "Thêm" */
+.home-tt{margin:14px 0}
+.ttbox.compact .ttcard{flex-direction:column;text-align:center;gap:8px;padding:14px 12px}
+.ttbox.compact .ttcard .btn{width:100%}
+.ttbox.compact .ttcode{flex-direction:column}.ttbox.compact .ttcode .btn{width:100%}
+.adside .ttbox{margin-bottom:14px}
+@media (min-width:900px){.bn .bn-more{display:flex}}
+@media (min-width:1360px){.home-tt{display:none}}

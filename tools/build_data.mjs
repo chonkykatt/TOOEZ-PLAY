@@ -51,7 +51,46 @@ B.filter(i => i.kind === 'mcq' && i.part === 6 && i.src === 'old-p6' && /_{2,}/.
   if (!P5.some(x => x.q === strip(i.prompt))) P5.push({ id: i.id, q: strip(i.prompt), qv: '', o: i.options.map(strip), a: i.answer, ex: strip(i.explain), cat: i.cat || '' }); });
 // Paraphrase thêm: câu viết lại (OUT_PARA) và từ đồng nghĩa Part 7
 vm.runInContext(fs.readFileSync(path.join(OLD, 'data', 'output.js'), 'utf8'), ctx, { filename: 'output' });
-(W.OUT_PARA || []).forEach((x, j) => x.a && x.ok && x.ok[0] && PARA.push({ id: `op-${j}`, a: strip(x.a), b: strip(x.ok[x.ok.length - 1]), c: `op-${j}`, src: 'p7' }));
+(W.OUT_PARA || []).forEach((x, j) => x.a && x.ok && x.ok[0] && PARA.push({ id: `op-${j}`, a: strip(x.a), b: strip(x.ok[0]), c: `op-${j}`, src: 'p7', alt: x.ok.map(strip) }));
+// Gom nhóm nghĩa để câu nhiễu KHÔNG BAO GIỜ đồng nghĩa với đáp án (vd "ahead of schedule" và "earlier than planned" ở hai cặp khác nhau).
+// Hai cặp chung một cụm từ, hoặc cùng một "ý" trong bảng dưới, thì chung nhóm c.
+{
+  const CONCEPT = [
+    ['early', /\b(early|earlier|ahead of|in advance|beforehand|before the deadline|sooner)\b/i],
+    ['late', /\b(delay|delayed|postpone|put off|push(ed)? back|reschedul|running late|behind schedule|later than|until)\b/i],
+    ['ontime', /\b(on time|on schedule|punctual)/i],
+    ['free', /\b(free|complimentary|no (extra )?(cost|charge)|at no)\b/i],
+    ['check', /\b(check|review|go over|look (over|through|into)|inspect|examine|proofread)\b/i],
+    ['cancel', /\b(cancel|call(ed)? off|scrap)/i],
+    ['buy', /\b(buy|bought|purchas|acquir|order(ed)?)\b/i],
+    ['fix', /\b(fix|repair|mend|service)\b/i],
+    ['start', /\b(start|begin|commence|launch|kick off|open)/i],
+    ['end', /\b(end|finish|terminat|expire|conclude|wrap up|close)/i],
+    ['up', /\b(increase|rise|rose|raise|boost|go up|went up|grow|expand|soar|skyrocket)/i],
+    ['down', /\b(decrease|decline|fall|fell|drop|go down|went down|reduc|cut)/i],
+    ['hold', /\b(hold|held|host|organi[sz]e|take place|happen)/i],
+    ['manage', /\b(manag|supervis|oversee|in charge|run(s)?\b|responsible|accountable)/i],
+    ['tell', /\b(tell|inform|notify|announce|reveal|disclose|let .* know)/i],
+    ['must', /\b(require|mandatory|compulsory|obligatory|must)\b/i],
+    ['famous', /\b(famous|renowned|well-known|known)\b/i],
+    ['near', /\b(near|nearby|close to|next to|beside|adjacent|walking distance)\b/i],
+    ['broken', /\b(broken|out of order|not working|out of service)\b/i],
+    ['forbid', /\b(ban|prohibit|forbid|not allowed)/i],
+    ['agree', /\b(approv|authori[sz]|sign(ed)? off|okay|accept)/i],
+    ['refuse', /\b(reject|refuse|turn(ed)? down|declin)/i],
+    ['send', /\b(submit|send in|hand in|turn in)\b/i],
+    ['staff', /\b(employee|staff|worker|personnel)/i],
+    ['stock', /\b(out of stock|sold out|unavailable|back order)/i],
+  ];
+  const root = {}; const find = x => root[x] === x ? x : (root[x] = find(root[x])); const join = (a, b) => { root[find(a)] = find(b); };
+  const phrases = x => [x.a, x.b, ...(x.alt || [])].join(',').toLowerCase().split(/[,\/…;]|\.\.\.|\bor\b/).map(t => t.replace(/[“”"'.!?]/g, '').trim()).filter(t => t.length > 2);
+  const own = {};
+  PARA.forEach(x => { root[x.id] = x.id; });
+  PARA.forEach(x => { const all = phrases(x);
+    all.forEach(ph => { if (own[ph]) join(x.id, own[ph]); else own[ph] = x.id; });
+    CONCEPT.forEach(([k, re]) => { if (all.some(ph => re.test(ph))) { const key = '#' + k; if (own[key]) join(x.id, own[key]); else own[key] = x.id; } }); });
+  PARA.forEach(x => { x.c = find(x.id); delete x.alt; });
+}
 // Trắc nghiệm bẫy (MCQ): chỉ lấy câu có nội dung tiếng Anh thật, KHÔNG lấy câu mà ngữ cảnh tiếng Việt lộ đáp án (p1case) hay câu hỏi phân loại (qtype, radar, scanq...)
 const MCQ = [];
 const vi = /[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i;

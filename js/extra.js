@@ -42,7 +42,7 @@ P.ad = (slot, opt = {}) => {
 // cột quảng cáo bên phải trên màn máy tính rộng
 const side = document.createElement('aside'); side.className = 'adside'; side.setAttribute('aria-label', 'Quảng cáo');
 document.body.appendChild(side);
-const sideNow = () => { side.innerHTML = P.ad('side', { i: Math.floor(Date.now() / 6e4) }); };
+const sideNow = () => { side.innerHTML = P.ttBox(true) + P.ad('side', { i: Math.floor(Date.now() / 6e4) }); P.ttWire(side); };
 
 /* ================= THANH ĐIỀU HƯỚNG: chấm đỏ mèo đói ================= */
 const navDots = () => { const hungry = M().food() < 40; $$('.meo-dot').forEach(d => d.hidden = !hungry); };
@@ -63,24 +63,37 @@ P.route(/^\/them$/, view => {
     <div class="mtiles">${tile('#/meo', '🐟', 'Cho mèo ăn', f < 40 ? '⚠️ Tooez đang đói!' : `No ${f}%`, f < 40 ? 'hot' : '')}${tile('#/shop', '🛍️', 'Cửa hàng', 'Đồ mặc, cá, khiên')}
       ${tile('#/nv', '🎯', 'Nhiệm vụ', `${s.quests.list.filter(q => q.done).length}/3 xong hôm nay`)}${tile('#/giai', '🏆', 'Giải đấu tuần', P.cloud && P.cloud.on ? 'Đấu người thật' : `Hạng ${M().rank()}/10`)}${tile('#/bxh', '📊', 'Bảng xếp hạng', 'Top tuần, top từng trò')}
       ${tile('#/toi', '😺', 'Tôi', 'Hồ sơ, cài đặt')}${tile('#/ghep/cap', '💞', 'Bộ sưu tập cặp', 'Các cặp đã ghép')}</div>
-    <div class="mlbl">Tooez trên TikTok</div>
-    <div class="ttcard"><div class="tt-ic">♪</div><div class="tt-m"><b>${esc(tt.handle || '@tooez')}</b><small>Video mẹo TOEIC mỗi ngày. Cuối video có <b>mã bí mật</b> đổi quà trong web.</small></div>
-      <a class="btn pri" data-follow href="${esc(safeUrl(tt.url))}" target="_blank" rel="noopener">${tr.follow ? 'Xem kênh' : `Theo dõi +${tt.followReward || 50}🪙`}</a></div>
-    <form class="ttcode" data-code><input name="c" maxlength="20" autocomplete="off" autocapitalize="characters" placeholder="Nhập mã từ video TikTok" aria-label="Mã từ video TikTok"><button class="btn pri">Đổi quà</button></form>
-    <p class="small faint">Đã đổi ${Object.keys(tr.used || {}).length} mã.</p>
+    <div class="mlbl">Tooez trên TikTok</div>${P.ttBox()}
     ${P.ad('more')}</div>`;
-  $('[data-follow]', view).onclick = () => { const s2 = S(); s2.tt = s2.tt || {}; if (!s2.tt.follow) { s2.tt.follow = P.day(); M().give({ c: tt.followReward || 50 }); P.save(); P.toast(`Cảm ơn bạn đã theo dõi! +${tt.followReward || 50}🪙`); } };
-  $('[data-code]', view).onsubmit = e => { e.preventDefault(); redeem(e.target.c.value, () => P.render()); };
+  P.ttWire(view);
 });
 
 /* ================= TIKTOK: mã bí mật + câu hỏi trong video ================= */
-const redeem = (raw, done) => {
-  const code = String(raw || '').toUpperCase().replace(/\s+/g, ''); if (!code) return;
-  const h = cyrb53('tt|' + code).toString(36), hit = (TT().codes || []).find(x => x.h === h), s = S(); s.tt = s.tt || {}; s.tt.used = s.tt.used || {};
+/* thẻ "Tooez trên TikTok" (dùng ở menu Thêm, trang chủ, cột phải máy tính) */
+P.ttBox = (compact) => { const tt = TT(), tr = S().tt || {};
+  return `<div class="ttbox ${compact ? 'compact' : ''}"><div class="ttcard"><div class="tt-ic">♪</div><div class="tt-m"><b>${esc(tt.handle || '@tooez')}</b><small>Video mẹo TOEIC mỗi ngày. Cuối video có <b>mã bí mật</b> đổi quà trong web.</small></div>
+      <a class="btn pri" data-follow href="${esc(safeUrl(tt.url))}" target="_blank" rel="noopener">${tr.follow ? 'Xem kênh' : `Theo dõi +${tt.followReward || 50}🪙`}</a></div>
+    <form class="ttcode" data-code><input name="c" maxlength="20" autocomplete="off" autocapitalize="characters" placeholder="Nhập mã từ video" aria-label="Mã từ video TikTok"><button class="btn pri">Đổi quà</button></form></div>`; };
+P.ttWire = root => {
+  $$('[data-follow]', root).forEach(a => a.onclick = () => { const tt = TT(), s2 = S(); s2.tt = s2.tt || {}; if (!s2.tt.follow) { s2.tt.follow = P.day(); M().give({ c: tt.followReward || 50 }); P.save(); P.toast(`Cảm ơn bạn đã theo dõi! +${tt.followReward || 50}🪙`); } });
+  $$('[data-code]', root).forEach(f => f.onsubmit = e => { e.preventDefault(); const inp = e.target.c; redeem(inp.value, () => { inp.value = ''; }); });
+};
+// đổi mã: có máy chủ thì hỏi máy chủ (mã do chủ web thêm ở Supabase → bảng tiktok_codes), không có thì dò danh sách trong data/ads.js
+const prize = (r, done) => { M().give({ c: r.c || 0, fish: r.fish || 0 }); P.save(); P.sfx('chest'); P.buzz([30, 30, 60]);
+  P.sheet(`<div class="chest open">${P.art('love', 140)}<h2>Mã TikTok hợp lệ!</h2><p>${r.c ? `+${r.c} 🪙` : ''}${r.c && r.fish ? ' - ' : ''}${r.fish ? `+${r.fish} 🐟` : ''}</p><button class="btn pri wide" data-close>Tuyệt!</button></div>`, { cls: 'center', onClose: done }); };
+let redeeming = false;
+const redeem = async (raw, done) => {
+  const code = String(raw || '').toUpperCase().replace(/\s+/g, ''); if (!code || redeeming) return;
+  const s = S(); s.tt = s.tt || {}; s.tt.used = s.tt.used || {};
+  if (P.cloud && P.cloud.on) { redeeming = true; P.toast('Đang kiểm tra mã...', 900);
+    const r = await P.cloud.redeem(code); redeeming = false;
+    if (r && r.ok) { s.tt.used[code] = P.day(); return prize({ c: r.coins, fish: r.fish }, done); }
+    const why = r && r.why; if (why !== 'wrong' && why !== 'used' && why !== 'limit') { /* máy chủ lỗi: thử danh sách trong web */ } else {
+      P.sfx('bad'); return P.toast(why === 'used' ? 'Mã này bạn đổi rồi 😼 Chờ video sau nha!' : why === 'limit' ? 'Thử nhiều quá rồi, mai thử lại nha' : 'Mã không đúng. Xem lại cuối video nha 👀'); } }
+  const h = cyrb53('tt|' + code).toString(36), hit = (TT().codes || []).find(x => x.h === h);
   if (!hit) { P.sfx('bad'); P.toast('Mã không đúng. Xem lại cuối video nha 👀'); return; }
   if (s.tt.used[h]) { P.toast('Mã này bạn đổi rồi 😼 Chờ video sau nha!'); return; }
-  s.tt.used[h] = P.day(); M().give(hit.reward || { c: 50 }); P.save(); P.sfx('chest'); P.buzz([30, 30, 60]);
-  P.sheet(`<div class="chest open">${P.art('love', 140)}<h2>Mã TikTok hợp lệ!</h2><p>${esc(M().rewardText(hit.reward || { c: 50 }))}${(hit.reward || {}).fish ? ` - ${hit.reward.fish} 🐟` : ''}</p><button class="btn pri wide" data-close>Tuyệt!</button></div>`, { cls: 'center', onClose: done });
+  s.tt.used[h] = P.day(); const rw = hit.reward || { c: 50 }; prize({ c: rw.c, fish: rw.fish }, done);
 };
 P.route(/^\/ma\/([\w-]+)$/, (view, code) => { P.go('#/them'); setTimeout(() => redeem(code), 300); });
 // link trong video: #/v/<khóa câu> → mở Lướt, câu đó lên đầu
