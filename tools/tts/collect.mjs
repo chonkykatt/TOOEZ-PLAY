@@ -1,0 +1,49 @@
+// TOOEZ Play - gom MỌI câu web sẽ đọc to (vai + câu) để tạo giọng Google Chirp 3 HD trước, giống web TOOEZ cũ.
+// Chạy: node tools/tts/collect.mjs [tools/tts/lines.json]
+// Ra file: [{ role, text, src }]. Vai VI = tiếng Việt (lời kể, thoại tiếng Việt trong Truyện).
+// Quy tắc chuẩn hóa câu PHẢI giống js/audio.js (norm, viText, split "A. câu"), nếu không mã file sẽ lệch.
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const OUT = process.argv[2] || path.join(ROOT, 'tools/tts/lines.json');
+const ctx = { window: {} }; ctx.window.window = ctx.window; vm.createContext(ctx);
+for (const f of ['cards', 'story', 'cases']) vm.runInContext(fs.readFileSync(path.join(ROOT, 'data', f + '.js'), 'utf8'), ctx, { filename: f });
+const W = ctx.window, C = W.CARDS;
+
+export const norm = t => String(t).replace(/\s+/g, ' ').trim();
+export const viText = t => norm(String(t).replace(/[*_#~]/g, '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, ''));
+const split = t => { const m = norm(t).match(/^\(?([A-D])[).]\s+(.+)$/); return m ? [m[1] + '.', m[2]] : [norm(t)]; };
+const out = new Map();
+const add = (role, text, src) => { for (const p of split(text)) { if (!p || p.length > 600) continue; const k = role + '|' + p; if (!out.has(k)) out.set(k, { role, text: p, src }); } };
+const addVi = (text, src) => { const t = viText(text); if (t && t.length <= 600 && /[a-zà-ỹđ]/i.test(t)) { const k = 'VI|' + t; if (!out.has(k)) out.set(k, { role: 'VI', text: t, src }); } };
+
+// ---- thẻ câu hỏi
+C.P2.forEach(x => { add('Q', x.q, 'p2'); x.o.forEach(o => add('W', o, 'p2-opt')); });
+C.P1.forEach(x => add('M', x.s, 'p1'));
+C.SND.forEach(x => add(x.role || 'W', x.w, 'snd'));
+C.VOC.forEach(x => add('W', x.w, 'voc'));
+C.SC.forEach(s => s.lines.forEach(([r, t]) => add(r, t, 'sc')));
+(C.MCQ || []).filter(x => x.how === 'nghe').forEach(x => add('W', x.ctx, 'mcq'));
+(W.CASES || []).forEach(s => s.lines.forEach(([r, t]) => add(r, t, 'case')));
+
+// ---- Truyện: đi hết mọi chuỗi trong dữ liệu, đọc từng nhịp như js/story.js
+const CAST = W.STORY.cast || {};
+const beat = (b, src) => {
+  if (typeof b !== 'string') return;
+  let m;
+  if ((m = b.match(/^\?!?\w+\|(.+)$/s))) return beat(m[1], src);
+  if ((m = b.match(/^#mail:([^|]*)\|([^|]*)\|(.*)$/s))) return addVi(`Email từ ${m[1]}. ${m[3]}`, src);
+  if ((m = b.match(/^#(?:chat:[^|]*|me)\|(.*)$/s))) { const en = m[1].includes(' ~ ') ? m[1].split(' ~ ') : null; return en ? add('W', en[0], src) : addVi(m[1], src); }
+  if ((m = b.match(/^(\w+)(?::\w+)?\|(.*)$/s))) { const who = m[1], tx = m[2]; if (who === 'tag') return;
+    const en = tx.includes(' ~ ') ? tx.split(' ~ ') : null; return en ? add((CAST[who] && CAST[who].role) || 'M', en[0], src) : addVi(tx, src); }
+};
+const walk = (o, src) => { if (typeof o === 'string') return beat(o, src); if (Array.isArray(o)) return o.forEach(x => walk(x, src)); if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) { if (k === 'ask' && typeof v === 'string') addVi('⚡ ' + v, src); else walk(v, src); } };
+(W.STORY.eps || []).forEach((ep, i) => walk(ep, 'tap' + (i + 1)));
+
+const list = [...out.values()];
+fs.writeFileSync(OUT, JSON.stringify(list, null, 0));
+const by = {}; list.forEach(x => { const s = x.src.replace(/\d+$/, ''); by[s] = by[s] || { n: 0, chars: 0 }; by[s].n++; by[s].chars += x.text.length; });
+console.log(list.length, 'câu ·', list.reduce((a, x) => a + x.text.length, 0), 'ký tự'); console.table(by);

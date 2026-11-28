@@ -44,7 +44,7 @@ const build = key => {
       return { t, key, lines: [['Q', x.q]], sub: x.q, subv: x.qv, opts: x.o.map((o, j) => ({ tx: o, why: x.why[j] || '' })), a: x.a, ex: x.ex, ask: 'Câu đáp nào hợp?' }; }
     if (t === 'p1') { const k = D().make(key); if (!k) return null; return { t, key, bin: 1, truth: k.truth, img: k.img, lines: k.lines, sub: k.ans, subv: k.ansv, right: k.right, ex: k.why, trap: k.trap, ask: 'Câu này tả đúng tranh không?' }; }
     if (t === 'snd') { const x = c.SND.find(y => y.id === id); if (!x) return null; const opts = P.shuffle(x.o.map((o, j) => ({ tx: o, ok: j === x.a })));
-      return { t, key: `snd|${id}|${x.a}`, lines: [[x.role || 'W', x.o[x.a]]], opts, a: opts.findIndex(o => o.ok), ex: x.ex, ask: 'Bạn nghe thấy từ nào?', nosub: 1 }; }
+      return { t, key: `snd|${id}|${x.a}`, lines: [[x.role || 'W', x.w || x.o[x.a]]], opts, a: opts.findIndex(o => o.ok), ex: x.ex, ask: 'Bạn nghe thấy từ nào?', nosub: 1 }; }
     if (t === 'para') { const x = c.PARA.find(y => y.id === id); if (!x) return null; const pool = P.shuffle(c.PARA.filter(o => o.c !== x.c && o.b !== x.b)).slice(0, 2);
       const opts = P.shuffle([{ tx: x.b, ok: 1 }, ...pool.map(o => ({ tx: o.b }))]); return { t, key: `para|${id}|t`, said: x.a, opts, a: opts.findIndex(o => o.ok), ex: `“${x.a}” = “${x.b}”`, ask: 'Đáp án sẽ viết thế nào?' }; }
     if (t === 'voc') { const x = c.VOC.find(y => y.id === id); if (!x) return null; const right = shortVi(x.vi);
