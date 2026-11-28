@@ -6,7 +6,7 @@ const S = () => P.S(), M = () => P.meta, G = () => P.game, CL = () => P.cloud;
 const SO = (P.social = {});
 const cat = (look, size = 34) => { const l = look || {}; try { return G().cat(size, l.equip || {}, 'happy', l.skin || 'cam'); } catch (e) { return G().cat(size, {}, 'happy'); } };
 const COINS = r => [200, 140, 100, 70, 50][r - 1] || (r <= 10 ? 30 : 10);
-const row = (x, i, cls = '') => `<div class="lbr ${x.me ? 'me' : ''} ${cls}"><span class="lbn">${i <= 3 ? ['🥇', '🥈', '🥉'][i - 1] : i}</span><span class="lbname">${cat(x.look)}<span>${esc(x.name)}${x.me ? ' <em>(bạn)</em>' : ''}</span></span><b>${P.fmt(x.xp)}⭐</b></div>`;
+const row = (x, i, cls = '') => `<div class="lbr ${x.me ? 'me' : ''} ${cls}"><span class="lbn">${i <= 3 ? ['🥇', '🥈', '🥉'][i - 1] : i}</span><span class="lbname">${cat(x.look)}<span>${esc(x.name)}${x.me ? ' <em>(bạn)</em>' : ''}</span></span><b>${P.fmt(x.xp)} ⭐</b></div>`;
 const loading = (view, title) => { view.innerHTML = `<div class="page">${M().topbar()}<h1>${title}</h1><div class="card center muted">Đang tải bảng...</div></div>`; };
 
 /* ---------- giải đấu tuần (nhóm 20 người cùng hạng) ---------- */

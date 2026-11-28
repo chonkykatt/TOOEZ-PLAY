@@ -854,3 +854,4 @@ h2.sec{font:800 19px var(--fd);margin:20px 0 4px}
 .page > .btn.big,.page > a.btn.big{margin-top:14px}
 .page > .card + .btn,.page > .card + a.btn,.page > .hqs + .btn{margin-top:14px}
 .lbn{font-size:18px}
+.lbn{font-size:22px;line-height:1}
