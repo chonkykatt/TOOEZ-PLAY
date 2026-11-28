@@ -31,7 +31,7 @@ P.route(/^\/an\/([\w.-]+)$/, (view, id) => {
     <div class="clue"></div></div>`;
   const tape = $('.tape', view), clue = $('.clue', view), pb = $('[data-play]', view);
   const play = async () => { if (playing) return; plays++; if (plays > 1) P.toast('🔁 Nghe lại: −1⭐ thưởng vụ này', 1200); playing = true; tape.classList.add('on'); pb.textContent = '⏸ Đang phát...';
-    await P.audio.play(x.lines); playing = false; tape.classList.remove('on'); pb.textContent = '🔁 Nghe lại (−1⭐)'; if (!started) { started = true; showClue(); } };
+    await P.audio.play(x.lines); playing = false; tape.classList.remove('on'); pb.textContent = '🔁 Nghe lại -1⭐'; if (!started) { started = true; showClue(); } };
   pb.onclick = play;
   const showClue = () => {
     if (dead) return; const q = x.qs[qi]; if (!q) return finish();

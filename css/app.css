@@ -220,7 +220,7 @@ body.tokmode{background:#0B0820}body.tokmode #view{max-width:none;padding:0}
 .cnext{position:absolute;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom));z-index:3;text-align:center;font:700 12px var(--f);opacity:.75}
 .cprog{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.2);z-index:4}.cprog i{display:block;height:100%;width:0;background:#fff}
 .tapplay{position:absolute;inset:0;z-index:6;display:grid;place-items:center;background:rgba(11,8,32,.6);font:800 22px var(--fd);cursor:pointer}
-.clip h2.mt{font:800 26px/1.25 var(--fd);margin:0}.clip p.mb{font-size:17px;max-width:360px;margin:0;opacity:.92}
+.clip h2.ctitle{font:800 26px/1.25 var(--fd);margin:0}.clip p.cbody{font-size:17px;max-width:360px;margin:0;opacity:.92}
 .bigchest{font-size:120px;background:none;border:0;cursor:pointer;animation:wobble 1s infinite}.bigchest.open{animation:none}
 .k-chal .btn,.k-end .btn{width:auto;padding-left:28px;padding-right:28px}
 @media (min-width:700px){.cmain{padding-right:90px}}
@@ -672,7 +672,7 @@ body.tokmode{overflow:hidden;height:100dvh}
 /* clip đặc biệt */
 .k-meme .cmain .art,.k-chal .cmain .art,.k-end .cmain .art{max-width:130px;max-height:130px}
 .k-meme .cmain svg,.k-chal .cmain svg,.k-end .cmain svg{max-width:130px;max-height:130px}
-.clip h2.mt{font-size:22px}
+.clip h2.ctitle{font-size:22px}
 .bigchest{font-size:96px;line-height:1;padding:8px;flex:none}
 .ear{font-size:64px;line-height:1}
 .p1img{max-height:34vh;object-fit:contain;border-radius:16px;align-self:center;max-width:100%}
@@ -866,3 +866,21 @@ h2.sec{font:800 19px var(--fd);margin:20px 0 4px}
 .adside .ttbox{margin-bottom:14px}
 @media (min-width:900px){.bn .bn-more{display:flex}}
 @media (min-width:1360px){.home-tt{display:none}}
+/* clip nhiều chữ: chữ thường dễ đọc hơn, tự thu nhỏ khi không vừa màn hình, không bị thanh "Tiếp theo" che */
+.polls button span{font-family:var(--f);font-weight:600;line-height:1.3}
+.polls button{font-size:16px}
+.clip.tall .cmain{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+.clip.dense .cmain{gap:8px;padding-top:calc(84px + env(safe-area-inset-top))}
+.clip.dense .polls{gap:6px}
+.clip.dense .polls button{min-height:0;padding:9px 12px;font-size:14.5px;border-radius:14px}
+.clip.dense .polls button b{width:24px;height:24px;font-size:13px}
+.clip.dense .said.doc{padding:10px 12px}
+.clip.dense .said.doc b{font-size:14.5px;line-height:1.4}
+.clip.dense .cask,.clip.dense .k-p7 .cask{font-size:17px}
+.clip.dense .p7b{max-height:30vh;font-size:13px}
+.clip.dense2 .polls button{padding:7px 10px;font-size:13.5px}
+.clip.dense2 .said.doc b{font-size:13.5px}
+.clip.dense2 .p7b{max-height:24vh}
+.said.doc b{font-family:var(--f);font-weight:600}
+.clip.dense2 .p7b{max-height:19vh}
+.tp-play{white-space:nowrap;flex:none;padding-left:14px;padding-right:14px}

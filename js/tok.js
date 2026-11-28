@@ -85,14 +85,17 @@ const rail = q => `<aside class="rail"><button data-like aria-label="Thích"><sp
   <button data-ex aria-label="Giải thích"><span>💬</span><small>Giải thích</small></button><button data-save aria-label="Lưu"><span>🔖</span><small>Ôn lại</small></button>
   ${q.lines ? '<button data-rep aria-label="Nghe lại"><span>🔁</span><small>Nghe lại</small></button>' : ''}<button data-share aria-label="Chia sẻ"><span>↗️</span><small>Thách bạn</small></button><button data-bad aria-label="Báo câu sai"><span>🚩</span><small>Câu sai?</small></button>
   <div class="disc">${P.game.cat(44, P.S().equip, 'idle')}</div><div class="tzsay" hidden></div></aside>`;
-const memeHtml = (m, i) => `<section class="clip k-meme" data-i="${i}"><div class="cbg"></div><div class="cmain"><div class="ctag">💡 Tooez kể</div>${P.art(i % 2 ? 'peek' : 'wave', 170, 'bob')}<h2 class="mt">${esc(m[0])}</h2><p class="mb">${esc(m[1])}</p></div>
+const memeHtml = (m, i) => `<section class="clip k-meme" data-i="${i}"><div class="cbg"></div><div class="cmain"><div class="ctag">💡 Tooez kể</div>${P.art(i % 2 ? 'peek' : 'wave', 170, 'bob')}<h2 class="ctitle">${esc(m[0])}</h2><p class="cbody">${esc(m[1])}</p></div>
   <div class="cap"><b>@tooez</b> - mẹo nhỏ, điểm to<div class="tags">#meothi #toeic</div></div><div class="cnext"></div><div class="cprog"><i></i></div></section>`;
 const adHtml = i => `<section class="clip k-ad" data-i="${i}"><div class="cbg"></div><div class="cmain">${P.ad('tok')}<p class="adskip">Clip quảng cáo - vuốt lên để lướt tiếp ↑</p></div><div class="cnext"></div></section>`;
-const chestHtml = i => `<section class="clip k-chest" data-i="${i}"><div class="cbg"></div><div class="cmain"><div class="ctag">🎁 Bất ngờ!</div><button class="bigchest" data-chest>🎁</button><h2 class="mt">Rương bí ẩn rơi xuống feed của bạn</h2><p class="mb">Chạm để mở. Trả lời đúng càng nhiều, rương rơi càng hay.</p><div class="cres"></div></div><div class="cnext"></div></section>`;
-const challHtml = i => `<section class="clip k-chal" data-i="${i}"><div class="cbg"></div><div class="cmain"><div class="ctag">⚡ Thử thách</div>${P.art('love', 150, 'bob')}<h2 class="mt">Đúng 3 câu liền tiếp theo</h2><p class="mb">Nhận ngay một rương. Sai 1 câu là trượt. Dám không?</p><button class="btn pri big" data-accept>Chơi luôn! 💪</button><div class="cres"></div></div><div class="cnext"></div></section>`;
+const chestHtml = i => `<section class="clip k-chest" data-i="${i}"><div class="cbg"></div><div class="cmain"><div class="ctag">🎁 Bất ngờ!</div><button class="bigchest" data-chest>🎁</button><h2 class="ctitle">Rương bí ẩn rơi xuống feed của bạn</h2><p class="cbody">Chạm để mở. Trả lời đúng càng nhiều, rương rơi càng hay.</p><div class="cres"></div></div><div class="cnext"></div></section>`;
+const challHtml = i => `<section class="clip k-chal" data-i="${i}"><div class="cbg"></div><div class="cmain"><div class="ctag">⚡ Thử thách</div>${P.art('love', 150, 'bob')}<h2 class="ctitle">Đúng 3 câu liền tiếp theo</h2><p class="cbody">Nhận ngay một rương. Sai 1 câu là trượt. Dám không?</p><button class="btn pri big" data-accept>Chơi luôn! 💪</button><div class="cres"></div></div><div class="cnext"></div></section>`;
 T.build = k => build(k);
 const peekLabel = n => !n ? '' : n.kind === 'quiz' ? `Tiếp theo: ${LOOK[n.q.t].ic} ${LOOK[n.q.t].name}${P.S().cards[n.q.key] && P.S().cards[n.q.key].b === 0 && P.S().cards[n.q.key].n ? ' - 🔥 câu bạn từng sai' : ''}` : n.kind === 'chest' ? 'Tiếp theo: 🎁 ???' : n.kind === 'chal' ? 'Tiếp theo: ⚡ thử thách' : n.kind === 'ad' ? 'Tiếp theo: 📢 quảng cáo' : 'Tiếp theo: 💡 mẹo của Tooez';
 
+// nội dung dài hơn màn hình: thu nhỏ dần cho vừa; vẫn không vừa thì cho cuộn trong clip
+const fit = el => { const cm = el.querySelector('.cmain'); if (!cm) return; const over = () => cm.scrollHeight > cm.clientHeight + 4;
+  if (over()) { el.classList.add('tall'); if (over()) el.classList.add('dense'); if (over()) el.classList.add('dense2'); } };
 T.run = (view, tab = 'fy') => {
   const st = { clips: [], i: 0, combo: 0, best: 0, n: 0, ok: 0, used: new Set(), requeue: [], fever: 0, chal: null, active: -1, t0: Date.now(), lastTick: Date.now(), memeI: Math.floor(Math.random() * MEMES.length) };
   const s = P.S(); if (s.settings.cc === undefined) s.settings.cc = 0;
@@ -121,14 +124,14 @@ T.run = (view, tab = 'fy') => {
     for (let k = 0; k < 6; k++) { const key = nextKey(); if (!key) break; st.used.add(key); const q = build(key); if (q) return { kind: 'quiz', q }; }
     return null;
   };
-  const endHtml = () => `<section class="clip k-end"><div class="cbg"></div><div class="cmain">${P.art('love', 150)}<h2 class="mt">${tab === 'tim' ? (P.S().liked.length ? 'Hết clip đã thích rồi' : 'Chưa thích clip nào') : 'Ôn xong hết thẻ đến hạn! 🎉'}</h2><p class="mb">${tab === 'tim' ? 'Thả tim (hoặc chạm 2 lần) vào clip hay để xem lại ở đây.' : 'Não bạn vừa được lưu file. Lướt tiếp để học cái mới nhé.'}</p><a class="btn pri big" href="#/tok/fy">Dành cho bạn ▶</a></div></section>`;
+  const endHtml = () => `<section class="clip k-end"><div class="cbg"></div><div class="cmain">${P.art('love', 150)}<h2 class="ctitle">${tab === 'tim' ? (P.S().liked.length ? 'Hết clip đã thích rồi' : 'Chưa thích clip nào') : 'Ôn xong hết thẻ đến hạn! 🎉'}</h2><p class="cbody">${tab === 'tim' ? 'Thả tim (hoặc chạm 2 lần) vào clip hay để xem lại ở đây.' : 'Não bạn vừa được lưu file. Lướt tiếp để học cái mới nhé.'}</p><a class="btn pri big" href="#/tok/fy">Dành cho bạn ▶</a></div></section>`;
   const append = n => {
     for (let k = 0; k < n; k++) {
       const c = make(); if (!c) { if (!box.querySelector('.k-end')) box.insertAdjacentHTML('beforeend', endHtml()); return; }
       const idx = st.clips.length; c.idx = idx; st.clips.push(c); st.i++;
       box.insertAdjacentHTML('beforeend', c.kind === 'quiz' ? quizHtml(c.q, idx) : c.kind === 'meme' ? memeHtml(c.m, idx) : c.kind === 'ad' ? adHtml(idx) : c.kind === 'chest' ? chestHtml(idx) : challHtml(idx));
       const el = box.lastElementChild; c.el = el; wire(c); io.observe(el);
-      requestAnimationFrame(() => { const cm = el.querySelector('.cmain'); if (cm && cm.scrollHeight > cm.clientHeight + 4) el.classList.add('tall'); });
+      requestAnimationFrame(() => fit(el));
       const prev = st.clips[idx - 1]; if (prev) $('.cnext', prev.el).textContent = peekLabel(c) + ' ↓';
       if (c.kind === 'quiz' && c.q.lines) P.audio.prefetch(c.q.lines);
     }
@@ -193,6 +196,7 @@ T.run = (view, tab = 'fy') => {
     }
     if (P.cloud && P.cloud.on) P.cloud.logAnswer(q.key, ok).then(stt => { const ln = P.cloud.statLine(stt); if (ln && res.isConnected) res.insertAdjacentHTML('beforeend', ln); });
     showCombo(); el.classList.add('answered');
+    requestAnimationFrame(() => { fit(el); const cm = el.querySelector('.cmain'); if (cm && cm.scrollHeight > cm.clientHeight + 4) setTimeout(() => cm.scrollTo({ top: cm.scrollHeight, behavior: 'smooth' }), 250); });
     if (st.n === 6 && !P.S().onboard && P.onboardSheet) setTimeout(() => { if (!document.querySelector('.sheet-bg:not(.closing)')) P.onboardSheet(); }, 1900);
   };
   const next = () => { const c = st.clips[st.active + 1]; if (c) box.scrollTo({ top: c.el.offsetTop, behavior: 'smooth' }); };
@@ -246,7 +250,10 @@ T.run = (view, tab = 'fy') => {
   const react = (el, mood, say) => { const d = $('.disc', el), b = $('.tzsay', el); if (d) { d.innerHTML = G().cat(44, P.S().equip, mood); d.classList.remove('jump'); void d.offsetWidth; d.classList.add('jump'); } if (b) { b.textContent = say; b.hidden = false; b.classList.remove('in'); void b.offsetWidth; b.classList.add('in'); } };
   // ---- lăn chuột / bàn di chuột trên máy tính: mỗi lần lăn đúng 1 clip
   let wheelLock = 0, wheelAcc = 0;
-  box.addEventListener('wheel', e => { if (e.ctrlKey) return; e.preventDefault(); if (Date.now() < wheelLock) return; wheelAcc += e.deltaY; if (Math.abs(wheelAcc) < 30) return; if (wheelAcc > 0) next(); else prev(); wheelAcc = 0; wheelLock = Date.now() + 550; }, { passive: false });
+  box.addEventListener('wheel', e => { if (e.ctrlKey) return;
+    // nội dung clip dài hơn màn hình: lăn chuột cuộn nội dung trước, cuộn hết mới sang clip khác
+    const sc = e.target.closest && (e.target.closest('.p7b') || e.target.closest('.cmain')); if (sc && sc.scrollHeight > sc.clientHeight + 4) { const down = e.deltaY > 0; if ((down && sc.scrollTop + sc.clientHeight < sc.scrollHeight - 2) || (!down && sc.scrollTop > 2)) return; }
+    e.preventDefault(); if (Date.now() < wheelLock) return; wheelAcc += e.deltaY; if (Math.abs(wheelAcc) < 30) return; if (wheelAcc > 0) next(); else prev(); wheelAcc = 0; wheelLock = Date.now() + 550; }, { passive: false });
   // ---- thoát: nếu sắp xong mục tiêu thì mời làm nốt
   $('.tok-top .x', view).onclick = e => { e.preventDefault(); M().exitGuard(() => P.go('#/')); };
   // ---- phím tắt (máy tính)
