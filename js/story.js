@@ -65,7 +65,7 @@ P.route(/^\/$/, view => {
   const nodes = []; let arcI = 0;
   eps.forEach((ep, i) => { const n = i + 1, arc = ST().arcs.find(a => a[0] === n); if (arc) nodes.push(`<div class="arc-h"><span>${esc(arc[1])}</span></div>`);
     const side = i % 2 ? 'r' : 'l';
-    if (g.done[n]) nodes.push(`<a class="node done ${side}" href="#/tap/${n}"><div class="polaroid" style="--rot:${(i % 3 - 1) * 3}deg">${thumb(ep, n, 'happy')}<b>${n}. ${esc(ep.t)}</b><small>${g.done[n].c ? 'Đã chọn ' + g.done[n].c : ''}${g.done[n].gain ? ` · TOEIC +${g.done[n].gain}` : ''}</small></div></a>`);
+    if (g.done[n]) nodes.push(`<a class="node done ${side}" href="#/tap/${n}"><div class="polaroid" style="--rot:${(i % 3 - 1) * 3}deg">${thumb(ep, n, 'happy')}<b>${n}. ${esc(ep.t)}</b><small>${g.done[n].c ? 'Đã chọn ' + g.done[n].c : ''}${g.done[n].gain ? ` - TOEIC +${g.done[n].gain}` : ''}</small></div></a>`);
     else if (n === pe) nodes.push(`<a class="node now ${side}" href="#/tap/${n}" id="sg-now"><div class="polaroid big">${thumb(ep, n - 1, 'wow')}<span class="newrib">MỚI</span><b>${n}. ${esc(ep.t)}</b><em>▶ XEM NGAY</em></div></a>`);
     else if (n === p.n && !pe) nodes.push(`<a class="node next ${side}" href="#/tok" id="sg-now"><div class="polaroid locked">${thumb(ep, n - 1, 'idle')}<div class="lockov">🔒<div class="ring" style="--p:${p.need ? p.have / p.need * 100 : 0}"><span>${p.have}/${p.need}⭐</span></div></div><b>${n}. ${esc(ep.t.split(' ')[0])} ${'█'.repeat(Math.min(6, ep.t.split(' ').length + 1))}</b><small>${ep.boss ? '👾 Có trùm!' : 'Còn ' + (p.need - p.have) + '⭐ để mở'}</small></div></a>`);
     else nodes.push(`<div class="node far ${side}"><div class="qdot">${ep.boss ? '👾' : ep.final ? '🏁' : '?'}</div><small>Tập ${n}</small></div>`);
@@ -229,7 +229,7 @@ P.route(/^\/tap\/(\d+)$/, (view, nStr) => {
     if (mon) { const ma = actors.find(a => a.id === 'mon'); if (ma) { if (st.ok >= Math.ceil(st.of * .6)) { ma.mood = 'ko'; draw(ma); ma.el.classList.add('ko'); P.sfx('level'); fx('rain', '💥'); if (!replay) { const s = P.mon.state(ep.boss); s.star = Math.max(s.star, 1); P.save(); } } setTimeout(() => exit('mon'), 900); } }
     const tz = actors.find(a => a.id === 'tz'); if (tz) { tz.mood = 'idle'; draw(tz); }
     const win = st.ok >= Math.ceil(st.of * .6);
-    await say('n', `${win ? '🎉' : '💪'} Kết quả: ${st.ok}/${st.of} câu đúng${replay ? '' : ` · TOEIC của Tooez +${st.ok * per}`}`); await tap();
+    await say('n', `${win ? '🎉' : '💪'} Kết quả: ${st.ok}/${st.of} câu đúng${replay ? '' : ` - TOEIC của Tooez +${st.ok * per}`}`); await tap();
     await runBeats(win ? q.win : q.lose);
   };
   /* ---- lựa chọn ---- */
@@ -251,7 +251,7 @@ P.route(/^\/tap\/(\d+)$/, (view, nStr) => {
     const p = SG.prog(), nx = n + 1, nep = ST().eps[n], canNext = nx <= g.unlocked;
     panel.hidden = false; box.hidden = true;
     panel.innerHTML = `<div class="endcard">
-      <div class="polaroid end" style="--rot:-3deg">${thumb(ep, n, gain > 0 ? 'happy' : 'idle')}<b>Ngày ${n} · ${esc(ep.t)}</b></div>
+      <div class="polaroid end" style="--rot:-3deg">${thumb(ep, n, gain > 0 ? 'happy' : 'idle')}<b>Ngày ${n} - ${esc(ep.t)}</b></div>
       ${replay ? '' : `<div class="deltas"><span class="${gain >= 0 ? 'up' : 'dn'}">TOEIC ${gain >= 0 ? '+' : ''}${gain}</span><span class="${cg >= 0 ? 'up' : 'dn'}">😎 ${cg >= 0 ? '+' : ''}${cg}</span>${st.of ? `<span>✓ ${st.ok}/${st.of}</span>` : ''}</div>`}
       ${glow ? `<div class="glowup"><div class="gl-h">✨ GLOW-UP!</div><div class="gl-row"><div>${G().cat(82, {}, 'sleep')}<small>Ngày 1</small></div><span>➜</span><div>${G().cat(96, SG.look(n), 'happy')}<small>Bây giờ</small></div></div></div>` : ''}
       ${ep.h ? `<div class="vcliff"><span>Tập sau...</span><p data-cliff></p></div>` : ''}
@@ -278,7 +278,7 @@ P.route(/^\/tap\/(\d+)$/, (view, nStr) => {
     panel.hidden = false; box.hidden = true;
     panel.innerHTML = `<div class="endcard"><div class="kicker">HẾT MÙA 1</div><h2>${key === 'win' ? '🏆 Tooez vào Mây Xanh!' : key === 'near' ? '💼 Thực tập sinh Mây Xanh' : '🌱 Còn Mùa 2'}</h2>
       <div class="polawall">${ST().eps.filter((e, i) => g.done[i + 1]).slice(-6).map((e, i) => `<div class="polaroid mini" style="--rot:${(i % 3 - 1) * 5}deg">${thumb(e, i, 'happy')}</div>`).join('')}</div>
-      <p>${Object.keys(g.flags).length} lựa chọn Tooez còn nhớ · ${SG.doneCount()} tập · TOEIC ${ST().start} → <b>${st.score}</b></p>
+      <p>${Object.keys(g.flags).length} lựa chọn Tooez còn nhớ - ${SG.doneCount()} tập - TOEIC ${ST().start} → <b>${st.score}</b></p>
       <a class="btn pri big wide" href="#/tok">▶ Tiếp tục ôn ở Lướt</a><a class="btn wide" href="#/">🗺️ Xem lại bản đồ truyện</a></div>`;
   };
   /* ---- chạy cả tập ---- */

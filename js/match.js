@@ -34,7 +34,7 @@ const round = (forceKey) => {
     let pool = c.VOC.filter(o => o.id !== x.id && o.pos === x.pos && o.vi && !D().closeVi(o.vi, x.vi)); if (pool.length < 3) pool = c.VOC.filter(o => o.id !== x.id && o.vi && !D().closeVi(o.vi, x.vi));
     const ds = []; for (const o of P.shuffle(pool)) { if (!ds.some(d => d.w === o.w || D().closeVi(d.vi, o.vi))) ds.push(o); if (ds.length >= 3) break; }
     const ex = (w, s) => s ? s.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'ig'), '___') : '';
-    const cands = P.shuffle([x, ...ds]).map(o => ({ ok: o.id === x.id, big: o.w, small: `${o.ipa || ''} · ${o.pos || ''}`, bio: o.ex ? '“' + ex(o.w, o.ex) + '”' : P.pick(BIOS), say: o.w }));
+    const cands = P.shuffle([x, ...ds]).map(o => ({ ok: o.id === x.id, big: o.w, small: `${o.ipa || ''} - ${o.pos || ''}`, bio: o.ex ? '“' + ex(o.w, o.ex) + '”' : P.pick(BIOS), say: o.w }));
     return { t: 'voc', key: `voc|${id}|t`, ask: 'Tìm từ tiếng Anh có nghĩa', target: shortVi(x.vi), cands, pair: [x.w, shortVi(x.vi)], ex: `${x.w} = ${x.vi}` }; }
   if (t === 'para') { const x = c.PARA.find(y => y.id === id); if (!x) return null; const ds = P.shuffle(c.PARA.filter(o => o.c !== x.c && o.b !== x.b)).slice(0, 3);
     const cands = P.shuffle([{ ok: 1, big: x.b }, ...ds.map(o => ({ big: o.b }))]).map(o => ({ ...o, small: 'cách nói khác', bio: P.pick(BIOS) }));
@@ -53,7 +53,7 @@ P.route(/^\/ghep$/, view => {
     ${P.saga ? `<div class="sagarow">${P.saga.chip()}</div>` : ''}<button class="likers" data-lk></button>
     <div class="mt-target"></div><div class="mt-stack"></div>
     <div class="mt-btns"><button class="mb no" data-a="l" aria-label="Bỏ qua">✕</button><button class="mb sup" data-a="u" aria-label="Siêu thích">⭐</button><button class="mb yes" data-a="r" aria-label="Chọn">❤</button></div>
-    <p class="mt-hint">Phải: chọn · Trái: bỏ qua · Lên: siêu thích (x3, sai mất 10🪙)</p><div class="mt-fx"></div></div>`;
+    <p class="mt-hint">Phải: chọn - Trái: bỏ qua - Lên: siêu thích (x3, sai mất 10🪙)</p><div class="mt-fx"></div></div>`;
   const stack = $('.mt-stack', view), tgt = $('.mt-target', view), fxEl = $('.mt-fx', view);
   const drawLikers = () => { const L = likers(), b = $('[data-lk]', view); b.hidden = !L.length; b.innerHTML = `<span class="lk-av">${L.slice(0, 5).map(() => '<i></i>').join('')}</span><b>💘 ${L.length} người đang thích bạn</b><em>Ghép ngay ▶</em>`; };
   const newRound = (key) => {
@@ -97,7 +97,7 @@ P.route(/^\/ghep$/, view => {
     if (!m.pairs.includes(r.key)) { m.pairs.unshift(r.key); if (m.pairs.length > 800) m.pairs.pop(); } P.save(); $('.mt-col b', view).textContent = m.pairs.length;
     P.sfx(sup || r.gold === i ? 'gold' : 'level'); P.buzz([20, 30, 50]);
     const ov = document.createElement('div'); ov.className = 'matchov' + (sup ? ' super' : '');
-    ov.innerHTML = `<div class="mo-t">${sup ? 'SUPER MATCH!' : "It's a Match!"}</div><div class="mo-row"><span class="mo-a">${esc(r.pair[0])}</span><span class="mo-h">💞</span><span class="mo-b">${esc(r.pair[1])}</span></div><div class="mo-s">+${pts}⭐${streak >= 3 ? ` · 🔥 ${streak} cặp liên tiếp` : ''}${r.gold ? ' · ✨ hiếm x2' : ''}</div><div class="mo-hearts">${Array.from({ length: 14 }, (_, k) => `<i style="left:${Math.random() * 100}%;animation-delay:${Math.random() * .6}s">${P.pick(['💖', '💘', '💞', '✨'])}</i>`).join('')}</div>`;
+    ov.innerHTML = `<div class="mo-t">${sup ? 'SUPER MATCH!' : "It's a Match!"}</div><div class="mo-row"><span class="mo-a">${esc(r.pair[0])}</span><span class="mo-h">💞</span><span class="mo-b">${esc(r.pair[1])}</span></div><div class="mo-s">+${pts}⭐${streak >= 3 ? ` - 🔥 ${streak} cặp liên tiếp` : ''}${r.gold ? ' - ✨ hiếm x2' : ''}</div><div class="mo-hearts">${Array.from({ length: 14 }, (_, k) => `<i style="left:${Math.random() * 100}%;animation-delay:${Math.random() * .6}s">${P.pick(['💖', '💘', '💞', '✨'])}</i>`).join('')}</div>`;
     document.body.appendChild(ov); const close = () => { if (!ov.parentNode) return; ov.remove(); newRound(); }; ov.onclick = close; setTimeout(close, 1500);
   };
   const lose = (why, c) => {
@@ -122,7 +122,7 @@ P.route(/^\/ghep\/cap$/, view => {
     if (t === 'voc') { const x = c.VOC.find(y => y.id === id); return x ? [x.w, shortVi(x.vi)] : null; }
     if (t === 'para') { const x = c.PARA.find(y => y.id === id); return x ? [x.a, x.b] : null; }
     if (t === 'p2x') { const x = c.P2.find(y => y.id === id); return x ? [x.q, x.o[x.a]] : null; } return null; };
-  view.innerHTML = `<div class="page">${M().topbar()}<a class="back" href="#/ghep">← Ghép tiếp</a><h1>💑 Cặp đôi hoàn hảo</h1><p class="small muted">${m.pairs.length} cặp đã ghép · chuỗi dài nhất ${m.best}</p>
+  view.innerHTML = `<div class="page">${M().topbar()}<a class="back" href="#/ghep">← Ghép tiếp</a><h1>💑 Cặp đôi hoàn hảo</h1><p class="small muted">${m.pairs.length} cặp đã ghép - chuỗi dài nhất ${m.best}</p>
     <div class="pairs">${m.pairs.slice(0, 300).map(row).filter(Boolean).map(([a, b]) => `<div class="pair"><span>${esc(a)}</span><i>💞</i><span>${esc(b)}</span></div>`).join('') || '<p class="muted">Chưa có cặp nào. Đi quẹt thôi!</p>'}</div></div>`;
 });
 })();

@@ -50,7 +50,7 @@ const build = key => {
     if (t === 'voc') { const x = c.VOC.find(y => y.id === id); if (!x) return null; const right = shortVi(x.vi);
       let pool = c.VOC.filter(o => o.id !== x.id && o.pos === x.pos && !D().closeVi(o.vi, x.vi) && (o.g === x.g || o.p === x.p)); if (pool.length < 2) pool = c.VOC.filter(o => !D().closeVi(o.vi, x.vi));
       const ds = []; for (const o of P.shuffle(pool)) { const v = shortVi(o.vi); if (v && !ds.some(d => D().closeVi(d, v))) ds.push(v); if (ds.length >= 2) break; }
-      const opts = P.shuffle([{ tx: right, ok: 1 }, ...ds.map(d => ({ tx: d }))]); return { t, key: `voc|${id}|t`, w: x.w, ipa: x.ipa, pos: x.pos, lines: [['W', x.w]], opts, a: opts.findIndex(o => o.ok), ex: x.ex ? `${x.w} = ${x.vi} · ${x.ex}` : `${x.w} = ${x.vi}`, ask: 'Nghĩa là gì?', nosub: 1 }; }
+      const opts = P.shuffle([{ tx: right, ok: 1 }, ...ds.map(d => ({ tx: d }))]); return { t, key: `voc|${id}|t`, w: x.w, ipa: x.ipa, pos: x.pos, lines: [['W', x.w]], opts, a: opts.findIndex(o => o.ok), ex: x.ex ? `${x.w} = ${x.vi} - ${x.ex}` : `${x.w} = ${x.vi}`, ask: 'Nghĩa là gì?', nosub: 1 }; }
     if (t === 'p5x') { const x = c.P5.find(y => y.id === id); if (!x) return null; return { t, key, q: x.q, qv: x.qv, opts: x.o.map(o => ({ tx: o })), a: x.a, ex: x.ex, ask: 'Chọn từ điền vào chỗ trống' }; }
     if (t === 'sc') { const s = c.SC.find(y => y.id === id), q = s && s.qs[+v]; if (!q) return null; return { t, key, lines: s.lines, part: s.part, q: q.q, qv: q.qv, opts: q.o.map(o => ({ tx: o })), a: q.a, ex: q.ex, ask: q.q }; }
     if (t === 'mcq') { const x = (c.MCQ || []).find(y => y.id === id); if (!x) return null; const nghe = x.how === 'nghe';
@@ -70,33 +70,33 @@ const quizHtml = (q, i) => {
   else if (q.t === 'p1') mid = `<img class="p1img" src="${q.img}" alt="Tranh Part 1"><div class="subt big ${cc ? 'on' : ''}">${words(q.sub)}</div><span class="wave">▂▅▇▅▃▆▂</span>`;
   else if (q.t === 'snd') mid = `<div class="ear">👂</div><span class="wave on">▂▅▇▅▃▆▂</span>`;
   else if (q.t === 'para') mid = `<div class="said"><small>Bài nghe nói:</small><b>${esc(q.said)}</b></div>`;
-  else if (q.t === 'voc') mid = `<div class="wbig">${esc(q.w)}</div><div class="wipa">${esc(q.ipa || '')} · ${esc(q.pos || '')}</div>`;
+  else if (q.t === 'voc') mid = `<div class="wbig">${esc(q.w)}</div><div class="wipa">${esc(q.ipa || '')} - ${esc(q.pos || '')}</div>`;
   else if (q.t === 'p5x') mid = `<div class="p5s">${esc(q.q).replace(/_{2,}/, '<u>&nbsp;?&nbsp;</u>')}</div>`;
   else if (q.t === 'sc') mid = `<div class="chat">${q.lines.map(([r, tx], j) => `<div class="bub ${/^(W|S|Q|K)$/.test(r) ? 'l' : 'r'}" data-l="${j}"><span>${who(r)}</span><p><span class="subt ${cc ? 'on' : ''}">${esc(tx)}</span><span class="wave">▂▅▇▅▃▆▂▅</span></p></div>`).join('')}</div>`;
   else if (q.t === 'mcq') mid = q.how === 'nghe' ? `<div class="bigq">🔊 <span class="subt ${cc ? 'on' : ''}">${words(q.sub)}</span><span class="wave">▂▅▇▅▃▆▂</span></div>` : q.ctx ? `<div class="said doc"><small>${q.how === 'kw' ? 'Bạn nghe thấy:' : q.skill ? esc(q.skill) : 'Đọc đoạn này:'}</small><b>${esc(q.ctx).replace(/\[ \? \]/g, '<u>&nbsp;?&nbsp;</u>')}</b></div>` : '';
-  else if (q.t === 'p7') mid = `<div class="p7doc"><div class="p7h">📄 ${esc(q.title)} · câu ${q.qn}</div><div class="p7b">${q.doc}</div></div>`;
+  else if (q.t === 'p7') mid = `<div class="p7doc"><div class="p7h">📄 ${esc(q.title)} - câu ${q.qn}</div><div class="p7b">${q.doc}</div></div>`;
   const opts = q.bin ? `<div class="polls two"><button data-b="1">✅ Đúng</button><button data-b="0">❌ Sai</button></div>`
     : `<div class="polls">${q.opts.map((o, j) => `<button data-o="${j}"><b>${q.opts.length === 3 && q.t === 'p2x' ? 'ABC'[j] : 'ABCD'[j]}</b><span>${esc(o.tx)}</span></button>`).join('')}</div>`;
   return `<section class="clip k-${q.t}" data-i="${i}">${q.img ? `<div class="cbg" style="background-image:url('${q.img}')"></div>` : '<div class="cbg"></div>'}
     <div class="cmain"><div class="ctagrow"><div class="ctag">${L.ic} ${esc(L.name)}</div><button class="betchip" data-bet hidden>🎲 Tất tay ${P.meta.BET}🪙 → ăn ${P.meta.BET * 3}🪙</button></div>${mid}<div class="cask">${esc(q.ask)}</div>${opts}<div class="cres"></div></div>
-    ${rail(q)}<div class="cap"><b>@tooez</b> · ${esc(L.cap)}<div class="tags">${L.tags}</div><div class="music">♫ Tooez FM · giọng đọc chuẩn Mỹ</div></div><div class="cnext"></div><div class="cprog"><i></i></div><div class="tapplay" hidden>▶ Chạm để nghe</div></section>`;
+    ${rail(q)}<div class="cap"><b>@tooez</b> - ${esc(L.cap)}<div class="tags">${L.tags}</div><div class="music">♫ Tooez FM - giọng đọc chuẩn Mỹ</div></div><div class="cnext"></div><div class="cprog"><i></i></div><div class="tapplay" hidden>▶ Chạm để nghe</div></section>`;
 };
 const rail = q => `<aside class="rail"><button data-like aria-label="Thích"><span>${P.S().liked.includes(q.key) ? '❤️' : '🤍'}</span><small>Thích</small></button>
   <button data-ex aria-label="Giải thích"><span>💬</span><small>Giải thích</small></button><button data-save aria-label="Lưu"><span>🔖</span><small>Ôn lại</small></button>
   ${q.lines ? '<button data-rep aria-label="Nghe lại"><span>🔁</span><small>Nghe lại</small></button>' : ''}<button data-share aria-label="Chia sẻ"><span>↗️</span><small>Thách bạn</small></button><button data-bad aria-label="Báo câu sai"><span>🚩</span><small>Câu sai?</small></button>
   <div class="disc">${P.game.cat(44, P.S().equip, 'idle')}</div><div class="tzsay" hidden></div></aside>`;
 const memeHtml = (m, i) => `<section class="clip k-meme" data-i="${i}"><div class="cbg"></div><div class="cmain"><div class="ctag">💡 Tooez kể</div>${P.art(i % 2 ? 'peek' : 'wave', 170, 'bob')}<h2 class="mt">${esc(m[0])}</h2><p class="mb">${esc(m[1])}</p></div>
-  <div class="cap"><b>@tooez</b> · mẹo nhỏ, điểm to<div class="tags">#meothi #toeic</div></div><div class="cnext"></div><div class="cprog"><i></i></div></section>`;
-const adHtml = i => `<section class="clip k-ad" data-i="${i}"><div class="cbg"></div><div class="cmain">${P.ad('tok')}<p class="adskip">Clip quảng cáo · vuốt lên để lướt tiếp ↑</p></div><div class="cnext"></div></section>`;
+  <div class="cap"><b>@tooez</b> - mẹo nhỏ, điểm to<div class="tags">#meothi #toeic</div></div><div class="cnext"></div><div class="cprog"><i></i></div></section>`;
+const adHtml = i => `<section class="clip k-ad" data-i="${i}"><div class="cbg"></div><div class="cmain">${P.ad('tok')}<p class="adskip">Clip quảng cáo - vuốt lên để lướt tiếp ↑</p></div><div class="cnext"></div></section>`;
 const chestHtml = i => `<section class="clip k-chest" data-i="${i}"><div class="cbg"></div><div class="cmain"><div class="ctag">🎁 Bất ngờ!</div><button class="bigchest" data-chest>🎁</button><h2 class="mt">Rương bí ẩn rơi xuống feed của bạn</h2><p class="mb">Chạm để mở. Trả lời đúng càng nhiều, rương rơi càng hay.</p><div class="cres"></div></div><div class="cnext"></div></section>`;
 const challHtml = i => `<section class="clip k-chal" data-i="${i}"><div class="cbg"></div><div class="cmain"><div class="ctag">⚡ Thử thách</div>${P.art('love', 150, 'bob')}<h2 class="mt">Đúng 3 câu liền tiếp theo</h2><p class="mb">Nhận ngay một rương. Sai 1 câu là trượt. Dám không?</p><button class="btn pri big" data-accept>Chơi luôn! 💪</button><div class="cres"></div></div><div class="cnext"></div></section>`;
 T.build = k => build(k);
-const peekLabel = n => !n ? '' : n.kind === 'quiz' ? `Tiếp theo: ${LOOK[n.q.t].ic} ${LOOK[n.q.t].name}${P.S().cards[n.q.key] && P.S().cards[n.q.key].b === 0 && P.S().cards[n.q.key].n ? ' · 🔥 câu bạn từng sai' : ''}` : n.kind === 'chest' ? 'Tiếp theo: 🎁 ???' : n.kind === 'chal' ? 'Tiếp theo: ⚡ thử thách' : n.kind === 'ad' ? 'Tiếp theo: 📢 quảng cáo' : 'Tiếp theo: 💡 mẹo của Tooez';
+const peekLabel = n => !n ? '' : n.kind === 'quiz' ? `Tiếp theo: ${LOOK[n.q.t].ic} ${LOOK[n.q.t].name}${P.S().cards[n.q.key] && P.S().cards[n.q.key].b === 0 && P.S().cards[n.q.key].n ? ' - 🔥 câu bạn từng sai' : ''}` : n.kind === 'chest' ? 'Tiếp theo: 🎁 ???' : n.kind === 'chal' ? 'Tiếp theo: ⚡ thử thách' : n.kind === 'ad' ? 'Tiếp theo: 📢 quảng cáo' : 'Tiếp theo: 💡 mẹo của Tooez';
 
 T.run = (view, tab = 'fy') => {
   const st = { clips: [], i: 0, combo: 0, best: 0, n: 0, ok: 0, used: new Set(), requeue: [], fever: 0, chal: null, active: -1, t0: Date.now(), lastTick: Date.now(), memeI: Math.floor(Math.random() * MEMES.length) };
   const s = P.S(); if (s.settings.cc === undefined) s.settings.cc = 0;
-  const tabs = [['fy', 'Cho bạn'], ['on', `Đang ôn${D().due().length ? ' · ' + D().due().length : ''}`], ['tim', 'Đã thích']];
+  const tabs = [['fy', 'Cho bạn'], ['on', `Đang ôn${D().due().length ? ' - ' + D().due().length : ''}`], ['tim', 'Đã thích']];
   view.innerHTML = `<div class="tok"><div class="tok-top"><a class="x" href="#/" aria-label="Về nhà">✕</a><a class="x tmenu" href="#/them" aria-label="Trò khác">☰</a><nav>${tabs.map(([k, n]) => `<a class="${k === tab ? 'on' : ''}" href="#/tok/${k}">${n}</a>`).join('')}</nav>
     ${M().golden() ? '<span class="goldpill">⏰ x2</span>' : ''}<button class="cc ${s.settings.cc ? 'on' : ''}" data-cc aria-label="Phụ đề">CC</button><span class="tb-chip coinc">🪙 <b>${P.fmt(s.coins)}</b></span></div>
     <div class="tok-saga">${P.saga ? P.saga.chip() : ''}</div><div class="tok-combo" hidden></div><div class="tok-scroll"></div><div class="tok-fx"></div></div>`;
@@ -188,7 +188,7 @@ T.run = (view, tab = 'fy') => {
       if (st.combo >= 5) P.toast(`💔 Mất combo ${st.combo}`, 1400); st.combo = 0; P.sfx('bad'); P.buzz(60); el.classList.add('shake');
       st.requeue.push({ key: q.key, at: st.i + P.rnd(3, 5) });
       const trap = q.trap ? D().TRAPS[q.trap] : null;
-      res.innerHTML = `<div class="badline">✗ Chưa đúng. ${q.bin ? `Câu này <b>${q.truth ? 'ĐÚNG' : 'SAI'}</b>.` : ''}</div>${trap ? `<div class="trapl">${trap.icon} <b>${esc(trap.name)}</b>: ${esc(trap.tip)}</div>` : ''}<div class="exl">${esc(q.ex || '')}${q.bin && !q.truth && q.right ? `<br>Câu tả đúng: ${esc(q.right)}` : ''}</div><div class="swipehint">Câu này sẽ quay lại sau vài clip · vuốt lên ↑</div>`;
+      res.innerHTML = `<div class="badline">✗ Chưa đúng. ${q.bin ? `Câu này <b>${q.truth ? 'ĐÚNG' : 'SAI'}</b>.` : ''}</div>${trap ? `<div class="trapl">${trap.icon} <b>${esc(trap.name)}</b>: ${esc(trap.tip)}</div>` : ''}<div class="exl">${esc(q.ex || '')}${q.bin && !q.truth && q.right ? `<br>Câu tả đúng: ${esc(q.right)}` : ''}</div><div class="swipehint">Câu này sẽ quay lại sau vài clip - vuốt lên ↑</div>`;
       if (st.chal) { st.chal = null; P.toast('Thử thách trượt rồi. Lần sau nha!', 1800); }
     }
     if (P.cloud && P.cloud.on) P.cloud.logAnswer(q.key, ok).then(stt => { const ln = P.cloud.statLine(stt); if (ln && res.isConnected) res.insertAdjacentHTML('beforeend', ln); });
@@ -197,7 +197,7 @@ T.run = (view, tab = 'fy') => {
   };
   const next = () => { const c = st.clips[st.active + 1]; if (c) box.scrollTo({ top: c.el.offsetTop, behavior: 'smooth' }); };
   const prev = () => { const c = st.clips[st.active - 1]; if (c) box.scrollTo({ top: c.el.offsetTop, behavior: 'smooth' }); };
-  const levelUp = lv => { P.sfx('level'); const sh = P.sheet(`<div class="chest open">${P.art('love', 150)}<h2>Lên cấp ${lv}!</h2><p class="muted">+${40 + lv * 10} 🪙${lv % 5 === 0 ? ' · 🎁 quà cho Tooez' : ''}</p><button class="btn pri wide" data-close>Lướt tiếp ▶</button></div>`, { cls: 'center', onClose: () => setTimeout(next, 200) }); };
+  const levelUp = lv => { P.sfx('level'); const sh = P.sheet(`<div class="chest open">${P.art('love', 150)}<h2>Lên cấp ${lv}!</h2><p class="muted">+${40 + lv * 10} 🪙${lv % 5 === 0 ? ' - 🎁 quà cho Tooez' : ''}</p><button class="btn pri wide" data-close>Lướt tiếp ▶</button></div>`, { cls: 'center', onClose: () => setTimeout(next, 200) }); };
   // ---- FEVER
   let feverT = 0;
   const feverOn = () => st.fever > Date.now();
@@ -237,7 +237,7 @@ T.run = (view, tab = 'fy') => {
     if (!c.done) { P.toast('Trả lời trước rồi xem giải thích nhé 😼', 1600); return; }
     const q = c.q, tr = q.lines && q.t !== 'voc' && q.t !== 'snd' ? `<div class="lbl">Lời thoại</div>${q.lines.map(([r, tx]) => `<p class="en">${who(r)} ${esc(tx)}</p>`).join('')}` : '';
     P.sheet(`<h2>${LOOK[q.t].ic} Giải thích</h2>${q.subv ? `<p class="vi">${esc(q.subv)}</p>` : ''}${q.qv ? `<p class="vi">${esc(q.qv)}</p>` : ''}
-      ${q.opts ? q.opts.map((o, j) => `<p class="${j === q.a ? 'en okc' : 'en'}">${j === q.a ? '✓' : '✗'} ${esc(o.tx)}${o.why ? ` <small class="muted">· ${esc(o.why)}</small>` : ''}</p>`).join('') : ''}
+      ${q.opts ? q.opts.map((o, j) => `<p class="${j === q.a ? 'en okc' : 'en'}">${j === q.a ? '✓' : '✗'} ${esc(o.tx)}${o.why ? ` <small class="muted">- ${esc(o.why)}</small>` : ''}</p>`).join('') : ''}
       <p>${esc(q.ex || '')}</p>${tr}<button class="btn wide" data-close>Đóng</button>`);
   };
   const shareQ = async c => { const L = LOOK[c.q.t], txt = `${L.ic} ${L.name}: câu TOEIC này mình ${c.done ? 'làm rồi' : 'đang làm'}, bạn thử không? 🐾`, url = location.href.split('#')[0] + '#/v/' + encodeURIComponent(c.q.key);

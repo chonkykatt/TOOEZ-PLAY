@@ -9,7 +9,7 @@ const S = () => P.S(), G = () => P.game, M = () => P.meta, C = () => window.CARD
 const rec = () => S().cases || (S().cases = {});
 const list = () => [...(window.CASES || []), ...C().SC].filter(x => x.qs && x.qs.length && x.lines && x.lines.length);
 const kind = x => { const k = +x.part === 3 || x.lines.some((l, i, a) => i && l[0] !== a[0][0]) ? { ic: '📞', n: 'Cuộc gọi bị nghe lén' } : { ic: '📼', n: 'Băng ghi âm bí ẩn' }; if (x.t) k.n = x.t; if (x.g) k.ic = '📎'; return k; };
-const graphic = g => g ? `<div class="evid"><div class="ev-h">📎 TANG VẬT · ${esc(g.title)}</div><table>${g.rows.map((r, i) => `<tr>${r.map(c => i ? `<td>${esc(c)}</td>` : `<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</table></div>` : '';
+const graphic = g => g ? `<div class="evid"><div class="ev-h">📎 TANG VẬT - ${esc(g.title)}</div><table>${g.rows.map((r, i) => `<tr>${r.map(c => i ? `<td>${esc(c)}</td>` : `<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</table></div>` : '';
 const unlockedUpTo = () => { const L = list(); let n = 0; while (n < L.length && rec()[L[n].id]) n++; return n + 2; };
 P.route(/^\/an$/, view => {
   const L = list(), up = unlockedUpTo(), solved = L.filter(x => rec()[x.id] && rec()[x.id].ok >= Math.ceil(x.qs.length * .6)).length;
@@ -37,7 +37,7 @@ P.route(/^\/an\/([\w.-]+)$/, (view, id) => {
     if (dead) return; const q = x.qs[qi]; if (!q) return finish();
     const opts = q.o.map((o, j) => ({ tx: o, ok: j === q.a })); let order = P.shuffle(opts.slice()), n = 0; const t0 = Date.now();
     clue.innerHTML = `<div class="cl-h"><span>🔎 MANH MỐI ${qi + 1}/${x.qs.length}</span></div>${/graphic/i.test(q.q) ? graphic(x.g) : ''}<div class="cl-q">${esc(q.q)}</div><button class="cl-vi" data-vi>Dịch câu hỏi</button><div class="cl-viq" hidden>${esc(q.qv || '')}</div>
-      <div class="suspects"></div><div class="cs-btns"><button class="mb no" data-a="l">✕<small>Loại</small></button><button class="mb yes" data-a="r">🚔<small>Bắt</small></button></div><p class="mt-hint">Trái: loại trừ · Phải: buộc tội</p>`;
+      <div class="suspects"></div><div class="cs-btns"><button class="mb no" data-a="l">✕<small>Loại</small></button><button class="mb yes" data-a="r">🚔<small>Bắt</small></button></div><p class="mt-hint">Trái: loại trừ - Phải: buộc tội</p>`;
     $('[data-vi]', clue).onclick = e => { $('.cl-viq', clue).hidden = false; e.currentTarget.remove(); };
     const sus = $('.suspects', clue);
     const draw = () => { sus.innerHTML = order.map((o, j) => j < n ? '' : `<div class="suspect ${j === n ? 'top' : 'peek'}" style="z-index:${50 - j}"><span class="sp-n">Nghi phạm ${j + 1}/${order.length}</span><b>${esc(o.tx)}</b><i class="stamp s-nope">LOẠI</i><i class="stamp s-like">BẮT!</i></div>`).reverse().join('');
@@ -63,7 +63,7 @@ P.route(/^\/an\/([\w.-]+)$/, (view, id) => {
   const finish = () => {
     const win = ok >= Math.ceil(x.qs.length * .6), r = rec(), prev = r[id]; r[id] = { ok: Math.max(ok, prev ? prev.ok : 0), of: x.qs.length, day: P.day() }; P.save(); if (!prev) { M().ev('case'); M().checkAch(); }
     const nx = L[idx + 1];
-    clue.innerHTML = `<div class="verdict ${win ? 'win' : ''}"><div class="vd-stamp">${win ? 'ĐÃ PHÁ ÁN' : 'ÁN TREO'}</div><p>✓ ${ok}/${x.qs.length} manh mối · ⭐ +${stars}${plays > 1 ? ` · nghe ${plays} lần` : ''}</p>
+    clue.innerHTML = `<div class="verdict ${win ? 'win' : ''}"><div class="vd-stamp">${win ? 'ĐÃ PHÁ ÁN' : 'ÁN TREO'}</div><p>✓ ${ok}/${x.qs.length} manh mối - ⭐ +${stars}${plays > 1 ? ` - nghe ${plays} lần` : ''}</p>
       <details class="dossier" ${win ? 'open' : ''}><summary>📂 Hồ sơ: lời thoại đầy đủ</summary>${x.lines.map(([r2, t]) => `<p class="en">${/^(W|S|Q|K)$/.test(r2) ? '👩' : '👨'} ${esc(t)}</p>`).join('')}</details>
       ${nx ? `<a class="btn pri big wide" href="#/an/${nx.id}">🕵️ Vụ tiếp theo ▶</a>` : ''}${win ? '' : `<button class="btn wide" data-re>🔁 Điều tra lại</button>`}${P.saga ? `<div class="sagarow">${P.saga.chip()}</div>` : ''}<a class="btn wide" href="#/an">🗂️ Tủ hồ sơ</a>${P.ad ? P.ad('end') : ''}</div>`;
     const re = $('[data-re]', clue); if (re) re.onclick = () => P.render();

@@ -6,8 +6,8 @@
      ['q', { mc: 'Câu hỏi tiếng Anh', v: 'nghĩa', o: [4 đáp án], a: 0, ex: 'giải thích' }]   chọn đáp án kiểu Part 7 */
 window.DRAMA = {
   cast: {
-    li: { n: 'Linh', c: '#FF6FB5' }, da: { n: 'Daniel', c: '#E0A100' }, ha: { n: 'Chị Hạnh', c: '#2A2350' }, tu: { n: 'Anh Tuấn · IT', c: '#2D9BF0' },
-    mai: { n: 'Mai', c: '#22C58B' }, kim: { n: 'Sếp Kim', c: '#7B5CFF' }, hung: { n: 'Bác Hùng · bảo vệ', c: '#FF8A3D' }, tz: { n: 'Tooez', c: '#F9A24A' },
+    li: { n: 'Linh', c: '#FF6FB5' }, da: { n: 'Daniel', c: '#E0A100' }, ha: { n: 'Chị Hạnh', c: '#2A2350' }, tu: { n: 'Anh Tuấn - IT', c: '#2D9BF0' },
+    mai: { n: 'Mai', c: '#22C58B' }, kim: { n: 'Sếp Kim', c: '#7B5CFF' }, hung: { n: 'Bác Hùng - bảo vệ', c: '#FF8A3D' }, tz: { n: 'Tooez', c: '#F9A24A' },
   },
   stories: [
   { id: 'd1', ic: '🍰', t: 'Cái bánh biến mất', group: 'Nhóm chat: Tầng 4 Mây Xanh', m: [
@@ -34,7 +34,7 @@ window.DRAMA = {
     ['tu', 'There was a system error yesterday. Some rooms were booked twice. Sorry!', 'Hôm qua hệ thống bị lỗi. Vài phòng bị đặt trùng 2 lần. Xin lỗi nhé!', 'E3'],
     ['q', { mc: 'What problem is being discussed?', v: 'Vấn đề đang được bàn là gì?', o: ['A room was reserved by two teams', 'A client canceled a call', 'A designer is late', 'Room A is being repaired'], a: 0, ex: '2 team cùng đặt phòng A vì lỗi hệ thống. "Booked twice" = "reserved by two teams".' }],
     ['q', { ev: ['E3'], ask: 'Chạm vào tin giải thích nguyên nhân bị trùng phòng', ex: 'Anh Tuấn nói hệ thống lỗi khiến phòng bị đặt 2 lần.' }],
-    ['doc', 'schedule', 'ROOM SCHEDULE · TODAY', 'Room A: 2:00–3:00 (double-booked)\nRoom B: free after 1:30\nRoom C: closed for painting', 'Phòng A: 2:00–3:00 (bị đặt trùng)\nPhòng B: trống sau 1:30\nPhòng C: đóng cửa để sơn', 'E4'],
+    ['doc', 'schedule', 'ROOM SCHEDULE - TODAY', 'Room A: 2:00–3:00 (double-booked)\nRoom B: free after 1:30\nRoom C: closed for painting', 'Phòng A: 2:00–3:00 (bị đặt trùng)\nPhòng B: trống sau 1:30\nPhòng C: đóng cửa để sơn', 'E4'],
     ['kim', 'Daniel, the client call is more important. Mai, can your team use Room B instead?', 'Daniel, cuộc gọi với khách quan trọng hơn. Mai, team em dùng phòng B được không?', 'E5'],
     ['mai', 'Sure, no problem! Room B has a better view anyway 😎', 'Dạ được ạ! Phòng B view đẹp hơn mà 😎'],
     ['q', { mc: 'Where will the interview most likely take place?', v: 'Buổi phỏng vấn nhiều khả năng diễn ra ở đâu?', o: ['Room A', 'Room B', 'Room C', 'At the hotel'], a: 1, ex: 'Sếp Kim đề nghị team Mai dùng phòng B và Mai đồng ý. Phòng C đang sơn nên loại.' }],

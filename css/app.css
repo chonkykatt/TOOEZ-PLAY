@@ -520,7 +520,7 @@ body.vnmode{overflow:hidden}body.vnmode #view{max-width:520px}
 .hud-voice{border:0;background:#2A2350;color:#fff;border-radius:10px;width:36px;height:32px;font-size:16px;cursor:pointer}
 
 /* =====================================================================
-   BẢN 5 - GHÉP ĐÔI · HÓNG DRAMA · PHÁ ÁN · MÁY TÍNH
+   BẢN 5 - GHÉP ĐÔI - HÓNG DRAMA - PHÁ ÁN - MÁY TÍNH
    ===================================================================== */
 .modes4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 6px}.modes4 a{display:flex;flex-direction:column;align-items:center;background:#fff;border-radius:18px;padding:8px 2px;box-shadow:0 4px 0 var(--line-d);color:var(--ink);transition:transform .08s}
 .modes4 a:active{transform:translateY(3px)}.modes4 span{font-size:26px}.modes4 b{font:800 12.5px var(--fd)}.modes4 small{font:800 11px var(--fd);color:var(--gold-d)}
@@ -848,3 +848,9 @@ h2.sec{font:800 19px var(--fd);margin:20px 0 4px}
 .tabs{padding:6px 4px 12px;margin:2px -4px 4px;scrollbar-width:none;scroll-padding:0 16px}
 .tabs::-webkit-scrollbar{display:none}
 .tabs a{flex:none;display:inline-flex;align-items:center;gap:4px;height:40px;padding:0 14px;line-height:1}
+/* khoảng cách giữa bảng / thẻ và nút lớn bên dưới (trước bị dính) */
+.page > .lb{margin-bottom:14px}
+.page > .lb.mine{margin-top:-6px}
+.page > .btn.big,.page > a.btn.big{margin-top:14px}
+.page > .card + .btn,.page > .card + a.btn,.page > .hqs + .btn{margin-top:14px}
+.lbn{font-size:18px}

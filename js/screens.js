@@ -50,7 +50,7 @@ const summary = (view, st) => {
   const acc = st.n ? Math.round(st.ok / st.n * 100) : 0, L = G().level();
   view.innerHTML = `<div class="page center-page"><div class="chest-cat">${G().cat(120)}</div><h1>Ván này: ${st.ok}/${st.n} đúng</h1>
     <div class="chips"><span class="chip">🎯 ${acc}%</span><span class="chip">🔥 Combo dài nhất ${st.best}</span>${st.gold ? `<span class="chip">✨ ${st.gold} câu vàng</span>` : ''}</div>
-    <div class="lvbar"><i style="width:${L.have / L.need * 100}%"></i><span>Cấp ${L.lv} · còn ${Math.ceil(L.left / 10)} câu đúng lên cấp</span></div>
+    <div class="lvbar"><i style="width:${L.have / L.need * 100}%"></i><span>Cấp ${L.lv} - còn ${Math.ceil(L.left / 10)} câu đúng lên cấp</span></div>
     <p class="muted">${acc >= 85 ? 'Quá đỉnh! Mai tớ sẽ cho thẻ khó hơn chút.' : acc >= 60 ? 'Ổn áp! Những thẻ sai sẽ quay lại đúng lúc bạn sắp quên.' : 'Không sao, thẻ sai sẽ quay lại. Sai rồi nhớ mới lâu.'}</p>
     <a class="btn pri wide" href="#/luot">Thêm 1 ván ▶</a><a class="btn wide" href="#/">Về nhà</a></div>`;
 };
@@ -78,7 +78,7 @@ const trapResult = async (view, day, r) => {
     ${c ? `<div class="card left"><p class="en">🙋 ${esc(c.q)}<br>💬 ${esc(c.ans)}</p><p><b>${c.truth ? 'Câu đáp này HỢP.' : 'Câu đáp này KHÔNG hợp.'}</b> ${esc(c.why)}</p>${c.trap ? `<p class="small">${D().TRAPS[c.trap].icon} ${esc(D().TRAPS[c.trap].name)}: ${esc(D().TRAPS[c.trap].tip)}</p>` : ''}</div>` : ''}
     ${stat ? `<p>${Math.round(stat.ok / stat.n * 100)}% trong ${P.fmt(stat.n)} người né được câu này.</p>` : ''}
     <p class="small">Chuỗi né bẫy: <b>${streak}</b> ngày liền</p><button class="btn pri wide" id="share">📤 Khoe kết quả</button><a class="btn wide" href="#/">Về nhà</a></div>`;
-  $('#share', view).onclick = () => share(`Câu bẫy TOEIC hôm nay ${day.split('-').reverse().slice(0, 2).join('/')}: ${r.ok ? '🟩 Né được' : '🟥 Dính bẫy'} · chuỗi ${streak} ngày. Thử không? 🐾`, location.href.split('#')[0] + '#/bay');
+  $('#share', view).onclick = () => share(`Câu bẫy TOEIC hôm nay ${day.split('-').reverse().slice(0, 2).join('/')}: ${r.ok ? '🟩 Né được' : '🟥 Dính bẫy'} - chuỗi ${streak} ngày. Thử không? 🐾`, location.href.split('#')[0] + '#/bay');
 };
 const share = async (text, url) => { try { if (navigator.share) { await navigator.share({ text, url }); return; } } catch (e) { return; } try { await navigator.clipboard.writeText(text + ' ' + url); P.toast('Đã chép, dán vào tin nhắn là xong!'); } catch (e) { prompt('Chép đoạn này:', text + ' ' + url); } };
 
@@ -114,14 +114,14 @@ P.route(/^\/bst(?:\/(\w+))?$/, (view, tab = 'bay') => {
   let body = '';
   if (tab === 'tt') body = P.achHtml();
   if (tab === 'bay') body = `<p class="small muted">Mỗi lần quẹt đúng "không hợp" ở thẻ có bẫy là bắt được một con. Bắt 1 / 6 / 15 lần để lên 1, 2, 3 sao.</p><div class="traps">${Object.entries(D().TRAPS).map(([k, T]) => { const t = s.traps[k] || { seen: 0, caught: 0 }, lv = G().trapLevel(k);
-    return `<div class="trap ${lv ? '' : 'locked'}"><div class="ti">${lv ? T.icon : '❔'}</div><div><b>${esc(T.name)}</b> ${'★'.repeat(lv)}${'☆'.repeat(3 - lv)}<div class="small">${esc(T.tip)}</div><div class="small faint">Bắt được ${t.caught} · gặp ${t.seen}</div></div></div>`; }).join('')}</div>`;
+    return `<div class="trap ${lv ? '' : 'locked'}"><div class="ti">${lv ? T.icon : '❔'}</div><div><b>${esc(T.name)}</b> ${'★'.repeat(lv)}${'☆'.repeat(3 - lv)}<div class="small">${esc(T.tip)}</div><div class="small faint">Bắt được ${t.caught} - gặp ${t.seen}</div></div></div>`; }).join('')}</div>`;
   if (tab === 'tu') { const words = Object.entries(s.cards).filter(([k]) => k.startsWith('voc|')), tier = b => b >= 5 ? 'vang' : b >= 3 ? 'bac' : 'dong';
     const cnt = { dong: 0, bac: 0, vang: 0 }; words.forEach(([, c]) => cnt[tier(c.b)]++);
     const list = words.sort((a, b) => b[1].b - a[1].b).slice(0, 60).map(([k, c]) => { const w = window.CARDS.VOC.find(x => x.id === k.split('|')[1]); return w ? `<span class="wchip ${tier(c.b)}">${esc(w.w)}</span>` : ''; }).join('');
     body = `<p class="small muted">Ôn đúng hạn thì thẻ lên hạng: đồng → bạc → vàng. Thẻ vàng là từ bạn đã nhớ chắc.</p><div class="chips"><span class="chip dong">🥉 ${cnt.dong}</span><span class="chip bac">🥈 ${cnt.bac}</span><span class="chip vang">🥇 ${cnt.vang}</span></div><div class="words">${list || '<p class="muted">Chưa có thẻ từ nào. Lướt thẻ để bắt đầu!</p>'}</div>`; }
   if (tab === 'do') body = `<div class="closet"><div class="hero-cat">${G().cat(140)}</div></div><div class="items">${G().ITEMS.map(it => { const own = s.items.includes(it.id), on = s.equip[it.slot] === it.id;
     return `<button class="item ${own ? '' : 'locked'} ${on ? 'on' : ''}" data-it="${it.id}" ${own ? '' : 'disabled'}><div>${own ? G().cat(54, { [it.slot]: it.id }) : '❔'}</div><small>${own ? esc(it.name) : 'Chưa mở'}</small></button>`; }).join('')}</div><p class="small muted">Đồ rơi ngẫu nhiên từ rương. Bấm để mặc / cởi.</p>`;
-  if (tab === 'rate') body = `<p>Rương xuất hiện sau mỗi 7-12 câu đúng (ngẫu nhiên). Tỉ lệ bên trong:</p><table class="tbl">${G().RATES.map(([, w, n]) => `<tr><td>${esc(n)}</td><td>${w}%</td></tr>`).join('')}</table><p class="small muted">Câu vàng (x3 điểm): 1/12 câu đúng. Vòng quay: ${P.meta.WHEEL.map(w => `${esc(w.l)} ${w.w}%`).join(' · ')}. Rương bí ẩn ở Cửa hàng: ${P.meta.CHEST_RATES.map(([n, w]) => `${esc(n)} ${w}%`).join(' · ')}. Không bán gì, không nạp tiền. Mọi phần thưởng chỉ đến từ câu trả lời đúng.</p>`;
+  if (tab === 'rate') body = `<p>Rương xuất hiện sau mỗi 7-12 câu đúng (ngẫu nhiên). Tỉ lệ bên trong:</p><table class="tbl">${G().RATES.map(([, w, n]) => `<tr><td>${esc(n)}</td><td>${w}%</td></tr>`).join('')}</table><p class="small muted">Câu vàng (x3 điểm): 1/12 câu đúng. Vòng quay: ${P.meta.WHEEL.map(w => `${esc(w.l)} ${w.w}%`).join(' - ')}. Rương bí ẩn ở Cửa hàng: ${P.meta.CHEST_RATES.map(([n, w]) => `${esc(n)} ${w}%`).join(' - ')}. Không bán gì, không nạp tiền. Mọi phần thưởng chỉ đến từ câu trả lời đúng.</p>`;
   view.innerHTML = `<div class="page"><a class="back" href="#/">← Về nhà</a><h1>Bộ sưu tập</h1><div class="tabs">${tabs.map(([k, n]) => `<a class="${k === tab ? 'on' : ''}" href="#/bst/${k}">${n}</a>`).join('')}</div>${body}</div>`;
   $$('[data-it]', view).forEach(b => b.onclick = () => { const it = G().ITEMS.find(x => x.id === b.dataset.it); if (s.equip[it.slot] === it.id) delete s.equip[it.slot]; else s.equip[it.slot] = it.id; P.save(); P.render(); });
 });
@@ -150,7 +150,7 @@ P.route(/^\/tongket$/, view => {
 const drawWrap = w => new Promise(res => {
   const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const x = c.getContext('2d');
   const g = x.createLinearGradient(0, 0, 1080, 1350); g.addColorStop(0, '#6C4CF1'); g.addColorStop(1, '#FF8A5B'); x.fillStyle = g; x.fillRect(0, 0, 1080, 1350);
-  x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = '600 44px system-ui, sans-serif'; x.fillText('TOOEZ Play · Tổng kết', 540, 120);
+  x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = '600 44px system-ui, sans-serif'; x.fillText('TOOEZ Play - Tổng kết', 540, 120);
   x.font = '500 40px system-ui, sans-serif'; x.fillText('Bạn là', 540, 470); x.font = '800 78px system-ui, sans-serif'; x.fillText(w.title, 540, 570);
   const cells = [[w.days, 'ngày học'], [w.n, 'thẻ đã làm'], [w.acc + '%', 'tỉ lệ đúng'], [w.heard, 'câu nghe đúng'], [w.traps, 'bẫy đã bắt'], [w.tooez, 'điểm của Tooez']];
   cells.forEach(([v, l], i) => { const cx = 210 + (i % 3) * 330, cy = 760 + Math.floor(i / 3) * 230; x.fillStyle = 'rgba(255,255,255,.16)'; x.beginPath(); x.roundRect ? x.roundRect(cx - 150, cy - 95, 300, 190, 30) : x.rect(cx - 150, cy - 95, 300, 190); x.fill(); x.fillStyle = '#fff'; x.font = '800 70px system-ui, sans-serif'; x.fillText(String(v), cx, cy + 10); x.font = '500 32px system-ui, sans-serif'; x.fillText(l, cx, cy + 62); });
@@ -162,7 +162,7 @@ const drawWrap = w => new Promise(res => {
 /* ================= Tôi: cài đặt, nhắc giờ, sao lưu ================= */
 P.route(/^\/toi$/, view => {
   const s = S();
-  view.innerHTML = `<div class="page">${P.meta.topbar()}<div class="me-head">${P.art('wave', 110)}<div><h1>${esc(s.name || 'Tôi')}</h1><div class="small muted">Cấp ${G().level().lv} · ${P.meta.TIERS[s.league.tier][1]} Giải ${P.meta.TIERS[s.league.tier][0]} · ${Object.keys(s.ach).length} thành tựu</div></div></div>
+  view.innerHTML = `<div class="page">${P.meta.topbar()}<div class="me-head">${P.art('wave', 110)}<div><h1>${esc(s.name || 'Tôi')}</h1><div class="small muted">Cấp ${G().level().lv} - ${P.meta.TIERS[s.league.tier][1]} Giải ${P.meta.TIERS[s.league.tier][0]} - ${Object.keys(s.ach).length} thành tựu</div></div></div>
     ${P.cloud ? P.cloud.card() : ''}<div class="card"><div class="lbl">Tên</div><input class="inp" id="nm" maxlength="20" value="${esc(s.name)}" placeholder="Tên của bạn">
       <div class="lbl">Điểm mục tiêu</div><select class="inp" id="aim">${[450, 550, 650, 750, 850, 950].map(v => `<option ${v === s.aim ? 'selected' : ''}>${v}</option>`).join('')}</select>
       <div class="lbl">Giờ chơi mỗi ngày</div><input class="inp" type="time" id="rm" value="${esc(s.remindAt || '20:00')}">
@@ -170,7 +170,7 @@ P.route(/^\/toi$/, view => {
     <div class="card"><label class="tog"><input type="checkbox" id="snd" ${s.settings.sound ? 'checked' : ''}> Âm thanh hiệu ứng</label><label class="tog"><input type="checkbox" id="vib" ${s.settings.vib ? 'checked' : ''}> Rung khi trả lời</label><label class="tog"><input type="checkbox" id="auto" ${s.settings.auto !== 0 ? 'checked' : ''}> Lướt: đúng thì tự sang clip sau</label><label class="tog"><input type="checkbox" id="cc" ${s.settings.cc ? 'checked' : ''}> Lướt: bật phụ đề câu nghe</label></div>
     <div class="card"><div class="lbl">Sao lưu tiến độ</div><p class="small muted">Tiến độ lưu trên máy này. Muốn chuyển sang máy khác: chép mã, mở web ở máy kia, dán vào.</p>
       <button class="btn wide" id="exp">📋 Chép mã tiến độ</button><button class="btn wide" id="imp">📥 Dán mã từ máy khác</button><button class="btn wide danger" id="rst">Xóa hết, chơi lại từ đầu</button></div>
-    <div class="card small"><b>Về TOOEZ Play</b><p>Học TOEIC bằng thẻ ngắn, câu chuyện và trò chơi. Câu hỏi và giọng đọc lấy từ web TOOEZ. Muốn làm đề đầy đủ và đo điểm chuẩn: <a href="https://tooez.netlify.app/#/fulltest" target="_blank" rel="noopener">bài 200 câu ở TOOEZ</a>.</p><p class="faint">Không có quảng cáo, không bán gì. ${P.community.on ? 'Bình chọn chung đang bật.' : 'Chế độ một người: không có số liệu cộng đồng.'}</p></div></div>`;
+    <div class="card small"><b>Về TOOEZ Play</b><p>Học TOEIC bằng thẻ ngắn, câu chuyện và trò chơi. Câu hỏi và giọng đọc lấy từ web TOOEZ. Muốn làm đề đầy đủ và đo điểm chuẩn: <a href="https://tooez.netlify.app/#/fulltest" target="_blank" rel="noopener">bài 200 câu ở TOOEZ</a>.</p></div></div>`;
   $('#nm', view).onchange = async e => { const old = s.name; s.name = e.target.value.trim().slice(0, 20); P.save(); if (P.cloud && P.cloud.on && P.cloud.user && s.name.length >= 2) { if (await P.cloud.setName(s.name)) { P.toast('Đã đổi tên trên bảng xếp hạng'); P.cloud.mountCard(view); } else { s.name = old; e.target.value = old || ''; P.save(); } } };
   if (P.cloud && P.cloud.on) P.cloud.mountCard(view);
   $('#aim', view).onchange = e => { s.aim = +e.target.value; P.save(); };

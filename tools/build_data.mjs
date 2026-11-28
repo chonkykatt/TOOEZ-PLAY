@@ -10,7 +10,7 @@ const OUT = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'da
 const ctx = { window: {} }; ctx.window.window = ctx.window; vm.createContext(ctx);
 for (const f of ['bank', 'exams', 'exam2', 'vocab', 'labs', 'p7more', 'imgex', 'imgpeople']) vm.runInContext(fs.readFileSync(path.join(OLD, 'data', f + '.js'), 'utf8'), ctx, { filename: f });
 const W = ctx.window, B = W.BANK, E = W.EXAM_EXTRA || [];
-const strip = s => String(s || '').replace(/<br\s*\/?>/gi, ' · ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+const strip = s => String(s || '').replace(/<br\s*\/?>/gi, ' - ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 const letter = s => strip(s).replace(/^\(?[A-D][).]\s+/, '');
 
 // ---- Part 2: câu hỏi + 3 câu đáp (mỗi câu đáp là một thẻ "hợp hay không")

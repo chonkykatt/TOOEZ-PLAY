@@ -152,7 +152,7 @@ const tai = (view, g) => {
   };
   const shoot = b => { if (dead || lock) return; const ok = b.dataset.w === q.said;
     if (ok) { lock = true; combo++; const m = 1 + Math.floor(combo / 4); score += 10 * m; scEl.textContent = score; b.classList.add('pop'); P.sfx('ok'); M().combo(combo); cmbEl.textContent = combo >= 3 ? `🔥 ${combo}${m > 1 ? ' x' + m : ''}` : ''; setTimeout(round, 450); }
-    else { combo = 0; cmbEl.textContent = ''; b.classList.add('bad'); b.disabled = true; P.sfx('bad'); P.buzz(50); tm.add(-4); miss.push(`Nghe: <b>${esc(q.said)}</b> (không phải ${esc(b.dataset.w)}) · ${esc(q.x.ex || '')}`); } };
+    else { combo = 0; cmbEl.textContent = ''; b.classList.add('bad'); b.disabled = true; P.sfx('bad'); P.buzz(50); tm.add(-4); miss.push(`Nghe: <b>${esc(q.said)}</b> (không phải ${esc(b.dataset.w)}) - ${esc(q.x.ex || '')}`); } };
   $('[data-rep]', body).onclick = () => q && P.audio.say(q.said, q.role);
   const tm = timerTick(60, l => { tmEl.textContent = Math.ceil(l); bar.style.width = Math.min(100, l / 60 * 100) + '%'; }, () => { dead = true; P.audio.stop(); over(view, g, score, miss); });
   ghostStart(view, g, () => score);
@@ -208,7 +208,7 @@ const tu = (view, g, mode) => {
     const st = {}; W.rows.forEach(r => score(r).forEach((v, i) => { const c = r[i]; if (st[c] !== 'g') st[c] = v === 'g' ? 'g' : v === 'y' ? 'y' : st[c] || 'x'; }));
     kb.innerHTML = ['QWERTYUIOP', 'ASDFGHJKL', '↵ZXCVBNM⌫'].map(row => `<div>${row.split('').map(c => `<button data-k="${c}" class="${st[c] || ''} ${c === '↵' || c === '⌫' ? 'wide' : ''}">${c === '↵' ? 'ĐOÁN' : c}</button>`).join('')}</div>`).join('');
     $$('[data-k]', kb).forEach(b => b.onclick = () => press(b.dataset.k));
-    hintEl.innerHTML = W.done ? '' : W.hint ? `💡 ${esc(x.pos || '')} · ${esc(shortVi(x.vi))}` : `<button class="btn" data-hint>💡 Gợi ý nghĩa${W.rows.length < 2 ? ' (sau 2 lần đoán)' : ''}</button>`;
+    hintEl.innerHTML = W.done ? '' : W.hint ? `💡 ${esc(x.pos || '')} - ${esc(shortVi(x.vi))}` : `<button class="btn" data-hint>💡 Gợi ý nghĩa${W.rows.length < 2 ? ' (sau 2 lần đoán)' : ''}</button>`;
     const hb = $('[data-hint]', hintEl); if (hb) hb.onclick = () => { if (W.rows.length < 2) return P.toast('Đoán thử 2 lần trước đã nè'); W.hint = 1; P.save(); draw(); };
     if (W.done) endUi();
   };
@@ -226,7 +226,7 @@ const tu = (view, g, mode) => {
   };
   const endUi = () => {
     const grid2 = W.rows.map(r => score(r).map(v => v === 'g' ? '🟩' : v === 'y' ? '🟨' : '⬛').join('')).join('\n');
-    endEl.innerHTML = `<div class="card center"><h2>${W.win ? `🎉 Đoán trúng sau ${W.rows.length} lần!` : '😿 Hết lượt'}</h2><p class="en">${esc(x.w)} ${esc(x.ipa || '')} · <b>${esc(x.vi)}</b></p>${x.ex ? `<p class="small">${esc(x.ex)}</p>` : ''}
+    endEl.innerHTML = `<div class="card center"><h2>${W.win ? `🎉 Đoán trúng sau ${W.rows.length} lần!` : '😿 Hết lượt'}</h2><p class="en">${esc(x.w)} ${esc(x.ipa || '')} - <b>${esc(x.vi)}</b></p>${x.ex ? `<p class="small">${esc(x.ex)}</p>` : ''}
       ${daily ? `<button class="btn pri wide" data-sh>📤 Khoe kết quả</button><p class="small muted">Từ mới lúc 0:00. Muốn chơi thêm?</p>` : ''}<a class="btn wide" href="#/game/tu/luyen">🔁 Luyện thêm từ khác</a><a class="btn wide" href="#/game">Game khác</a></div>`;
     const sh = $('[data-sh]', endEl); if (sh) sh.onclick = async () => { const txt = `Đoán từ TOEIC ${day.split('-').reverse().slice(0, 2).join('/')} ${W.win ? W.rows.length : 'X'}/6 🐾\n${grid2}`; try { if (navigator.share) { await navigator.share({ text: txt, url: location.href.split('#')[0] + '#/game/tu' }); return; } } catch (e) { return; } try { await navigator.clipboard.writeText(txt); P.toast('Đã chép!'); } catch (e) {} };
   };

@@ -11,7 +11,7 @@ window.CASES = [
       { q: 'What caused the problem?', qv: 'Điều gì gây ra vấn đề?', o: ['A printing error', 'A missing payment', 'An incomplete address', 'A driver\'s illness'], a: 2, ex: '"The address on your order was incomplete" = địa chỉ không đầy đủ.' },
       { q: 'What does the man offer to do?', qv: 'Người đàn ông đề nghị làm gì?', o: ['Give a discount', 'Print the cards again', 'Arrange a free delivery', 'Call the courier company'], a: 2, ex: '"Have a driver deliver them this afternoon at no extra cost" = giao miễn phí. Paraphrase: "no extra cost" thành "free".' } ] },
 
-  { id: 'cz02', part: 3, t: 'Phòng họp nào?', g: { title: 'Meeting Rooms · 3rd floor', rows: [['Room', 'Seats', 'Projector'], ['Lotus', '6', 'No'], ['Orchid', '10', 'Yes'], ['Jasmine', '12', 'No'], ['Daisy', '20', 'Yes']] }, lines: [
+  { id: 'cz02', part: 3, t: 'Phòng họp nào?', g: { title: 'Meeting Rooms - 3rd floor', rows: [['Room', 'Seats', 'Projector'], ['Lotus', '6', 'No'], ['Orchid', '10', 'Yes'], ['Jasmine', '12', 'No'], ['Daisy', '20', 'Yes']] }, lines: [
     ['M', 'Sophie, we need a room for the client presentation tomorrow. There will be eight of us.'],
     ['W', 'OK. We definitely need a projector for the slides.'],
     ['M', 'Right. And let\'s not book the biggest room. It\'s always cold in there.'],
@@ -38,7 +38,7 @@ window.CASES = [
       { q: 'Why hasn\'t the man finished his work?', qv: 'Vì sao người đàn ông chưa xong việc?', o: ['He was sick', 'He needs some information', 'His computer broke', 'He was given another task'], a: 1, ex: '"Waiting for the figures from the Hanoi branch" = cần thêm thông tin (số liệu).' },
       { q: 'What will the man most likely do next?', qv: 'Người đàn ông nhiều khả năng sẽ làm gì tiếp?', o: ['Call the director', 'Visit the Hanoi branch', 'Send an e-mail', 'Take a vacation'], a: 2, ex: '"I\'ll email her assistant instead". Bẫy: anh ấy đã gọi rồi nhưng không được.' } ] },
 
-  { id: 'cz05', part: 4, t: 'Lời nhắn thoại bí ẩn', g: { title: 'Dr. Vo\'s Dental Clinic · Opening hours', rows: [['Day', 'Hours'], ['Monday', '8:00 – 17:00'], ['Wednesday', '8:00 – 12:00'], ['Friday', '13:00 – 19:00'], ['Saturday', '8:00 – 11:00']] }, lines: [
+  { id: 'cz05', part: 4, t: 'Lời nhắn thoại bí ẩn', g: { title: 'Dr. Vo\'s Dental Clinic - Opening hours', rows: [['Day', 'Hours'], ['Monday', '8:00 – 17:00'], ['Wednesday', '8:00 – 12:00'], ['Friday', '13:00 – 19:00'], ['Saturday', '8:00 – 11:00']] }, lines: [
     ['W', 'Hello, this message is for Mr. Hoang. This is Mai calling from Dr. Vo\'s Dental Clinic. Unfortunately, Dr. Vo has to attend a conference on Monday, so we need to move your appointment. We can see you on another day this week, but only in the afternoon, since you mentioned that you work in the mornings. Please call us back at 028-555-1912 to confirm. Thank you.'] ],
     qs: [
       { q: 'Why is the speaker calling?', qv: 'Người nói gọi để làm gì?', o: ['To remind a patient to pay', 'To reschedule an appointment', 'To advertise a new service', 'To invite someone to a conference'], a: 1, ex: '"We need to move your appointment" = đổi lịch hẹn.' },
@@ -90,7 +90,7 @@ window.CASES = [
       { q: 'What does the man say about his company?', qv: 'Người đàn ông nói gì về công ty mình?', o: ['It may attend the next day', 'It is exhibiting at the fair', 'It sells home appliances', 'It already bought tickets'], a: 0, ex: '"My company might want to come tomorrow".' },
       { q: 'What does the woman recommend?', qv: 'Người phụ nữ khuyên gì?', o: ['Coming back later', 'Buying a three-day ticket', 'Purchasing a group pass online', 'Calling the organizer'], a: 2, ex: '"You can buy a group pass online".' } ] },
 
-  { id: 'cz11', part: 4, t: 'Tầng nào đang sửa?', g: { title: 'Riverside Building · Directory', rows: [['Floor', 'Department'], ['1', 'Reception'], ['2', 'Accounting'], ['3', 'Marketing'], ['4', 'Human Resources']] }, lines: [
+  { id: 'cz11', part: 4, t: 'Tầng nào đang sửa?', g: { title: 'Riverside Building - Directory', rows: [['Floor', 'Department'], ['1', 'Reception'], ['2', 'Accounting'], ['3', 'Marketing'], ['4', 'Human Resources']] }, lines: [
     ['M', 'Good morning, everyone. A quick update on the renovation. Starting Monday, workers will be painting the floor where the marketing team sits, so that team will work from the large meeting room on the first floor for two weeks. Also, the elevator will stop running at 6 P.M. instead of 9 P.M. during this period, so please plan to leave on time.'] ],
     qs: [
       { q: 'What is the announcement mainly about?', qv: 'Thông báo chủ yếu nói về điều gì?', o: ['A new manager', 'A renovation project', 'A company party', 'A fire drill'], a: 1, ex: '"A quick update on the renovation".' },
@@ -114,7 +114,7 @@ window.CASES = [
       { q: 'What is offered this month?', qv: 'Tháng này có ưu đãi gì?', o: ['A free visit from a designer', 'A discount on all panels', 'Free delivery', 'A gift card'], a: 0, ex: '"A free consultation: one of our designers will visit your office".' },
       { q: 'How can listeners take advantage of the offer?', qv: 'Người nghe nhận ưu đãi bằng cách nào?', o: ['By calling a number', 'By visiting a store', 'By going to a website', 'By sending an e-mail'], a: 2, ex: '"Visit our website... to book your visit".' } ] },
 
-  { id: 'cz14', part: 3, t: 'Lịch giao hàng', g: { title: 'Delivery schedule · This week', rows: [['Day', 'Area'], ['Tuesday', 'District 1'], ['Wednesday', 'District 3'], ['Thursday', 'District 7'], ['Friday', 'Thu Duc']] }, lines: [
+  { id: 'cz14', part: 3, t: 'Lịch giao hàng', g: { title: 'Delivery schedule - This week', rows: [['Day', 'Area'], ['Tuesday', 'District 1'], ['Wednesday', 'District 3'], ['Thursday', 'District 7'], ['Friday', 'Thu Duc']] }, lines: [
     ['W', 'Hello, I ordered three bookshelves. When can you deliver them? Our office is in District 7.'],
     ['M', 'Let me check our schedule. Hmm, the truck for your area is full this week, I\'m afraid.'],
     ['W', 'That\'s a problem. We\'re opening on Monday.'],

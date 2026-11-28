@@ -56,9 +56,9 @@ P.route(/^\/them$/, view => {
   const s = S(), f = M().food(), tt = TT(), tr = s.tt || {};
   view.innerHTML = `<div class="page">${M().topbar()}<div class="dr-head"><h1>☰ Tất cả trò chơi</h1><p class="small muted">Đang chơi trò này muốn qua trò khác? Chọn ở đây.</p></div>
     <div class="mlbl">Kiếm ⭐ mở tập mới</div>
-    <div class="mtiles">${tile('#/tok', '📱', 'Lướt', 'Câu ngắn, lướt liên tục · 2-5⭐', 'c1')}${tile('#/ghep', '💘', 'Ghép Đôi', 'Quẹt trái phải · 2-3⭐', 'c2')}
-      ${tile('#/an', '🕵️', 'Phá Án', 'Part 3-4 · 6⭐', 'c3')}${tile('#/sua', '✉️', 'Sửa email', 'Part 6 · 4⭐', 'c4')}
-      ${tile('#/drama', '🍵', 'Hóng Drama', 'Part 7 · 8⭐', 'c5')}${tile('#/', '📺', 'Truyện Tooez', 'Xem tập mới', 'c6')}</div>
+    <div class="mtiles">${tile('#/tok', '📱', 'Lướt', 'Câu ngắn, lướt liên tục - 2-5⭐', 'c1')}${tile('#/ghep', '💘', 'Ghép Đôi', 'Quẹt trái phải - 2-3⭐', 'c2')}
+      ${tile('#/an', '🕵️', 'Phá Án', 'Part 3-4 - 6⭐', 'c3')}${tile('#/sua', '✉️', 'Sửa email', 'Part 6 - 4⭐', 'c4')}
+      ${tile('#/drama', '🍵', 'Hóng Drama', 'Part 7 - 8⭐', 'c5')}${tile('#/', '📺', 'Truyện Tooez', 'Xem tập mới', 'c6')}</div>
     <div class="mlbl">Tooez của bạn</div>
     <div class="mtiles">${tile('#/meo', '🐟', 'Cho mèo ăn', f < 40 ? '⚠️ Tooez đang đói!' : `No ${f}%`, f < 40 ? 'hot' : '')}${tile('#/shop', '🛍️', 'Cửa hàng', 'Đồ mặc, cá, khiên')}
       ${tile('#/nv', '🎯', 'Nhiệm vụ', `${s.quests.list.filter(q => q.done).length}/3 xong hôm nay`)}${tile('#/giai', '🏆', 'Giải đấu tuần', P.cloud && P.cloud.on ? 'Đấu người thật' : `Hạng ${M().rank()}/10`)}${tile('#/bxh', '📊', 'Bảng xếp hạng', 'Top tuần, top từng trò')}
@@ -80,7 +80,7 @@ const redeem = (raw, done) => {
   if (!hit) { P.sfx('bad'); P.toast('Mã không đúng. Xem lại cuối video nha 👀'); return; }
   if (s.tt.used[h]) { P.toast('Mã này bạn đổi rồi 😼 Chờ video sau nha!'); return; }
   s.tt.used[h] = P.day(); M().give(hit.reward || { c: 50 }); P.save(); P.sfx('chest'); P.buzz([30, 30, 60]);
-  P.sheet(`<div class="chest open">${P.art('love', 140)}<h2>Mã TikTok hợp lệ!</h2><p>${esc(M().rewardText(hit.reward || { c: 50 }))}${(hit.reward || {}).fish ? ` · ${hit.reward.fish} 🐟` : ''}</p><button class="btn pri wide" data-close>Tuyệt!</button></div>`, { cls: 'center', onClose: done });
+  P.sheet(`<div class="chest open">${P.art('love', 140)}<h2>Mã TikTok hợp lệ!</h2><p>${esc(M().rewardText(hit.reward || { c: 50 }))}${(hit.reward || {}).fish ? ` - ${hit.reward.fish} 🐟` : ''}</p><button class="btn pri wide" data-close>Tuyệt!</button></div>`, { cls: 'center', onClose: done });
 };
 P.route(/^\/ma\/([\w-]+)$/, (view, code) => { P.go('#/them'); setTimeout(() => redeem(code), 300); });
 // link trong video: #/v/<khóa câu> → mở Lướt, câu đó lên đầu
@@ -94,12 +94,12 @@ P.route(/^\/meo$/, view => {
     view.innerHTML = `<div class="page">${M().topbar()}<div class="dr-head"><h1>🐟 Nhà Tooez</h1><p class="small muted">Tooez đói dần theo thời gian. No (từ 60% trở lên) thì mỗi câu đúng được <b>x2 xu</b>.</p></div>
       <div class="meo ${st}"><div class="meo-room"><div class="meo-say">${esc(P.pick(LINES[st]))}</div><div class="meo-cat" data-pet>${G().cat(150, s.equip, mood)}</div><div class="meo-bowl">🥣</div><div class="meo-fly"></div></div>
         <div class="meo-bar"><div class="mb-l"><span>${st === 'hungry' ? '😿 Đói' : st === 'ok' ? '🙂 Tạm no' : '😻 No căng'}</span><b>${f}%</b></div><div class="mb-t"><i style="width:${f}%"></i><span class="mb-60" title="Mốc x2 xu"></span></div><small>Mốc 60%: x2 xu mỗi câu đúng</small></div>
-        <div class="meo-act"><button class="btn pri big" data-feed ${s.fish ? '' : 'disabled'}>🐟 Cho ăn <small>(còn ${s.fish} cá)</small></button><button class="btn" data-buy>Mua 1 cá · 10🪙</button></div>
+        <div class="meo-act"><button class="btn pri big" data-feed ${s.fish ? '' : 'disabled'}>🐟 Cho ăn <small>(còn ${s.fish} cá)</small></button><button class="btn" data-buy>Mua 1 cá - 10🪙</button></div>
         <p class="small faint center">Cá kiếm được từ điểm danh, vòng quay, rương và mã TikTok.</p></div></div>`;
     $('[data-feed]', view).onclick = () => {
       const before = M().food(); if (!M().feed()) return; const fly = $('.meo-fly', view); fly.textContent = '🐟'; fly.classList.remove('go'); void fly.offsetWidth; fly.classList.add('go');
       const cat = $('.meo-cat', view); cat.classList.add('munch'); P.buzz([15, 40, 15]);
-      setTimeout(() => { draw(); navDots(); const t = $('.meo-say', view); if (t) t.textContent = `+${M().food() - before}% · Ngon quá! 😋`; }, 700);
+      setTimeout(() => { draw(); navDots(); const t = $('.meo-say', view); if (t) t.textContent = `+${M().food() - before}% - Ngon quá! 😋`; }, 700);
     };
     $('[data-buy]', view).onclick = () => { const s2 = S(); if (s2.coins < 10) return P.toast('Chưa đủ xu. Lướt vài câu là có liền!'); M().coin(-10); s2.fish++; P.save(); P.sfx('coin'); draw(); };
     $('[data-pet]', view).onclick = e => { const c = e.currentTarget; c.classList.remove('jump'); void c.offsetWidth; c.classList.add('jump'); P.sfx('pop'); };

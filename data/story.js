@@ -2,11 +2,11 @@
    Không chờ ngày: học đủ ⭐ là mở tập kế. Mỗi tập là một cảnh truyện tranh động.
 
    Cấu trúc 1 tập:
-     t: tên tập · bg: bối cảnh (room, office, cafe, street, exam, dream, rooftop) · time: day | night | dawn
-     cast: nhân vật có mặt lúc mở cảnh · b: các nhịp thoại mở đầu
+     t: tên tập - bg: bối cảnh (room, office, cafe, street, exam, dream, rooftop) - time: day | night | dawn
+     cast: nhân vật có mặt lúc mở cảnh - b: các nhịp thoại mở đầu
      q: thử thách học trong tập { k: loại câu, n: số câu, ask: lời dẫn, win / lose: nhịp sau khi làm tốt / chưa tốt }
-        k: p2 hỏi đáp · p1 tranh · para paraphrase · voc từ vựng · p5 ngữ pháp · snd nghe nhầm · sc hội thoại · mix trộn
-     boss: mã quái bẫy (tập trùm) · c: lựa chọn A/B { ask, A: { l, d, fx, o }, B: {...} } · h: câu bỏ lửng cuối tập
+        k: p2 hỏi đáp - p1 tranh - para paraphrase - voc từ vựng - p5 ngữ pháp - snd nghe nhầm - sc hội thoại - mix trộn
+     boss: mã quái bẫy (tập trùm) - c: lựa chọn A/B { ask, A: { l, d, fx, o }, B: {...} } - h: câu bỏ lửng cuối tập
 
    Cú pháp một nhịp:
      'n|lời kể'                        khung kể chuyện
@@ -34,13 +34,13 @@ window.STORY = {
     da: { name: 'Daniel', skin: 'kim', look: { hat: 'cap' }, role: 'M' },
     ke: { name: 'Kè', gecko: 1 },
   },
-  arcs: [[1, 'Phần 1 · Tỉnh ngủ'], [8, 'Phần 2 · Lên đồ'], [15, 'Phần 3 · Khủng hoảng'], [22, 'Phần 4 · Về đích']],
+  arcs: [[1, 'Phần 1 - Tỉnh ngủ'], [8, 'Phần 2 - Lên đồ'], [15, 'Phần 3 - Khủng hoảng'], [22, 'Phần 4 - Về đích']],
   glow: { 7: { neck: 'tie' }, 14: { ears: 'phones' }, 21: { hand: 'coffee' }, 28: { hat: 'grad' } },
   eps: [
-  // ===================== PHẦN 1 · TỈNH NGỦ =====================
+  // ===================== PHẦN 1 - TỈNH NGỦ =====================
   { t: 'Cái email định mệnh', bg: 'room', time: 'dawn', cast: ['tz'],
     b: ['n|7 giờ sáng. Phòng trọ tầng 3. Một cục lông màu cam nằm dưới chăn.', 'tz:sleep|Zzz... năm phút nữa thôi...', '!shake', 'n|*TING!* Điện thoại rung.',
-      '#mail:Chị Hạnh · Mây Xanh|Kết quả hồ sơ|Chào em, hồ sơ của em rất ổn. Công ty chỉ cần thêm chứng chỉ TOEIC 750. Hạn nộp: 30 ngày nữa.',
+      '#mail:Chị Hạnh - Mây Xanh|Kết quả hồ sơ|Chào em, hồ sơ của em rất ổn. Công ty chỉ cần thêm chứng chỉ TOEIC 750. Hạn nộp: 30 ngày nữa.',
       'tz:wow|BẢY... TRĂM... NĂM MƯƠI?!', 'tag|TOEIC HIỆN TẠI: 450', 'tag|SỐ LẦN MỞ SÁCH THÁNG NÀY: 0', '+ke', 'ke:idle|Tắc kè!', 'n|Đó là Kè, con tắc kè sống trên tường. Mỗi lần Tooez nói sai, nó lại kêu.',
       'tz:sad|Kè ơi, tao có 30 ngày để lên 300 điểm. Mày nghĩ được không?', 'ke:idle|...Tắc kè.'],
     q: { k: 'voc', n: 3, ask: 'Giúp Tooez hiểu mấy từ trong cái mail để trả lời chị Hạnh!', win: ['tz:happy|Hiểu hết rồi! "Requirement" là yêu cầu, "deadline" là... hạn chót. Ờ. Hạn chót.', '%conf:+5'], lose: ['tz:think|Tao đọc ba lần vẫn không hiểu "requirement" là gì...', 'ke:idle|Tắc kè!'] },
@@ -90,7 +90,7 @@ window.STORY = {
       B: { l: 'Kể cho Mướp nghe giấc mơ', d: 'Biết đâu Mướp cũng mơ vậy', fx: { conf: 6, flag: 'dream' }, o: ['mu:wow|...Tao cũng mơ thấy con đó!', 'tz:wow|Thật hả?!', 'mu:think|Nó bảo tao: "Ngươi là đứa dễ lừa nhất"...'] } },
     h: '📞 9 giờ sáng. Số lạ gọi tới. "Chào em, chị Hạnh bên Mây Xanh đây. Em có 5 phút phỏng vấn qua điện thoại không?"' },
 
-  // ===================== PHẦN 2 · LÊN ĐỒ =====================
+  // ===================== PHẦN 2 - LÊN ĐỒ =====================
   { t: 'Phỏng vấn qua điện thoại', bg: 'room', time: 'day', cast: ['tz'],
     b: ['tz:wow|5 phút?! Bây giờ ạ?!', '+ha', 'ha:idle|Phần này chị hỏi bằng tiếng Anh nhé. Ready? ~ Sẵn sàng chưa?', 'tz:think|(Bình tĩnh. Né Quái Gương. Nghe câu hỏi hỏi gì.)', '+ba', 'n|Bà Tư đứng sau cửa, giơ tấm bảng: "THỞ ĐI!"'],
     q: { k: 'p2', n: 4, ask: 'Chị Hạnh hỏi nhanh, trả lời nhanh. Chọn câu đáp hợp!', win: ['ha:happy|Great answers! Chị sẽ báo em vòng tiếp theo. ~ Trả lời tốt lắm!', 'tz:happy|(Không dính bẫy câu nào!)', '%conf:+10'], lose: ['ha:think|Hmm, okay. Em cần luyện thêm phần nghe nhé.', 'tz:sad|Dạ...', 'ba:idle|Không sao. Còn thời gian.'] },
@@ -140,7 +140,7 @@ window.STORY = {
       B: { l: 'Đợi Bà dậy rồi mở cùng', d: 'Lịch sự', fx: { score: 3, flag: 'gift' }, o: ['ba:happy|Mở đi. Tai nghe của bà hồi đi thi đó.', 'tz:happy|Con sẽ đeo nó mỗi ngày!'] } },
     h: 'Tuần sau, có kết quả thi thử của trung tâm. Tooez mở email. Ngón tay run run.' },
 
-  // ===================== PHẦN 3 · KHỦNG HOẢNG =====================
+  // ===================== PHẦN 3 - KHỦNG HOẢNG =====================
   { t: 'Điểm tụt', bg: 'room', time: 'night', cast: ['tz'],
     b: ['#mail:Trung tâm thi thử|Kết quả thi thử lần 2|Điểm của bạn: 545. Lần trước: 560.', '!shake', 'tz:sad|Tụt?! Học nhiều hơn mà điểm tụt?!', 'tag|SỐ GIỜ HỌC: 41', 'tag|ĐIỂM: -15', 'n|Tooez nằm xuống. Nhìn lên trần. Tấm giấy 750 hôm nay trông xa lắm.', 'ke:idle|...', 'n|Lần đầu tiên, Kè không kêu.'],
     q: { k: 'mix', n: 4, ask: 'Xem lại bài sai. Làm lại 4 câu, chứng minh điểm tụt chỉ là xui!', win: ['tz:think|Ơ... làm lại thì đúng. Vậy là tại hôm đó mình mệt.', '%conf:+5'], lose: ['tz:sad|Sai tiếp... chắc mình không hợp TOEIC.'] },
@@ -190,7 +190,7 @@ window.STORY = {
       B: { l: 'Làm ngay 1 đề full', d: 'Nóng máy', fx: { score: 6 }, o: ['n|Đề full đầu tiên trong đời. 2 tiếng. Tooez không đứng dậy lần nào.'] } },
     h: 'Sáng hôm sau, cả hội có mặt ở phòng trọ: Bà Tư, Mướp, Linh. Trên bảng: "KẾ HOẠCH NƯỚC RÚT".' },
 
-  // ===================== PHẦN 4 · VỀ ĐÍCH =====================
+  // ===================== PHẦN 4 - VỀ ĐÍCH =====================
   { t: 'Kế hoạch nước rút', bg: 'room', time: 'day', cast: ['tz', 'ba', 'li'],
     b: ['ba:idle|Bà dạy nghe. Linh dạy đọc. Mướp... pha trà.', 'mu:sad|Sao con lại pha trà?', 'ba:happy|Vì con pha trà ngon.', 'li:happy|Mỗi ngày 3 buổi, mỗi buổi 25 phút, nghỉ 5 phút.', 'tag|SỐ NGƯỜI TIN TOOEZ: 4', 'n|Tooez nhìn quanh. Một tháng trước, nó chỉ có Kè.', 'ke:idle|Tắc kè. (dịch: giờ có cả họ hàng)'],
     q: { k: 'mix', n: 5, ask: 'Buổi học đầu tiên với cả hội: 5 câu trộn đủ dạng!', win: ['li:happy|Tiến bộ ghê! Tháng trước cậu còn không hiểu "deadline".', '%conf:+8'], lose: ['ba:think|Chưa ổn. Nhưng chưa ổn khác với không ổn.'] },
@@ -253,8 +253,8 @@ window.STORY = {
     end: 1 },
   ],
   endings: {
-    win: ['#mail:Chị Hạnh · Mây Xanh|THƯ MỜI NHẬN VIỆC|Chúc mừng em! Điểm TOEIC của em đạt yêu cầu. Hẹn gặp em ở Mây Xanh thứ Hai tới.', '!rain:🎉', 'tz:wow|CON ĐẬU RỒI BÀ ƠI!!!', '+ba', 'ba:happy|Bà biết mà. Dép bà chưa bao giờ sai.', '+li', 'li:happy|Lẩu! Cậu hứa rồi đó!', '?bet|mu:sad|...Bồn rửa đang chờ tao.', '?team|mu:happy|Tao cũng đủ điểm nộp vòng sau! Cả hai đứa!', 'ke:idle|TẮC KÈ!', 'n|Lần này, nghe như tiếng vỗ tay.'],
-    near: ['#mail:Chị Hạnh · Mây Xanh|Kết quả|Điểm của em chưa đủ 750, nhưng tiến bộ rất ấn tượng. Công ty mời em làm thực tập sinh 2 tháng và thi lại.', 'tz:think|Chưa đủ... nhưng được vào.', '+ba', 'ba:happy|Bà trượt 2 lần mới đậu. Con trượt nửa lần mà đã được vào cửa.', '+li', 'li:happy|Thực tập sinh ngồi cạnh bàn tớ đó!', 'n|Tooez dán một tờ giấy mới lên trần nhà: "750 – LẦN 2".'],
+    win: ['#mail:Chị Hạnh - Mây Xanh|THƯ MỜI NHẬN VIỆC|Chúc mừng em! Điểm TOEIC của em đạt yêu cầu. Hẹn gặp em ở Mây Xanh thứ Hai tới.', '!rain:🎉', 'tz:wow|CON ĐẬU RỒI BÀ ƠI!!!', '+ba', 'ba:happy|Bà biết mà. Dép bà chưa bao giờ sai.', '+li', 'li:happy|Lẩu! Cậu hứa rồi đó!', '?bet|mu:sad|...Bồn rửa đang chờ tao.', '?team|mu:happy|Tao cũng đủ điểm nộp vòng sau! Cả hai đứa!', 'ke:idle|TẮC KÈ!', 'n|Lần này, nghe như tiếng vỗ tay.'],
+    near: ['#mail:Chị Hạnh - Mây Xanh|Kết quả|Điểm của em chưa đủ 750, nhưng tiến bộ rất ấn tượng. Công ty mời em làm thực tập sinh 2 tháng và thi lại.', 'tz:think|Chưa đủ... nhưng được vào.', '+ba', 'ba:happy|Bà trượt 2 lần mới đậu. Con trượt nửa lần mà đã được vào cửa.', '+li', 'li:happy|Thực tập sinh ngồi cạnh bàn tớ đó!', 'n|Tooez dán một tờ giấy mới lên trần nhà: "750 – LẦN 2".'],
     low: ['#mail:Trung tâm thi|Kết quả|Điểm của bạn chưa đạt mục tiêu.', 'tz:sad|...', '+ba', 'ba:idle|Ngẩng đầu lên.', 'ba:happy|Một tháng trước con 450 và ngủ tới 9 giờ. Hôm nay con dậy lúc 6 giờ, tự đi thi, có 4 người chờ tin. Cái đó không có điểm, nhưng bà chấm 990.', 'n|Mùa 2: Tooez thi lại. Lần này, có cả hội.'],
   },
 };

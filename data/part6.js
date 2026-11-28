@@ -42,7 +42,7 @@ window.PART6 = [
       { k: 'connector', o: ['In addition', 'However', 'Otherwise', 'In contrast'], a: 0, ex: '"In addition" = ngoài ra (thêm một yêu cầu: mang chứng chỉ).' },
       { k: 'grammar', o: ['were happy', 'will be happy', 'have been happy', 'being happy'], a: 1, ex: 'Câu điều kiện loại 1: "If ... is not convenient, we will be happy to..." (tương lai đơn).' } ] },
 
-  { id: 'e6', t: 'Thông báo bảo trì hệ thống', from: 'Tuan Pham · IT', to: 'All staff', subj: 'System maintenance this weekend',
+  { id: 'e6', t: 'Thông báo bảo trì hệ thống', from: 'Tuan Pham - IT', to: 'All staff', subj: 'System maintenance this weekend',
     body: 'Dear colleagues,\n\nOur e-mail and file servers will be {1} for maintenance from 10 P.M. on Saturday until 6 A.M. on Sunday. During this time, you will not be able to send or receive e-mails.\n\n{2} Any messages sent to you during the maintenance period will be delivered once the system is back online.\n\nWe strongly recommend saving your work and {3} down your computer before you leave on Friday. {4}, files that are open during the update may be lost.\n\nThank you,\nTuan Pham, IT Department',
     blanks: [
       { k: 'vocab', o: ['unavailable', 'unlimited', 'unknown', 'uncertain'], a: 0, ex: '"Will be unavailable" = không dùng được (trong thời gian bảo trì).' },

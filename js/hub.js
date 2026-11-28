@@ -13,7 +13,7 @@ const pigSheet = () => {
   const sh = P.sheet(`<div class="chest open"><div class="pigbig ${ok ? 'ready' : ''}">🐷</div><h2>Heo đất: ${p.c} 🪙</h2>
     <p>${ok ? 'Heo đầy rồi! Đập ra được <b>x1, x2 hoặc x3</b>.' : p.c < 10 ? 'Mỗi câu đúng bỏ 1 xu vào heo (giờ vàng: 2 xu). Đủ 10 xu và sang ngày mai là đập được.' : '🔒 Heo chỉ đập được từ <b>ngày mai</b>. Hôm nay cứ học để heo béo thêm!'}</p>
     <button class="btn pri wide big" data-smash ${ok ? '' : 'disabled'}>${ok ? '🔨 ĐẬP HEO!' : 'Mai quay lại đập nhé'}</button>
-    <p class="small faint">Tỉ lệ: ${M().PIG_RATES.map(([m, w]) => `x${m} ${w}%`).join(' · ')}</p></div>`, { cls: 'center' });
+    <p class="small faint">Tỉ lệ: ${M().PIG_RATES.map(([m, w]) => `x${m} ${w}%`).join(' - ')}</p></div>`, { cls: 'center' });
   const b = $('[data-smash]', sh.el); if (!ok) return;
   let taps = 0; b.onclick = () => { taps++; const pg = $('.pigbig', sh.el); pg.classList.remove('hitme'); void pg.offsetWidth; pg.classList.add('hitme'); P.sfx('hit'); P.buzz(30);
     if (taps < 3) { b.textContent = `🔨 Đập thêm ${3 - taps} cái!`; return; }
@@ -61,7 +61,7 @@ P.route(/^\/nv$/, view => {
     ${s.quests.list.map((q, i) => { const ok = q.have >= q.need; return `<div class="card qcard ${q.done ? 'done' : ok ? 'ready' : ''}"><div><b>${esc(M().questText(q))}</b><div class="qbar"><i style="width:${Math.min(100, q.have / q.need * 100)}%"></i></div><small>${Math.min(q.have, q.need)}/${q.need}</small></div>
       <button class="btn ${ok && !q.done ? 'pri' : ''}" data-q="${i}" ${ok && !q.done ? '' : 'disabled'}>${q.done ? '✅' : `${M().questReward(q)} 🪙`}</button></div>`; }).join('')}
     <div class="rew2"><button class="card rw ${M().checkinReady() ? 'hot' : ''}" data-ck><span>📅</span><b>Điểm danh</b><small>Ngày ${S().checkin.n % 7 + (M().checkinReady() ? 1 : 0)}/7</small></button><button class="card rw ${M().spins() ? 'hot' : ''}" data-spin><span>🎡</span><b>Vòng quay</b><small>${M().spins()} lượt</small></button></div>
-    <div class="card"><b>🔥 Chuỗi ${G().streakAlive()} ngày · 🛡️ ${s.streak.shields} khiên</b><p class="small muted">Một ngày tính khi trả lời từ 8 câu. Lỡ ngày thì khiên tự đỡ.</p></div>
+    <div class="card"><b>🔥 Chuỗi ${G().streakAlive()} ngày - 🛡️ ${s.streak.shields} khiên</b><p class="small muted">Một ngày tính khi trả lời từ 8 câu. Lỡ ngày thì khiên tự đỡ.</p></div>
     <a class="btn pri wide big" href="#/tok">▶ Đi làm nhiệm vụ</a></div>`;
   $$('[data-q]', view).forEach(b => b.onclick = () => { M().claimQuest(+b.dataset.q, b); setTimeout(() => { if (!document.querySelector('.sheet-bg:not(.closing)')) P.render(); }, 700); });
   $('[data-ck]', view).onclick = checkinSheet; $('[data-spin]', view).onclick = spinSheet;
@@ -92,7 +92,7 @@ P.route(/^\/shop(?:\/(\w+))?$/, (view, tab = 'do') => {
     <div class="card srow"><span>🐟</span><div><b>Cá cho Tooez</b><small>+30 no bụng. No thì x2 xu mỗi câu đúng. Bạn có ${s.fish}.</small></div><button class="btn pri" data-buy="fish">10 🪙</button></div>
     <div class="card srow"><span>🛡️</span><div><b>Khiên giữ chuỗi</b><small>Lỡ 1 ngày, chuỗi vẫn còn. Tối đa 5. Bạn có ${s.streak.shields}.</small></div><button class="btn pri" data-buy="shield">60 🪙</button></div>
     <div class="card srow"><span>⚡</span><div><b>Bùa x2 điểm 15 phút</b><small>Điểm kinh nghiệm và điểm giải đấu x2.</small></div><button class="btn pri" data-buy="boost">80 🪙</button></div>
-    <div class="card srow"><span>🎁</span><div><b>Rương bí ẩn</b><small>${M().CHEST_RATES.map(([n, w]) => `${n} ${w}%`).join(' · ')}</small></div><button class="btn pri" data-buy="chest">120 🪙</button></div></div>
+    <div class="card srow"><span>🎁</span><div><b>Rương bí ẩn</b><small>${M().CHEST_RATES.map(([n, w]) => `${n} ${w}%`).join(' - ')}</small></div><button class="btn pri" data-buy="chest">120 🪙</button></div></div>
     <p class="small faint">Xu chỉ kiếm được bằng cách học và chơi. Không nạp tiền thật, không quảng cáo.</p>`;
   view.innerHTML = `<div class="page">${M().topbar()}<h1>🛍️ Cửa hàng</h1><div class="tabs">${tabs.map(([k, n]) => `<a class="${k === tab ? 'on' : ''}" href="#/shop/${k}">${n}</a>`).join('')}</div>${tab !== 'khac' ? head() : ''}${body}</div>`;
   const redraw = () => { const c = $('.closet', view); if (c) c.innerHTML = G().cat(150, prev, 'happy', prevSkin); };

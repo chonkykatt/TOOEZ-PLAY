@@ -45,7 +45,7 @@ P.route(/^\/bxh(?:\/(\w+))?$/, async (view, tab = '') => {
   const rows = d ? d.rows : [], meIn = rows.some(x => x.me), me = d && d.me;
   const hq = (hard || []).map(h => { const q = P.tok && P.tok.build(h.qkey); if (!q) return ''; const txt = q.ask && q.ask.length > 12 ? q.ask : (q.sub || q.w || q.said || q.q || q.ask || '');
     return `<a class="hq" href="#/v/${encodeURIComponent(h.qkey)}"><b>${Math.round((h.n - h.ok) / h.n * 100)}%</b><span>${esc(String(txt).slice(0, 80))}</span><em>Thử ▶</em></a>`; }).join('');
-  view.innerHTML = `${head}<p class="small muted">🏅 ${TITLE[tab]} · tuần này · đổi mới sáng thứ Hai</p>
+  view.innerHTML = `${head}<p class="small muted">🏅 ${TITLE[tab]} - tuần này - đổi mới sáng thứ Hai</p>
     ${!d ? '<div class="card center">Chưa tải được. Kiểm tra mạng rồi thử lại.</div>' : !rows.length ? '<div class="card center"><p>Tuần này chưa ai có ⭐ ở đây. Vào làm người đầu tiên!</p></div>'
       : `<div class="lb">${rows.map((x, j) => row(x, j + 1)).join('')}</div>${!meIn && me ? `<div class="lb mine">${row({ name: 'Bạn', xp: me.xp, me: 1, look: { skin: S().skin, equip: S().equip } }, me.rank)}</div>` : ''}`}
     ${hq ? `<h2 class="sec">🔥 Câu khó nhất tuần</h2><p class="small muted">Nhiều người sai nhất tuần này. Bạn né được không?</p><div class="hqs">${hq}</div>` : ''}

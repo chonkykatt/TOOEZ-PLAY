@@ -19,7 +19,7 @@ const face = c => {
     case 'para': return `${typeTag('para')}<div class="pair"><div>${esc(c.a)}</div><span>≟</span><div>${esc(c.b)}</div></div><div class="ask">${esc(c.ask)}</div>`;
     case 'voc': return `${typeTag('voc')}<div class="big">${esc(c.w)} <button class="play sm" data-play aria-label="Nghe">🔊</button></div><div class="ipa">${esc(c.ipa || '')} ${esc(c.pos || '')}</div><div class="mean">${esc(c.vi)}</div><div class="ask">${esc(c.ask)}</div>`;
     case 'p5': return `${typeTag('p5')}<div class="sent">${c.sent}</div><div class="ask">${esc(c.ask)}</div>`;
-    case 'sc': return `${typeTag('sc')}${play}<div class="small muted">${c.part === 4 ? 'Bài nói' : 'Hội thoại'}${c.title ? ' · ' + esc(c.title) : ''}</div><div class="q4">${esc(c.q)}</div><div class="opts">${c.opts.map((o, j) => `<button data-o="${j}"><b>${'ABCD'[j]}</b> ${esc(o)}</button>`).join('')}</div>${reveal(c.lines.map(([s, t]) => `<p class="en"><b>${s === 'W' || s === 'S' ? '👩' : '👨'}</b> ${esc(t)}</p>`).join(''))}`;
+    case 'sc': return `${typeTag('sc')}${play}<div class="small muted">${c.part === 4 ? 'Bài nói' : 'Hội thoại'}${c.title ? ' - ' + esc(c.title) : ''}</div><div class="q4">${esc(c.q)}</div><div class="opts">${c.opts.map((o, j) => `<button data-o="${j}"><b>${'ABCD'[j]}</b> ${esc(o)}</button>`).join('')}</div>${reveal(c.lines.map(([s, t]) => `<p class="en"><b>${s === 'W' || s === 'S' ? '👩' : '👨'}</b> ${esc(t)}</p>`).join(''))}`;
     case 'p5x': return `${typeTag('p5x')}<div class="q4">${esc(c.q)}</div><div class="opts">${c.opts.map((o, j) => `<button data-o="${j}"><b>${'ABCD'[j]}</b> ${esc(o)}</button>`).join('')}</div>`;
     case 'p2x': return `${typeTag('p2x')}${play}<div class="q4">Mark your answer.</div><div class="opts row3">${c.opts.map((o, j) => `<button data-o="${j}"><b>${o}</b></button>`).join('')}</div>${reveal(`<p class="en">🙋 ${esc(c.qtext)}</p>` + c.reveal.map(x => `<p class="en">${esc(x)}</p>`).join(''))}`;
   }
@@ -32,7 +32,7 @@ const back = (c, ok, choice) => {
     : c.t === 'voc' ? `<p class="en"><b>${esc(c.w)}</b> = ${esc(c.right)}</p>${c.ex ? `<p class="en small">${esc(c.ex)}</p>` : ''}`
     : c.t === 'p5' ? `<p class="en">${c.sent}</p>${c.qv ? `<p class="vi">${esc(c.qv)}</p>` : ''}`
     : c.t === 'para' ? `<p class="en">${esc(c.a)} ≟ ${esc(c.b)}</p>`
-    : c.t === 'snd' ? `<p class="en">Từ trên thẻ: <b>${esc(c.word)}</b> · Từ được đọc: <b>${esc(c.right)}</b> <button class="play sm" data-replay>🔊</button></p>`
+    : c.t === 'snd' ? `<p class="en">Từ trên thẻ: <b>${esc(c.word)}</b> - Từ được đọc: <b>${esc(c.right)}</b> <button class="play sm" data-replay>🔊</button></p>`
     : (c.t === 'sc' || c.t === 'p2x') ? `<details><summary>Lời thoại</summary>${(c.reveal ? [`🙋 ${c.qtext}`, ...c.reveal] : c.lines.map(([s, t]) => `${s === 'W' || s === 'S' ? '👩' : '👨'} ${t}`)).map(x => `<p class="en">${esc(x)}</p>`).join('')}</details>` : '';
   const trap = c.trap && !ok ? `<div class="trapbox">${D().TRAPS[c.trap].icon} <b>${esc(D().TRAPS[c.trap].name)}</b>: ${esc(D().TRAPS[c.trap].tip)}</div>` : '';
   return `<div class="verdict ${ok ? 'ok' : 'bad'}">${ok ? '✓ Chuẩn!' : choice === 'unsure' ? '🤔 Đáp án là' : '✗ Chưa đúng'}</div><div class="truth">${truthTxt}</div>${trap}<p class="why">${esc(c.why || '')}</p>${extra}<button class="btn pri wide" data-next>Hiểu rồi, tiếp →</button>`;
@@ -52,7 +52,7 @@ F.run = (view, opt) => {
     <div class="nearmiss" hidden></div>
     <div class="stack"><div class="card peek"></div><div class="card cur"></div></div>
     <div class="ctrl"><button class="no" data-ans="no">✗ <span>Không</span></button><button class="mid" data-ans="unsure">? <span>Chưa chắc</span></button><button class="yes" data-ans="yes">✓ <span>Có</span></button></div>
-    <div class="hintline small">Quẹt phải: có · trái: không · lên: chưa chắc · giữ lâu: gợi ý</div>
+    <div class="hintline small">Quẹt phải: có - trái: không - lên: chưa chắc - giữ lâu: gợi ý</div>
     <div class="fx"></div></div>`;
   const cur = $('.card.cur', view), peek = $('.card.peek', view), ctrl = $('.ctrl', view), fx = $('.fx', view);
   const prog = () => {
@@ -162,7 +162,7 @@ F.run = (view, opt) => {
       sh.el.onclick = null; $('[data-ok]', sh.el).onclick = () => { sh.close(); go(); };
     };
   };
-  const levelUp = (lv, go) => { P.sfx('level'); const sh = P.sheet(`<div class="chest open">${P.art('love', 150)}<h2>Lên cấp ${lv}!</h2><p class="muted">+${40 + lv * 10} 🪙${lv % 5 === 0 ? ' · 🎁 quà cho Tooez' : ''}. Tooez tự hào về bạn.</p><button class="btn pri wide" data-ok>Tiếp →</button></div>`, { sticky: true, cls: 'center' }); $('[data-ok]', sh.el).onclick = () => { sh.close(); go(); }; };
+  const levelUp = (lv, go) => { P.sfx('level'); const sh = P.sheet(`<div class="chest open">${P.art('love', 150)}<h2>Lên cấp ${lv}!</h2><p class="muted">+${40 + lv * 10} 🪙${lv % 5 === 0 ? ' - 🎁 quà cho Tooez' : ''}. Tooez tự hào về bạn.</p><button class="btn pri wide" data-ok>Tiếp →</button></div>`, { sticky: true, cls: 'center' }); $('[data-ok]', sh.el).onclick = () => { sh.close(); go(); }; };
   const finish = () => { cleanup(); opt.onDone && opt.onDone(state); };
   // ---- 20 phút thì mèo nhắc nghỉ (một lần mỗi ngày)
   const sessCheck = () => {

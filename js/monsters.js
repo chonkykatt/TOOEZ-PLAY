@@ -66,7 +66,7 @@ G().trap = (code, caught) => {
   trap0(code, caught);
   if (!caught || inBattle || !MON.LIST[code] || !MON.passive) return;
   const m = st(code); const before = m.hp; m.hp = Math.max(1, m.hp - 7); P.save();
-  if (Date.now() - lastToast > 15000 && before > 1) { lastToast = Date.now(); P.toast(`⚔️ Né bẫy! <b>${esc(MON.LIST[code].name)}</b> −7 máu (còn ${m.hp})${m.hp <= 20 ? ' · sắp gục, vào Săn quái hạ nốt!' : ''}`, 2200); }
+  if (Date.now() - lastToast > 15000 && before > 1) { lastToast = Date.now(); P.toast(`⚔️ Né bẫy! <b>${esc(MON.LIST[code].name)}</b> −7 máu (còn ${m.hp})${m.hp <= 20 ? ' - sắp gục, vào Săn quái hạ nốt!' : ''}`, 2200); }
 };
 
 /* ---------- câu hỏi cho từng con quái: đúng loại bẫy của nó ---------- */
@@ -86,7 +86,7 @@ const buildQ = key => {
   if (key.startsWith('p1m|')) { const c = C(), id = key.split('|')[1], x = c.P1.find(y => y.id === id); if (!x) return null;
     const others = P.shuffle(c.P1.filter(y => y.id !== id && y.ppl === x.ppl)).slice(0, 2); if (others.length < 2) return null;
     const opts = P.shuffle([{ tx: x.s, ok: 1 }, ...others.map(o => ({ tx: o.s }))]);
-    return { t: 'p1', key: `p1|${id}|t`, img: `img/p1/${id}.jpg`, opts, a: opts.findIndex(o => o.ok), ex: `Câu tả đúng: ${x.s}${x.v ? ' · ' + x.v : ''}`, ask: 'Câu nào tả đúng tranh?' }; }
+    return { t: 'p1', key: `p1|${id}|t`, img: `img/p1/${id}.jpg`, opts, a: opts.findIndex(o => o.ok), ex: `Câu tả đúng: ${x.s}${x.v ? ' - ' + x.v : ''}`, ask: 'Câu nào tả đúng tranh?' }; }
   return P.tok.build(key);
 };
 
@@ -97,9 +97,9 @@ P.route(/^\/quai$/, view => {
   const card = code => { const m = MON.LIST[code], s = st(code), mx = MON.maxHp(code), t = tr[code] || { seen: 0, caught: 0 };
     return `<a class="moncard ${code === wk ? 'weekly' : ''}" href="#/quai/${code}" style="--mc:${m.col};--md:${m.dk}">${code === wk ? '<span class="wk">👑 Quái của tuần</span>' : ''}
       <div class="mc-pic">${MON.svg(code, 86)}</div><b>${esc(m.name)}</b><div class="stars">${MON.starHtml(s.star)}</div>
-      <div class="hpbar sm"><i style="width:${s.hp / mx * 100}%"></i><span>${s.hp}/${mx}</span></div><small>Né ${t.caught} · dính ${t.seen - t.caught}</small></a>`; };
-  view.innerHTML = `<div class="page">${M().topbar()}<div class="monhead"><div><div class="kicker">Săn quái bẫy</div><h1>${esc(MON.title())}</h1><div class="small muted">${MON.stars()}/24 ★ · Né bẫy ở đâu cũng làm quái mất máu</div></div><div class="bigstar">★<b>${MON.stars()}</b></div></div>
-    <a class="weekbanner" href="#/quai/${wk}" style="--mc:${MON.LIST[wk].col};--md:${MON.LIST[wk].dk}">${MON.svg(wk, 96)}<div><small>👑 QUÁI CỦA TUẦN · lừa bạn nhiều nhất</small><b>${esc(MON.LIST[wk].name)}</b><span>${esc(MON.LIST[wk].lore)}</span><em>Hạ trong tuần này: x2 xu</em></div></a>
+      <div class="hpbar sm"><i style="width:${s.hp / mx * 100}%"></i><span>${s.hp}/${mx}</span></div><small>Né ${t.caught} - dính ${t.seen - t.caught}</small></a>`; };
+  view.innerHTML = `<div class="page">${M().topbar()}<div class="monhead"><div><div class="kicker">Săn quái bẫy</div><h1>${esc(MON.title())}</h1><div class="small muted">${MON.stars()}/24 ★ - Né bẫy ở đâu cũng làm quái mất máu</div></div><div class="bigstar">★<b>${MON.stars()}</b></div></div>
+    <a class="weekbanner" href="#/quai/${wk}" style="--mc:${MON.LIST[wk].col};--md:${MON.LIST[wk].dk}">${MON.svg(wk, 96)}<div><small>👑 QUÁI CỦA TUẦN - lừa bạn nhiều nhất</small><b>${esc(MON.LIST[wk].name)}</b><span>${esc(MON.LIST[wk].lore)}</span><em>Hạ trong tuần này: x2 xu</em></div></a>
     <div class="mongrid">${CODES.map(card).join('')}</div>
     <p class="small faint center">Đánh thắng thì thuần hoá (tối đa ★★★). Thua thì quái giữ nguyên máu, quay lại đánh nốt.</p></div>`;
 });
@@ -164,7 +164,7 @@ P.route(/^\/quai\/(\w+)$/, (view, code) => {
     setTimeout(() => {
       const sh = P.sheet(`<div class="chest open capture" style="--mc:${m.col}"><div class="cap-rays"></div>${MON.svg(code, 140)}<h2>${up ? `Thuần hoá ${esc(m.name)}! ${'★'.repeat(s.star)}` : `Hạ ${esc(m.name)} lần nữa!`}</h2>
         <p>Bạn đã né ${hits} chiêu ${esc(m.move)} liền tay.</p><div class="chips"><span class="chip">🪙 +${coins}${weekly ? ' (x2 quái tuần)' : ''}</span><span class="chip">⭐ +50</span>${it ? `<span class="chip">🎁 ${esc(it.name)}</span>` : ''}</div>
-        <p class="small muted">Danh hiệu: <b>${esc(MON.title())}</b> · ${MON.stars()}/24 ★</p>${P.saga ? `<div class="sagarow">${P.saga.chip()}</div>` : ''}<button class="btn pri wide big" data-close>Săn con khác ▶</button><button class="btn wide" data-sh>📤 Khoe</button></div>`, { cls: 'center', onClose: () => P.go('#/quai') });
+        <p class="small muted">Danh hiệu: <b>${esc(MON.title())}</b> - ${MON.stars()}/24 ★</p>${P.saga ? `<div class="sagarow">${P.saga.chip()}</div>` : ''}<button class="btn pri wide big" data-close>Săn con khác ▶</button><button class="btn wide" data-sh>📤 Khoe</button></div>`, { cls: 'center', onClose: () => P.go('#/quai') });
       $('[data-sh]', sh.el).onclick = async () => { const txt = `Mình vừa ${up ? 'thuần hoá' : 'hạ'} ${m.name} ${'★'.repeat(s.star)} trong TOOEZ Play 🐾 (${m.lore})`; try { if (navigator.share) { await navigator.share({ text: txt, url: location.href.split('#')[0] }); return; } } catch (e) { return; } try { await navigator.clipboard.writeText(txt); P.toast('Đã chép!'); } catch (e) {} };
     }, 700);
   };

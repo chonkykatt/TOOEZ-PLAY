@@ -66,7 +66,7 @@ P.route(/^\/drama\/(\w+)$/, (view, id) => {
     const r = rec(); const prev = r[id]; r[id] = { ok: Math.max(ok, prev ? prev.ok : 0), of: qs, day: P.day() }; P.save(); if (!again) { M().ev('drama'); M().checkAch(); }
     th.insertAdjacentHTML('beforeend', `<div class="dmsg typing forever">${av(story.m.filter(x => x[0] !== 'q' && x[0] !== 'doc').slice(-1)[0][0])}<div class="bb"><i></i><i></i><i></i></div></div>`); scroll();
     const nx = L[idx + 1];
-    foot.innerHTML = `<div class="dr-end"><div class="de-h">${ok >= Math.ceil(qs * .6) ? '🍵 Hóng thành công!' : '👀 Hóng được một nửa'}</div><p>✓ ${ok}/${qs} câu · ⭐ +${stars}</p><div class="vcliff"><span>Chuyện sau...</span><p>${esc(story.cliff)}</p></div>
+    foot.innerHTML = `<div class="dr-end"><div class="de-h">${ok >= Math.ceil(qs * .6) ? '🍵 Hóng thành công!' : '👀 Hóng được một nửa'}</div><p>✓ ${ok}/${qs} câu - ⭐ +${stars}</p><div class="vcliff"><span>Chuyện sau...</span><p>${esc(story.cliff)}</p></div>
       ${nx ? `<a class="btn pri big wide" href="#/drama/${nx.id}">📱 ${esc(nx.t)} ▶</a>` : '<p class="small muted">Hết drama mùa này. Chờ chuyện mới nhé!</p>'}${P.saga ? `<div class="sagarow">${P.saga.chip()}</div>` : ''}<a class="btn wide" href="#/drama">📥 Hộp thư</a>${P.ad ? P.ad('end') : ''}</div>`;
     P.sfx('level'); scroll();
   };

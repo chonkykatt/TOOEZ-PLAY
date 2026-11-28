@@ -56,7 +56,7 @@ if (ON) {
 }
 
 /* ---------- đăng nhập bằng email (mã 6 số, không mật khẩu) ---------- */
-const summary = d => d ? `${(d.cnt || {}).ans || 0} câu đã làm · ${Object.keys(d.cards || {}).length} thẻ · ${d.coins || 0}🪙` : '';
+const summary = d => d ? `${(d.cnt || {}).ans || 0} câu đã làm - ${Object.keys(d.cards || {}).length} thẻ - ${d.coins || 0}🪙` : '';
 CL.loginSheet = (mode = 'login') => {   // mode: 'link' = thêm email cho tài khoản ẩn danh, 'login' = đăng nhập máy khác
   const sh = P.sheet(`<h2>${mode === 'link' ? '📧 Giữ tiến độ bằng email' : '🔑 Đăng nhập'}</h2>
     <p class="small muted">${mode === 'link' ? 'Thêm email để đổi máy không mất tiến độ. Không cần mật khẩu: mỗi lần đăng nhập web gửi mã 6 số.' : 'Nhập email đã dùng. Web gửi mã 6 số vào email, không cần mật khẩu.'}</p>
@@ -105,9 +105,9 @@ CL.mountCard = async view => {
     $('[data-new]', box).onclick = async () => { if (await CL.ensure()) { const nm = (S().name || '').trim(); if (nm.length >= 2) await CL.setName(nm); await tick(); P.render(); } else P.toast('Chưa kết nối được máy chủ'); };
     $('[data-in]', box).onclick = () => CL.loginSheet('login'); return; }
   const pf = await CL.profile();
-  box.innerHTML = `<div class="lbl">Tài khoản</div><p><b>${esc((pf && pf.name) || '...')}</b> <span class="small muted">· tên trên bảng xếp hạng</span></p>
+  box.innerHTML = `<div class="lbl">Tài khoản</div><p><b>${esc((pf && pf.name) || '...')}</b> <span class="small muted">- tên trên bảng xếp hạng</span></p>
     ${CL.isGuest() ? `<p class="small warn">⚠️ Tài khoản tạm (chưa có email). Xóa dữ liệu trình duyệt là mất.</p><button class="btn pri wide" data-link>📧 Giữ tiến độ bằng email</button><button class="btn wide" data-in>🔑 Đăng nhập tài khoản khác</button>`
-      : `<p class="small muted">Email: ${esc(String(u.email).replace(/^(.{2}).*(@.*)$/, '$1•••$2'))} · tiến độ tự lưu lên mây</p><button class="btn wide" data-out>Đăng xuất</button>`}`;
+      : `<p class="small muted">Email: ${esc(String(u.email).replace(/^(.{2}).*(@.*)$/, '$1•••$2'))} - tiến độ tự lưu lên mây</p><button class="btn wide" data-out>Đăng xuất</button>`}`;
   const l = $('[data-link]', box); if (l) l.onclick = () => CL.loginSheet('link');
   const i = $('[data-in]', box); if (i) i.onclick = () => CL.loginSheet('login');
   const o = $('[data-out]', box); if (o) o.onclick = () => CL.logout();
@@ -121,5 +121,5 @@ CL.logAnswer = (key, ok) => ON && CL.user ? quiet(() => rpc('log_answer', { qkey
 CL.report = (key, reason) => ON ? quiet(async () => (await CL.ensure()) ? rpc('report_question', { qkey: key, reason: reason || null }) : false, false) : Promise.resolve(false);
 // câu sau khi trả lời: "68% người chọn sai câu này"
 CL.statLine = st => { if (!st || st.n < 10) return ''; const bad = Math.round((st.n - st.ok) / st.n * 100);
-  return `<div class="cstat">🌍 ${bad >= 50 ? `<b>${bad}%</b> người chọn sai câu này` : `<b>${100 - bad}%</b> người làm đúng`} · ${P.fmt(st.n)} lượt</div>`; };
+  return `<div class="cstat">🌍 ${bad >= 50 ? `<b>${bad}%</b> người chọn sai câu này` : `<b>${100 - bad}%</b> người làm đúng`} - ${P.fmt(st.n)} lượt</div>`; };
 })();
