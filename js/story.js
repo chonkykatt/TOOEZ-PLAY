@@ -286,15 +286,38 @@ P.route(/^\/tap\/(\d+)$/, (view, nStr) => {
   $('[data-x]', view).onclick = () => { leave(); P.go('#/'); };
   $('[data-voice]', view).onclick = e => { const s2 = S(); s2.settings.narr = s2.settings.narr === 0 ? 1 : 0; P.save(); e.currentTarget.textContent = s2.settings.narr ? '🔊' : '🔇'; if (!s2.settings.narr) P.audio.stop(); else if (!P.audio.hasVi()) P.toast('Máy này chưa có giọng tiếng Việt, chỉ đọc câu tiếng Anh', 2600); };
   P.leave = () => { leave(); document.removeEventListener('keydown', key); document.body.classList.remove('infeed', 'vnmode'); P.audio.stop(); };
-  (async () => {
+  /* ---- lưu chỗ đang xem: thoát giữa chừng thì lần sau xem tiếp ---- */
+  const RES = () => g.resume || (g.resume = {});
+  const mark = (stage, i = 0) => { RES()[n] = { stage, i, score: st.score, conf: st.conf, ok: st.ok, of: st.of, at: Date.now() }; P.save(); };
+  const clearMark = () => { if (g.resume && g.resume[n]) { delete g.resume[n]; P.save(); } };
+  const hud = () => { $('[data-sc]', view).textContent = st.score; $('[data-meter]', view).style.width = Math.max(0, Math.min(100, (st.score - 300) / (ST().goal - 300) * 100)) + '%'; };
+  // chạy lại nhanh (không thoại) các nhịp đổi cảnh / nhân vật để cảnh đúng như lúc dừng
+  const fastBeat = b => { if (typeof b !== 'string') return;
+    if (b[0] === '?') { const i = b.indexOf('|'), cond = b.slice(1, i), neg = cond[0] === '!', f = neg ? cond.slice(1) : cond; if (!!flags[f] === neg) return; return fastBeat(b.slice(i + 1)); }
+    if (b[0] === '+') enter(b.slice(1)); else if (b[0] === '-') exit(b.slice(1));
+    else if (b[0] === '@') { const [bg, t] = b.slice(1).split(':'); $('.bgwrap', view).innerHTML = SC().bg(bg, t || 'day'); } };
+  const main = async res => {
     await wait(350);
-    await say('n', `📺 TẬP ${n}: ${ep.t.toUpperCase()}`); await tap(1800);
-    await runBeats(ep.b); if (st.dead) return;
-    if (ep.q) await challenge({ ...ep.q, k: ep.boss && ep.q.k === 'boss' ? 'boss' : ep.q.k }); if (st.dead) return;
-    if (ep.end) return ending();
-    if (ep.c) await choose(ep.c); if (st.dead) return;
-    finish();
-  })();
+    if (res) { Object.assign(st, { score: res.score, conf: res.conf, ok: res.ok || 0, of: res.of || 0 }); hud(); }
+    else { await say('n', `📺 TẬP ${n}: ${ep.t.toUpperCase()}`); await tap(1800); }
+    const stage = res ? res.stage : 'b', b = ep.b || [];
+    if (stage === 'b') { const i0 = res ? Math.min(res.i, b.length) : 0; b.slice(0, i0).forEach(fastBeat);
+      for (let i = i0; i < b.length; i++) { if (st.dead) return; mark('b', i); const r = await beat(b[i]); if (r === 'auto') await tap(1300); else if (r) await tap(); } }
+    else b.forEach(fastBeat);
+    if (st.dead) return;
+    if (ep.q && (stage === 'b' || stage === 'q')) { mark('q'); await challenge({ ...ep.q, k: ep.boss && ep.q.k === 'boss' ? 'boss' : ep.q.k }); if (st.dead) return; }
+    if (ep.end) { mark('end'); return ending().then(clearMark); }
+    if (ep.c) { mark('c'); await choose(ep.c); if (st.dead) return; }
+    clearMark(); finish();
+  };
+  const saved = g.resume && g.resume[n];
+  if (saved) {
+    const where = saved.stage === 'b' ? `cảnh ${saved.i + 1}/${(ep.b || []).length}` : saved.stage === 'q' ? 'phần thử thách' : saved.stage === 'c' ? 'phần lựa chọn' : 'phần kết';
+    const sh = P.sheet(`<h2>📺 Tập ${n}: ${esc(ep.t)}</h2><p class="muted">Lần trước bạn dừng ở <b>${where}</b>.</p>
+      <button class="btn pri wide big" data-go-on>▶ Xem tiếp</button><button class="btn wide" data-restart>↺ Xem lại từ đầu</button>`, { sticky: true, cls: 'center' });
+    $('[data-go-on]', sh.el).onclick = () => { sh.close(); main(saved); };
+    $('[data-restart]', sh.el).onclick = () => { sh.close(); clearMark(); main(null); };
+  } else main(null);
 });
 SG.st(); SG.tryUnlock(true);
 })();
