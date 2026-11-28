@@ -1,0 +1,33 @@
+# Gói web cho nhanh: mỗi lần sửa js/, css/, data/, src.html và đẩy lên main, tự chạy tools/build.mjs
+# rồi commit lại index.html + dist/ (người sửa code không cần nhớ chạy build).
+name: Gói web
+
+on:
+  push:
+    branches: [main]
+    paths: ['js/**', 'css/**', 'data/**', 'src.html', 'fonts/**', 'tools/build.mjs', '.github/workflows/build.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm i --no-save --no-package-lock esbuild@0.24.0
+      - run: node tools/build.mjs
+      - name: Commit nếu có thay đổi
+        run: |
+          git add -A index.html dist
+          if git diff --cached --quiet; then echo "Không có gì mới"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Gói web (tự động)"
+          git push

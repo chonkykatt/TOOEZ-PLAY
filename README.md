@@ -3,6 +3,12 @@
 Web học TOEIC kiểu lướt thẻ, chơi một mình hoặc đấu với bạn. Viết riêng, không sửa gì ở web TOOEZ hiện tại.
 Web tĩnh: HTML, CSS, JS thuần. Không cần build, không cần máy chủ riêng.
 
+## Bản 10: web nhanh hơn
+- Sửa code ở `js/`, `css/`, `data/`, `src.html` (mở `src.html` để thử, không cần build).
+- `index.html` + `dist/` là bản đã gói (31 file JS → 1 file, CSS → 1 file, nén nhỏ, tên file đổi theo nội dung). Đừng sửa tay. GitHub Actions "Gói web" tự tạo lại mỗi lần đẩy code lên main; chạy tay: `npm i --no-save esbuild@0.24.0 && node tools/build.mjs`.
+- `sw.js`: lưu sẵn file web trên máy, lần sau mở gần như tức thì, mạng yếu vẫn vào được.
+- `_headers`: file trong dist/, fonts/ được trình duyệt nhớ 1 năm (Netlify).
+
 ## Bản 9: máy chủ riêng (Supabase) cho tài khoản, giải đấu, bảng xếp hạng
 - `supabase/schema.sql` (đã thử chạy 2 lần liền trên Postgres 16 + thử quyền: người này không đọc/sửa được của người kia, không ghi thẳng điểm, tên bậy bị chặn, cộng ⭐ giới hạn 150/phút và 4000/ngày).
 - `js/cloud.js` (tài khoản, đồng bộ, gửi ⭐ theo lô), `js/social.js` (giải đấu, bảng xếp hạng, câu khó nhất tuần). Thư viện supabase-js tự host `js/vendor/`, chỉ tải khi bật máy chủ.

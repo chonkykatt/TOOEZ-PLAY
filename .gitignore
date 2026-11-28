@@ -10,3 +10,4 @@ node_modules/
 Thumbs.db
 *.zip
 tools/tts/lines.json
+node_modules/

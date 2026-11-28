@@ -120,6 +120,8 @@ const p7s = {};
 const P7 = Object.entries(p7s).map(([k, v]) => { v.sort((a, b) => (a.pos || a.num || 0) - (b.pos || b.num || 0));
   return { id: k, title: strip(v[0].setTitle), doc: clean(v[0].passage), qs: v.map(q => ({ q: strip(q.prompt), qv: strip(q.vi || ''), o: q.options.map(strip), a: q.answer, why: (q.optWhy || []).map(strip), ex: strip(q.explain), ev: q.evidence || [] })) }; });
 
+// nhóm chủ đề của từ chỉ dùng để so sánh (chọn câu nhiễu cùng nhóm) → đổi chuỗi dài thành số cho file nhẹ hơn
+{ const gi = {}; VOC.forEach(v => { if (v.g) v.g = gi[v.g] || (gi[v.g] = Object.keys(gi).length + 1); else delete v.g; if (!v.ex) delete v.ex; if (!v.p) delete v.p; }); }
 const data = { P2, P1, PARA, VOC, P5, SND, SC, MCQ, P6, P7 };
 const counts = Object.fromEntries(Object.entries(data).map(([k, v]) => [k, v.length]));
 fs.writeFileSync(OUT, `/* TOOEZ Play - bộ thẻ gom từ web TOOEZ (tools/build_data.mjs). Số lượng: ${JSON.stringify(counts)} */\nwindow.CARDS = ${JSON.stringify(data)};\n`);
