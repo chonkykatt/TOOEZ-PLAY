@@ -3,6 +3,14 @@
 Web học TOEIC kiểu lướt thẻ, chơi một mình hoặc đấu với bạn. Viết riêng, không sửa gì ở web TOOEZ hiện tại.
 Web tĩnh: HTML, CSS, JS thuần. Không cần build, không cần máy chủ riêng.
 
+## Bản 11: truyện mới "Thử Việc 30 Ngày"
+- Truyện riêng, không liên quan Mùa 1: người chơi là mèo **Hukuma**, thực tập cùng thỏ **Bun Bun** ở công ty quảng cáo Pawprint. 30 ngày, chỉ giữ 1 người. Có thêm chị Nhím (trưởng nhóm), corgi Max (con sếp), ếch Mr. Ộp (khách), hamster Mochi (IT).
+- 12 tập, 2 thanh: 💼 Tiếng Anh công sở (0-100, chưa tới 80 thì không được nhận) và 💗 Bun Bun. 5 kết thúc (có 1 kết ẩn), chơi lại để tìm kết khác.
+- Trang truyện `#/tv`, từng tập `#/tv/1`... Poster ở trang Truyện và menu Thêm. Dữ liệu: `data/story_tv.js`, cấu hình: `js/story_tv.js`.
+- Trình chiếu dùng chung (`js/story.js`): muốn thêm truyện khác thì tạo file dữ liệu + gọi `P.saga.mk({...})` như `js/story_tv.js`.
+- Nhân vật mới vẽ bằng SVG trong `js/scenes.js` (`P.scene.critter`): cat, rabbit, hedgehog, corgi, frog, hamster. Bối cảnh mới: agency, lift, stairs, meeting, party.
+- Lời thoại mới cần tạo giọng: đẩy lên là workflow "Giọng đọc" tự tạo.
+
 ## Bản 10: web nhanh hơn
 - Sửa code ở `js/`, `css/`, `data/`, `src.html` (mở `src.html` để thử, không cần build).
 - `index.html` + `dist/` là bản đã gói (31 file JS → 1 file, CSS → 1 file, nén nhỏ, tên file đổi theo nội dung). Đừng sửa tay. GitHub Actions "Gói web" tự tạo lại mỗi lần đẩy code lên main; chạy tay: `npm i --no-save esbuild@0.24.0 && node tools/build.mjs`.

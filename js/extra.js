@@ -58,7 +58,7 @@ P.route(/^\/them$/, view => {
     <div class="mlbl">Kiếm ⭐ mở tập mới</div>
     <div class="mtiles">${tile('#/tok', '📱', 'Lướt', 'Câu ngắn, lướt liên tục - 2-5⭐', 'c1')}${tile('#/ghep', '💘', 'Ghép Đôi', 'Quẹt trái phải - 2-3⭐', 'c2')}
       ${tile('#/an', '🕵️', 'Phá Án', 'Part 3-4 - 6⭐', 'c3')}${tile('#/sua', '✉️', 'Sửa email', 'Part 6 - 4⭐', 'c4')}
-      ${tile('#/drama', '🍵', 'Hóng Drama', 'Part 7 - 8⭐', 'c5')}${tile('#/', '📺', 'Truyện Tooez', 'Xem tập mới', 'c6')}</div>
+      ${tile('#/drama', '🍵', 'Hóng Drama', 'Part 7 - 8⭐', 'c5')}${tile('#/', '📺', 'Truyện Tooez', 'Xem tập mới', 'c6')}${tile('#/tv', '💼', 'Thử Việc 30 Ngày', 'Truyện mới: Hukuma & Bun Bun', 'c2')}</div>
     <div class="mlbl">Tooez của bạn</div>
     <div class="mtiles">${tile('#/meo', '🐟', 'Cho mèo ăn', f < 40 ? '⚠️ Tooez đang đói!' : `No ${f}%`, f < 40 ? 'hot' : '')}${tile('#/shop', '🛍️', 'Cửa hàng', 'Đồ mặc, cá, khiên')}
       ${tile('#/nv', '🎯', 'Nhiệm vụ', `${s.quests.list.filter(q => q.done).length}/3 xong hôm nay`)}${tile('#/giai', '🏆', 'Giải đấu tuần', P.cloud && P.cloud.on ? 'Đấu người thật' : `Hạng ${M().rank()}/10`)}${tile('#/bxh', '📊', 'Bảng xếp hạng', 'Top tuần, top từng trò')}

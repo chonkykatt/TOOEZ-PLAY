@@ -203,7 +203,7 @@ M.topbar = () => { const s = S(), L = G.level();
   return `<div class="topbar"><a class="tb-me" href="#/toi"><span class="tb-av" style="--p:${Math.round(L.have / L.need * 100)}">${G.cat(30, s.equip, 'happy')}<b>${L.lv}</b></span></a>
     <a class="pill fire ${G.streakAlive() ? 'on' : ''}" href="#/nv"><span>🔥</span><b>${G.streakAlive()}</b></a>
     ${M.boostOn() || M.golden() ? `<span class="pill boost"><span>⚡</span><b>x${Math.min(3, (M.boostOn() ? 2 : 1) * (M.golden() ? 2 : 1))}</b></span>` : `<a class="pill fish ${M.food() < 40 ? 'hungry' : ''}" href="#/meo"><span>🐟</span><b>${s.fish}</b></a>`}
-    <a class="pill coin coinc" href="#/shop"><span>🪙</span><b>${P.fmt(s.coins)}</b><i>+</i></a></div>${P.saga && !['', '#/'].includes(location.hash) ? `<div class="sagarow">${P.saga.chip()}</div>` : ''}`; };
+    <a class="pill coin coinc" href="#/shop"><span>🪙</span><b>${P.fmt(s.coins)}</b><i>+</i></a></div>${P.saga && !['', '#/'].includes(location.hash) && !location.hash.startsWith('#/tv') ? `<div class="sagarow">${P.saga.chip()}</div>` : ''}`; };
 /* ---------- nhắc nghỉ 20 phút (dùng chung cho Lướt và Game) ---------- */
 M.restCheck = (ms, onRest) => {
   const s = S(), d = P.day(); if (s.sess.day !== d) { s.sess.day = d; s.sess.ms = 0; s.sess.warned = 0; }

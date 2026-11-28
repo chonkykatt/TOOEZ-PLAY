@@ -8,34 +8,50 @@
 (() => {
 const { $, $$, esc } = P;
 const S = () => P.S(), G = () => P.game, M = () => P.meta, D = () => P.deck, ST = () => window.STORY, SC = () => P.scene;
-const SG = (P.saga = {});
-/* ---------- trạng thái ---------- */
-SG.st = () => { const s = S(); if (!s.saga) s.saga = { done: {}, unlocked: 1, key: 0, score: ST().start, conf: 30, flags: {}, popped: 1, ending: null }; return s.saga; };
-SG.total = () => ST().eps.length;
-SG.cost = n => n <= 2 ? 0 : Math.min(170, 50 + (n - 3) * 5);
-SG.doneCount = () => Object.keys(SG.st().done).length;
-SG.pending = () => { const g = SG.st(); return g.unlocked > SG.doneCount() && SG.doneCount() < SG.total() ? SG.doneCount() + 1 : 0; };
-SG.prog = () => { const g = SG.st(), n = g.unlocked + 1; return { n, have: Math.min(g.key, SG.cost(n)), need: SG.cost(n), end: n > SG.total() }; };
+/* ---------- mỗi truyện là một "saga" riêng: trạng thái riêng, mở tập bằng ⭐ riêng. Mùa 1 = P.saga ---------- */
+const SAGAS = (P.sagas = []);
+const mkSaga = o => {
+  const X = Object.assign({}, o);
+  X.st = () => { const s = S(); if (!s[o.key]) s[o.key] = o.init(); return s[o.key]; };
+  X.has = () => !!S()[o.key];
+  X.total = () => o.data().eps.length;
+  X.goal = () => o.data().goal;
+  X.doneCount = () => Object.keys(X.st().done).length;
+  X.pending = () => { const g = X.st(); return g.unlocked > X.doneCount() && X.doneCount() < X.total() ? X.doneCount() + 1 : 0; };
+  X.prog = () => { const g = X.st(), n = g.unlocked + 1; return { n, have: Math.min(g.key, X.cost(n)), need: X.cost(n), end: n > X.total() }; };
+  X.tryUnlock = (silent) => {
+    const g = X.st(); let ch = false;
+    while (g.unlocked < X.total() && g.unlocked <= X.doneCount()) { const n = g.unlocked + 1, c = X.cost(n); if (g.key < c) break; g.key -= c; g.unlocked = n; ch = true; }
+    if (ch) { P.save(); if (g.popped < g.unlocked) { g.popped = g.unlocked; if (!silent) X.banner(g.unlocked); } }
+    P.$$('.sagachip').forEach(el => { el.outerHTML = SG.chip(); });
+    return ch;
+  };
+  X.banner = n => {
+    if (location.hash.startsWith(o.base) || document.querySelector('.unlockbar')) return;
+    const ep = o.data().eps[n - 1], b = document.createElement('a'); b.className = 'unlockbar'; b.href = o.base + n;
+    b.innerHTML = `<span class="ub-lock">🔓</span><span><small>${o.short ? esc(o.short) + ': ' : ''}TẬP ${n} ĐÃ MỞ!</small><b>${esc(ep.t)}</b></span><em>Xem ▶</em>`;
+    document.body.appendChild(b); P.sfx('level'); P.buzz([40, 40, 80]); setTimeout(() => b.classList.add('in'), 20);
+    b.onclick = () => b.remove(); setTimeout(() => { b.classList.remove('in'); setTimeout(() => b.remove(), 400); }, 7000);
+  };
+  SAGAS.push(X); return X;
+};
+const SG = (P.saga = mkSaga({ id: 's1', key: 'saga', base: '#/tap/', home: '#/', data: () => window.STORY, lead: 'tz', leadName: 'Tooez',
+  init: () => ({ done: {}, unlocked: 1, key: 0, score: ST().start, conf: 30, flags: {}, popped: 1, ending: null }),
+  cost: n => n <= 2 ? 0 : Math.min(170, 50 + (n - 3) * 5),
+  meter: { min: 300, max: 990, label: 'TOEIC', long: 'TOEIC của Tooez', unit: 'TOEIC', reveal: 'ĐIỂM TOEIC CỦA TOOEZ' },
+  per: k => k === 'final' ? 6 : k === 'boss' ? 5 : 4,
+  hud: n => `<div class="hud-day"><small>CÒN</small><b data-day>${SG.daysLeft(n)}</b><small>NGÀY</small></div>`,
+  days: n => SG.daysLeft(n), look: n => SG.look(n), art: (n, mood, size) => G().cat(size, SG.look(n), mood),
+  endKey: st => st.score >= ST().goal ? 'win' : st.score >= 650 ? 'near' : 'low', tone: k => k,
+  kicker: 'HẾT MÙA 1', endTitle: key => key === 'win' ? '🏆 Tooez vào Mây Xanh!' : key === 'near' ? '💼 Thực tập sinh Mây Xanh' : '🌱 Còn Mùa 2',
+  summary: (g, st) => `${Object.keys(g.flags).length} lựa chọn Tooez còn nhớ - ${SG.doneCount()} tập - TOEIC ${ST().start} → <b>${st.score}</b>` }));
 SG.daysLeft = n => { const twist = SG.st().flags.twist; return n < 20 || (n === 20 && !twist) ? 31 - n : Math.max(0, Math.round(8 * (30 - n) / 10)); };
 SG.look = (upto = SG.doneCount()) => { const L = {}; Object.entries(ST().glow).forEach(([n, it]) => { if (+n <= upto) Object.assign(L, it); }); return Object.assign(L, S().equip || {}); };
 SG.mood = () => { const c = SG.st().conf; return c >= 70 ? 'happy' : c >= 40 ? 'idle' : c >= 20 ? 'think' : 'sad'; };
 /* ---------- ⭐ từ mọi nơi đổ vào truyện ---------- */
+// ⭐ học được ở đâu cũng đổ vào Mùa 1, và vào các truyện khác người chơi đã bắt đầu
 const add1 = G().addXp;
-G().addXp = n => { const b = S().xp, r = add1(n); SG.st().key += Math.max(0, S().xp - b); SG.tryUnlock(); return r; };
-SG.tryUnlock = (silent) => {
-  const g = SG.st(); let ch = false;
-  while (g.unlocked < SG.total() && g.unlocked <= SG.doneCount()) { const n = g.unlocked + 1, c = SG.cost(n); if (g.key < c) break; g.key -= c; g.unlocked = n; ch = true; }
-  if (ch) { P.save(); if (g.popped < g.unlocked) { g.popped = g.unlocked; if (!silent) SG.banner(g.unlocked); } }
-  P.$$('.sagachip').forEach(el => { el.outerHTML = SG.chip(); });
-  return ch;
-};
-SG.banner = n => {
-  if (location.hash.startsWith('#/tap/')) return;
-  const ep = ST().eps[n - 1], b = document.createElement('a'); b.className = 'unlockbar'; b.href = '#/tap/' + n;
-  b.innerHTML = `<span class="ub-lock">🔓</span><span><small>TẬP ${n} ĐÃ MỞ!</small><b>${esc(ep.t)}</b></span><em>Xem ▶</em>`;
-  document.body.appendChild(b); P.sfx('level'); P.buzz([40, 40, 80]); setTimeout(() => b.classList.add('in'), 20);
-  b.onclick = () => b.remove(); setTimeout(() => { b.classList.remove('in'); setTimeout(() => b.remove(), 400); }, 7000);
-};
+G().addXp = n => { const b = S().xp, r = add1(n), d = Math.max(0, S().xp - b); SAGAS.forEach(X => { if (X === SG || X.has()) { X.st().key += d; X.tryUnlock(); } }); return r; };
 /* chip tiến độ dùng ở mọi màn hình: biết ngay còn bao nhiêu nữa là mở tập */
 SG.chip = () => { const pe = SG.pending(), p = SG.prog();
   if (pe) return `<a class="sagachip ready" href="#/tap/${pe}">📺 <b>Tập ${pe} đã mở</b> ▶</a>`;
@@ -55,7 +71,8 @@ const pickQ = (k, used, boss) => {
 };
 
 /* ================= BẢN ĐỒ TRUYỆN (trang nhà) ================= */
-const thumb = (ep, n, mood = 'happy') => `<div class="pthumb">${SC().bg(ep.bg, ep.time)}${ep.boss ? `<div class="pt-mon">${P.mon.svg(ep.boss, 54)}</div>` : ''}<div class="pt-cat">${G().cat(52, SG.look(n), mood)}</div></div>`;
+const thumb = (ep, n, mood = 'happy', X = SG) => `<div class="pthumb">${SC().bg(ep.bg, ep.time)}${ep.boss ? `<div class="pt-mon">${P.mon.svg(ep.boss, 54)}</div>` : ''}<div class="pt-cat">${X.art(n, mood, 52)}</div></div>`;
+SG.thumb = thumb;
 P.route(/^\/$/, view => {
   const s = S(), g = SG.st(); M().rollQuests(); M().rollLeague(); SG.tryUnlock(true);
   if (!s.introShown && !s.onboard && !Object.keys(s.cards).length && !s.cnt.tok && !SG.doneCount()) { s.introShown = 1; P.save(); return P.go('#/tap/1'); }
@@ -83,7 +100,7 @@ P.route(/^\/$/, view => {
       </div>
       <button class="giftbtn" data-gift>🎁${gifts ? `<i class="badge">${gifts}</i>` : ''}</button>
     </div>
-    ${cta}
+    ${cta}${P.tvShelf ? P.tvShelf() : ''}
     <div class="modes4"><a href="#/tok"><span>📱</span><b>Lướt</b><small>2-3⭐</small></a><a href="#/ghep"><span>💘</span><b>Ghép Đôi</b><small>2-3⭐</small></a><a href="#/an"><span>🕵️</span><b>Phá Án</b><small>6⭐</small></a><a href="#/sua"><span>✉️</span><b>Sửa email</b><small>4⭐</small></a><a href="#/drama"><span>🍵</span><b>Hóng Drama</b><small>8⭐</small></a></div><p class="sg-explain">Câu càng khó, ⭐ càng nhiều. Đủ ⭐ là mở tập mới.</p>${P.ad ? P.ad('home') : ''}${P.ttBox ? `<div class="home-tt">${P.ttBox()}</div>` : ''}
     <div class="path">${nodes.join('')}</div>
   </div>`;
@@ -107,17 +124,18 @@ const giftSheet = () => {
 SG.giftSheet = giftSheet;
 
 /* ================= TRÌNH CHIẾU TẬP ================= */
-P.route(/^\/tap\/(\d+)$/, (view, nStr) => {
-  const n = +nStr, ep = ST().eps[n - 1], g = SG.st();
-  if (!ep) return P.go('#/');
-  if (n > g.unlocked) { P.toast(`🔒 Tập ${n} chưa mở. Còn ${SG.prog().need - SG.prog().have}⭐ nữa!`); return P.go('#/'); }
+const player = (view, n, X) => {
+  const D = X.data(), ep = D.eps[n - 1], g = X.st(), M_ = X.meter, STATS = X.stats || {};
+  if (!ep) return P.go(X.home);
+  if (n > g.unlocked) { P.toast(`🔒 Tập ${n} chưa mở. Còn ${X.prog().need - X.prog().have}⭐ nữa!`); return P.go(X.home); }
   const replay = !!g.done[n], flags = replay ? { ...g.flags } : g.flags;
-  const st = { score: replay ? g.score : g.score, conf: g.conf, s0: g.score, c0: g.conf, ok: 0, of: 0, choice: null, dead: false };
-  const CAST = ST().cast, look = SG.look(n - 1);
+  const st = { score: g.score, conf: g.conf, s0: g.score, c0: g.conf, ok: 0, of: 0, choice: null, dead: false, stats: { ...(g.stats || {}) } }; st.k0 = { ...st.stats };
+  const CAST = D.cast, LEAD = X.lead, look = X.look ? X.look(n - 1) : undefined;
+  const mp = v => Math.max(0, Math.min(100, (v - M_.min) / (X.goal() - M_.min) * 100));
   document.body.classList.add('infeed', 'vnmode');
   view.innerHTML = `<div class="vn">
-    <div class="vn-hud"><button class="x" data-x aria-label="Thoát">✕</button><div class="hud-day"><small>CÒN</small><b data-day>${SG.daysLeft(n)}</b><small>NGÀY</small></div>
-      <div class="hud-score"><small>TOEIC</small><b data-sc>${st.score}</b><div class="meter"><i data-meter style="width:${Math.max(0, Math.min(100, (st.score - 300) / (ST().goal - 300) * 100))}%"></i></div></div><button class="hud-voice" data-voice aria-label="Giọng kể">${S().settings.narr !== 0 ? '🔊' : '🔇'}</button><div class="hud-ep">Tập ${n}</div></div>
+    <div class="vn-hud"><button class="x" data-x aria-label="Thoát">✕</button>${X.hud(n, ep)}
+      <div class="hud-score"><small>${M_.label}</small><b data-sc>${st.score}</b><div class="meter"><i data-meter style="width:${mp(st.score)}%"></i></div></div>${Object.entries(STATS).map(([k, o]) => `<div class="hud-stat" data-stat="${k}" title="${esc(o.name)}">${o.ic}<b>${st.stats[k] || 0}</b></div>`).join('')}<button class="hud-voice" data-voice aria-label="Giọng kể">${S().settings.narr !== 0 ? '🔊' : '🔇'}</button><div class="hud-ep">Tập ${n}</div></div>
     <div class="vn-stage"><div class="bgwrap">${SC().bg(ep.bg, ep.time)}</div><div class="gk" hidden>${SC().gecko(54)}</div><div class="actors"></div><div class="vtags"></div><div class="fx"></div>
       <div class="phone" hidden><div class="ph-top"></div><div class="ph-msgs"></div></div><div class="mail" hidden></div><div class="monhud" hidden></div></div>
     <div class="vn-box"><div class="who" hidden></div><div class="line"></div><div class="vgl" hidden></div><div class="tapnext">▼</div></div>
@@ -126,8 +144,9 @@ P.route(/^\/tap\/(\d+)$/, (view, nStr) => {
   const phone = $('.phone', view), phMsgs = $('.ph-msgs', phone), mail = $('.mail', view), tagsEl = $('.vtags', view), fxEl = $('.fx', view), gk = $('.gk', view);
   /* ---- bảng câu hỏi mở ra thì dời nhân vật / quái / thanh máu sang phần sân khấu còn thấy, không bị che ---- */
   const dodge = () => {
-    const mh = $('.monhud', view), els = [actorsEl, mh, gk];
-    if (panel.hidden || !view.isConnected) { els.forEach(e => { e.style.right = ''; e.style.bottom = ''; }); actorsEl.classList.remove('tight'); return; }
+    if (!view.isConnected || !stage.isConnected) return;   // đã rời màn truyện (sự kiện resize còn treo)
+    const mh = $('.monhud', view), els = [actorsEl, mh, gk].filter(Boolean);
+    if (panel.hidden) { els.forEach(e => { e.style.right = ''; e.style.bottom = ''; }); actorsEl.classList.remove('tight'); return; }
     const sr = stage.getBoundingClientRect(), pr = panel.getBoundingClientRect(); if (!pr.width) return;
     if (pr.left > sr.left + sr.width * 0.3) {               // máy tính: bảng nằm bên phải
       const r = Math.max(0, sr.right - pr.left + 10); actorsEl.style.right = r + 'px'; mh.style.right = (r + 8) + 'px'; gk.style.right = (r + 12) + 'px'; actorsEl.style.bottom = '';
@@ -141,8 +160,8 @@ P.route(/^\/tap\/(\d+)$/, (view, nStr) => {
   addEventListener('resize', () => requestAnimationFrame(dodge));
   /* ---- diễn viên ---- */
   const actors = []; // {id, mood, el}
-  const layout = () => { const slots = actors.length === 1 ? ['c'] : actors.length === 2 ? ['l', 'r'] : ['l', 'c', 'r', 'l2']; actors.forEach((a, i) => { a.el.dataset.slot = slots[i] || 'c'; }); };
-  const draw = a => { a.el.innerHTML = a.id === 'mon' ? P.mon.svg(ep.boss, 130, a.mood === 'ko' ? 'ko' : 'idle') : SC().char(a.id, a.mood, 130, a.id === 'tz' ? look : undefined); };
+  const layout = () => { const slots = actors.length === 1 ? ['c'] : actors.length === 2 ? ['l', 'r'] : actors.length === 3 ? ['l', 'c', 'r'] : ['q1', 'q2', 'q3', 'q4', 'l2']; actors.forEach((a, i) => { a.el.dataset.slot = slots[i] || 'c'; }); };
+  const draw = a => { a.el.innerHTML = a.id === 'mon' ? P.mon.svg(ep.boss, 130, a.mood === 'ko' ? 'ko' : 'idle') : SC().char(a.id, a.mood, 130, a.id === LEAD ? look : undefined, CAST); };
   const enter = (id, mood = 'idle') => { if (id === 'ke') { gk.hidden = false; gk.classList.add('in'); return; } if (actors.find(a => a.id === id)) return;
     const el = document.createElement('div'); el.className = 'actor enter'; const a = { id, mood, el }; actors.push(a); draw(a); actorsEl.appendChild(el); layout(); setTimeout(() => el.classList.remove('enter'), 50); };
   const exit = id => { if (id === 'ke') { gk.hidden = true; return; } const i = actors.findIndex(a => a.id === id); if (i < 0) return; const a = actors.splice(i, 1)[0]; a.el.classList.add('leave'); setTimeout(() => a.el.remove(), 300); layout(); };
@@ -169,10 +188,12 @@ P.route(/^\/tap\/(\d+)$/, (view, nStr) => {
     if (name === 'rain') { for (let i = 0; i < 26; i++) { const e = document.createElement('i'); e.className = 'rainem'; e.textContent = arg || '✨'; e.style.left = Math.random() * 100 + '%'; e.style.animationDelay = Math.random() * 1.2 + 's'; e.style.fontSize = 16 + Math.random() * 18 + 'px'; fxEl.appendChild(e); setTimeout(() => e.remove(), 3200); } }
   };
   const statFx = (k, v) => {
-    if (k === 'score') { st.score = Math.max(300, Math.min(990, st.score + v)); const sc = $('[data-sc]', view); sc.textContent = st.score; sc.classList.remove('bump'); void sc.offsetWidth; sc.classList.add('bump');
-      $('[data-meter]', view).style.width = Math.max(0, Math.min(100, (st.score - 300) / (ST().goal - 300) * 100)) + '%'; floatTxt(`${v > 0 ? '+' : ''}${v} TOEIC`, v > 0 ? 'up' : 'dn'); P.sfx(v > 0 ? 'coin' : 'bad'); }
+    if (k === 'score') { st.score = Math.max(M_.min, Math.min(M_.max, st.score + v)); const sc = $('[data-sc]', view); sc.textContent = st.score; sc.classList.remove('bump'); void sc.offsetWidth; sc.classList.add('bump');
+      $('[data-meter]', view).style.width = mp(st.score) + '%'; floatTxt(`${v > 0 ? '+' : ''}${v} ${M_.unit}`, v > 0 ? 'up' : 'dn'); P.sfx(v > 0 ? 'coin' : 'bad'); }
+    if (STATS[k]) { const o = STATS[k]; st.stats[k] = Math.max(0, Math.min(100, (st.stats[k] || 0) + v)); const el = $(`[data-stat="${k}"] b`, view); if (el) { el.textContent = st.stats[k]; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+      floatTxt(`${o.ic} ${o.name} ${v > 0 ? '+' : ''}${v}`, v > 0 ? 'up' : 'dn'); if (v > 0 && o.fx) fx('rain', o.fx); else if (v < 0) P.sfx('bad'); }
     if (k === 'conf') { st.conf = Math.max(0, Math.min(100, st.conf + v)); floatTxt(`😎 Tự tin ${v > 0 ? '+' : ''}${v}`, v > 0 ? 'up' : 'dn'); }
-    if (k === 'day') { flags.twist = 1; const d = $('[data-day]', view); d.textContent = SG.daysLeft(n); d.parentNode.classList.add('hot'); d.classList.remove('bump'); void d.offsetWidth; d.classList.add('bump'); floatTxt(`${v} NGÀY!`, 'dn'); fx('shake'); }
+    if (k === 'day') { flags.twist = 1; const d = $('[data-day]', view); d.textContent = X.days ? X.days(n) : ''; d.parentNode.classList.add('hot'); d.classList.remove('bump'); void d.offsetWidth; d.classList.add('bump'); floatTxt(`${v} NGÀY!`, 'dn'); fx('shake'); }
   };
   const floatTxt = (t, cls) => { const f = document.createElement('b'); f.className = 'floattxt ' + cls; f.textContent = t; fxEl.appendChild(f); setTimeout(() => f.remove(), 1400); };
   let tagAge = 0;
@@ -181,7 +202,8 @@ P.route(/^\/tap\/(\d+)$/, (view, nStr) => {
   /* ---- giọng: tiếng Việt đọc bằng giọng Việt, tiếng Anh đọc bằng giọng Anh, mỗi nhân vật một cao độ ---- */
   const VOICE = { n: { pitch: 1, rate: 1.08 }, tz: { pitch: 1.25, rate: 1.12 }, mu: { pitch: .85, rate: 1.1 }, ba: { pitch: .75, rate: .92 }, ha: { pitch: 1.05, rate: 1.05 }, li: { pitch: 1.35, rate: 1.1 }, da: { pitch: .9, rate: 1 }, ke: { pitch: 1.9, rate: 1.2 } };
   const voiceOn = () => S().settings.narr !== 0;
-  const readMsg = msg => { if (!voiceOn()) return; const en = msg.includes(' ~ ') ? msg.split(' ~ ') : null; if (en) P.audio.say(en[0], 'W'); else P.audio.vi(msg, VOICE.n); };
+  const roleOf = name => { const c = Object.values(CAST).find(x => x.name === name); return (c && c.role) || 'W'; };  // tin nhắn của nhân vật có tên trong truyện thì đọc bằng giọng của nhân vật đó
+  const readMsg = (msg, name) => { if (!voiceOn()) return; const en = msg.includes(' ~ ') ? msg.split(' ~ ') : null; if (en) P.audio.say(en[0], name ? roleOf(name) : 'W'); else P.audio.vi(msg, VOICE.n); };
   /* ---- chạy 1 nhịp ---- */
   const say = async (who, text, mood) => {
     const en = text.includes(' ~ ') ? text.split(' ~ ') : null, c = CAST[who];
@@ -191,6 +213,7 @@ P.route(/^\/tap\/(\d+)$/, (view, nStr) => {
     box.classList.toggle('en', !!en); await type(lineEl, en ? en[0] : text);
   };
   const beat = async b => {
+    if (b[0] === '*') { flags[b.slice(1)] = 1; return false; }
     if (b[0] === '?') { const i = b.indexOf('|'), cond = b.slice(1, i), neg = cond[0] === '!', f = neg ? cond.slice(1) : cond; if (!!flags[f] === neg) return false; return beat(b.slice(i + 1)); }
     if (b[0] === '+') { clearOverlays(); enter(b.slice(1)); P.sfx('whoosh'); await wait(300); return false; }
     if (b[0] === '-') { exit(b.slice(1)); await wait(250); return false; }
@@ -201,8 +224,8 @@ P.route(/^\/tap\/(\d+)$/, (view, nStr) => {
       mail.hidden = true; const me = b.startsWith('#me|'), [h, ...rest] = b.slice(me ? 4 : 6).split('|'); const name = me ? '' : h, msg = me ? [h, ...rest].join('|') : rest.join('|');
       if (phone.hidden) { phone.hidden = false; phMsgs.innerHTML = ''; $('.ph-top', phone).textContent = me ? '💬 Tin nhắn' : '💬 ' + name; phone.classList.remove('in'); void phone.offsetWidth; phone.classList.add('in'); }
       const en = msg.includes(' ~ ') ? msg.split(' ~ ') : null;
-      phMsgs.insertAdjacentHTML('beforeend', `<div class="pm ${me ? 'me' : ''}">${me ? '' : `<small>${esc(name)}</small>`}<p>${esc(en ? en[0] : msg)}${en ? `<em>${esc(en[1])}</em>` : ''}</p></div>`); phMsgs.scrollTop = 1e6; readMsg(msg);
-      P.sfx(me ? 'whoosh' : 'pop'); P.buzz(10); whoEl.hidden = true; box.classList.add('narr'); lineEl.textContent = me ? 'Tooez gõ...' : `${name} nhắn...`; viEl.hidden = true; return true; }
+      phMsgs.insertAdjacentHTML('beforeend', `<div class="pm ${me ? 'me' : ''}">${me ? '' : `<small>${esc(name)}</small>`}<p>${esc(en ? en[0] : msg)}${en ? `<em>${esc(en[1])}</em>` : ''}</p></div>`); phMsgs.scrollTop = 1e6; readMsg(msg, me ? '' : name);
+      P.sfx(me ? 'whoosh' : 'pop'); P.buzz(10); whoEl.hidden = true; box.classList.add('narr'); lineEl.textContent = me ? `${X.leadName} gõ...` : `${name} nhắn...`; viEl.hidden = true; return true; }
     phone.hidden = true;
     if (b.startsWith('#mail:')) { const [from, subj, body] = b.slice(6).split('|'); mail.innerHTML = `<div class="ml-h"><span>✉️</span><div><b>${esc(from)}</b><small>${esc(subj)}</small></div></div><p>${esc(body)}</p>`; mail.hidden = false; if (voiceOn()) P.audio.vi(`Email từ ${from}. ${body}`, VOICE.n); mail.classList.remove('in'); void mail.offsetWidth; mail.classList.add('in'); P.sfx('pop'); P.buzz([15, 30, 15]); whoEl.hidden = true; box.classList.add('narr'); lineEl.textContent = '📧 Email mới'; viEl.hidden = true; return true; }
     mail.hidden = true;
@@ -215,7 +238,7 @@ P.route(/^\/tap\/(\d+)$/, (view, nStr) => {
   const runBeats = async list => { for (const b of list || []) { if (st.dead) return; const r = await beat(b); if (r === 'auto') await tap(1300); else if (r) await tap(); } };
   /* ---- thử thách học ---- */
   const challenge = async q => {
-    const n0 = q.n, per = q.k === 'final' ? 6 : q.k === 'boss' ? 5 : 4, used = new Set();
+    const n0 = q.n, per = X.per(q.k), used = new Set();
     let monHp = 0; const mon = q.k === 'boss' && ep.boss ? P.mon.LIST[ep.boss] : null;
     if (mon) { enter('mon'); monHp = n0; const mh = $('.monhud', view); mh.hidden = false; mh.innerHTML = `<b>${esc(mon.name)}</b><div class="hpbar sm"><i style="width:100%"></i><span>${n0}/${n0}</span></div>`; }
     await say('n', '⚡ ' + q.ask); await tap();
@@ -232,13 +255,13 @@ P.route(/^\/tap\/(\d+)$/, (view, nStr) => {
         if (qq.lines) P.audio.play(qq.lines); const t0 = Date.now();
         $$('[data-o]', panel).forEach(bt => bt.onclick = () => {
           if (panel.dataset.lock) return; panel.dataset.lock = 1; P.audio.stop(); const j = +bt.dataset.o, ok = j === qq.a;
-          D().grade(qq.key, ok ? 'ok' : 'bad'); G().log(qq.t, ok, Date.now() - t0); G().addXp(ok ? G().star(qq.t, ok, Date.now() - t0, qq) : 0);
+          P.deck.grade(qq.key, ok ? 'ok' : 'bad'); G().log(qq.t, ok, Date.now() - t0); G().addXp(ok ? G().star(qq.t, ok, Date.now() - t0, qq) : 0);
           $$('[data-o]', panel).forEach(x => { const k = +x.dataset.o; x.disabled = true; if (k === qq.a) x.classList.add('right'); else if (k === j) x.classList.add('wrong'); if (qq.opts[k].why) x.insertAdjacentHTML('beforeend', `<em>${esc(qq.opts[k].why)}</em>`); });
-          const tz = actors.find(a => a.id === 'tz'); if (tz) { tz.mood = ok ? 'happy' : 'sad'; draw(tz); tz.el.classList.remove('hopa'); void tz.el.offsetWidth; tz.el.classList.add('hopa'); }
+          const tz = actors.find(a => a.id === LEAD); if (tz) { tz.mood = ok ? 'happy' : 'sad'; draw(tz); tz.el.classList.remove('hopa'); void tz.el.offsetWidth; tz.el.classList.add('hopa'); }
           if (ok) { if (!replay) statFx('score', per); else floatTxt('✓', 'up'); P.sfx('ok'); P.buzz(15); fx('rain', P.pick(['⭐', '✨', '💯']));
             if (mon) { monHp--; const ma = actors.find(a => a.id === 'mon'); if (ma) { ma.el.classList.remove('hit'); void ma.el.offsetWidth; ma.el.classList.add('hit'); } const mh = $('.monhud', view); mh.querySelector('i').style.width = (monHp / n0 * 100) + '%'; mh.querySelector('span').textContent = `${monHp}/${n0}`; P.sfx('crit'); }
-            $('.ar-res', panel).innerHTML = `<div class="okline">✓ ${P.pick(['Tooez làm được!', 'Chuẩn!', 'Đỉnh!', 'Né bẫy ngon!'])}</div>`; setTimeout(() => resolve(true), 1000); }
-          else { P.sfx('bad'); P.buzz(50); gk.hidden = false; gk.classList.remove('hop'); void gk.offsetWidth; gk.classList.add('hop'); floatTxt('Tắc kè!', 'ke');
+            $('.ar-res', panel).innerHTML = `<div class="okline">✓ ${P.pick([X.leadName + ' làm được!', 'Chuẩn!', 'Đỉnh!', 'Né bẫy ngon!'])}</div>`; setTimeout(() => resolve(true), 1000); }
+          else { P.sfx('bad'); P.buzz(50); if (CAST.ke) { gk.hidden = false; gk.classList.remove('hop'); void gk.offsetWidth; gk.classList.add('hop'); floatTxt('Tắc kè!', 'ke'); } else floatTxt(X.oops || 'Ui!', 'ke');
             $('.ar-res', panel).innerHTML = `<div class="badline">✗ Chưa đúng</div><div class="exl">${esc(qq.ex || '')}</div><button class="btn pri wide" data-go>Tiếp ▶</button>`; $('[data-go]', panel).onclick = () => resolve(false); }
         });
       });
@@ -246,78 +269,82 @@ P.route(/^\/tap\/(\d+)$/, (view, nStr) => {
     }
     panel.hidden = true; box.hidden = false; $('.monhud', view).hidden = true;
     if (mon) { const ma = actors.find(a => a.id === 'mon'); if (ma) { if (st.ok >= Math.ceil(st.of * .6)) { ma.mood = 'ko'; draw(ma); ma.el.classList.add('ko'); P.sfx('level'); fx('rain', '💥'); if (!replay) { const s = P.mon.state(ep.boss); s.star = Math.max(s.star, 1); P.save(); } } setTimeout(() => exit('mon'), 900); } }
-    const tz = actors.find(a => a.id === 'tz'); if (tz) { tz.mood = 'idle'; draw(tz); }
+    const tz = actors.find(a => a.id === LEAD); if (tz) { tz.mood = 'idle'; draw(tz); }
     const win = st.ok >= Math.ceil(st.of * .6);
-    await say('n', `${win ? '🎉' : '💪'} Kết quả: ${st.ok}/${st.of} câu đúng${replay ? '' : ` - TOEIC của Tooez +${st.ok * per}`}`); await tap();
+    await say('n', `${win ? '🎉' : '💪'} Kết quả: ${st.ok}/${st.of} câu đúng${replay ? '' : ` - ${M_.long} +${st.ok * per}`}`); await tap();
     await runBeats(win ? q.win : q.lose);
   };
   /* ---- lựa chọn ---- */
   const choose = c => new Promise(resolve => {
     box.hidden = true; panel.hidden = false; const prev = replay ? g.done[n].c : null;
-    panel.innerHTML = `<div class="vchoice"><div class="cq">${esc(c.ask)}</div><div class="cards2">${['A', 'B'].map(k => `<button class="copt c${k}" data-c="${k}"><span class="ck">${k}</span><b>${esc(c[k].l)}</b><small>${esc(c[k].d || '')}</small>${prev === k ? '<em>Lần trước bạn chọn</em>' : ''}</button>`).join('<div class="vvs">HAY</div>')}</div><p class="remember">🐾 Tooez sẽ nhớ lựa chọn này</p></div>`;
+    panel.innerHTML = `<div class="vchoice"><div class="cq">${esc(c.ask)}</div><div class="cards2">${['A', 'B'].map(k => `<button class="copt c${k}" data-c="${k}"><span class="ck">${k}</span><b>${esc(c[k].l)}</b><small>${esc(c[k].d || '')}</small>${prev === k ? '<em>Lần trước bạn chọn</em>' : ''}</button>`).join('<div class="vvs">HAY</div>')}</div><p class="remember">🐾 ${esc(X.leadName)} sẽ nhớ lựa chọn này</p></div>`;
     $$('[data-c]', panel).forEach(bt => bt.onclick = async () => {
       const k = bt.dataset.c; $$('[data-c]', panel).forEach(x => x.classList.toggle('picked', x === bt)); P.sfx('whoosh'); P.buzz(25);
       await wait(550); panel.hidden = true; box.hidden = false; st.choice = k;
       const f = c[k].fx || {}; if (!replay) { if (f.flag) flags[f.flag] = 1; } else if (f.flag) flags[f.flag] = 1;
       if (f.score && !replay) statFx('score', f.score); if (f.conf && !replay) statFx('conf', f.conf);
+      if (!replay) for (const sk of Object.keys(STATS)) if (f[sk]) { statFx(sk, f[sk]); await wait(500); }
       await runBeats(c[k].o); resolve(k);
     });
   });
   /* ---- kết tập ---- */
   const finish = () => {
-    const gain = st.score - st.s0, cg = st.conf - st.c0, glow = !replay && ST().glow[n];
-    if (!replay) { g.done[n] = { c: st.choice, ok: st.ok, of: st.of, gain, day: P.day() }; g.score = st.score; g.conf = st.conf; P.save(); M().ev('ep'); SG.tryUnlock(true); M().checkAch(); }
-    const p = SG.prog(), nx = n + 1, nep = ST().eps[n], canNext = nx <= g.unlocked;
+    const gain = st.score - st.s0, cg = st.conf - st.c0, glow = !replay && (D.glow || {})[n];
+    if (!replay) { g.done[n] = { c: st.choice, ok: st.ok, of: st.of, gain, day: P.day() }; g.score = st.score; g.conf = st.conf; g.stats = st.stats; P.save(); M().ev('ep'); X.tryUnlock(true); M().checkAch(); }
+    const p = X.prog(), nx = n + 1, nep = D.eps[n], canNext = nx <= g.unlocked;
+    const sd = Object.keys(STATS).length ? Object.entries(STATS).map(([k, o]) => { const d = (st.stats[k] || 0) - (st.k0[k] || 0); return `<span class="${d >= 0 ? 'up' : 'dn'}">${o.ic} ${d >= 0 ? '+' : ''}${d}</span>`; }).join('') : `<span class="${cg >= 0 ? 'up' : 'dn'}">😎 ${cg >= 0 ? '+' : ''}${cg}</span>`;
     panel.hidden = false; box.hidden = true;
     panel.innerHTML = `<div class="endcard">
-      <div class="polaroid end" style="--rot:-3deg">${thumb(ep, n, gain > 0 ? 'happy' : 'idle')}<b>Ngày ${n} - ${esc(ep.t)}</b></div>
-      ${replay ? '' : `<div class="deltas"><span class="${gain >= 0 ? 'up' : 'dn'}">TOEIC ${gain >= 0 ? '+' : ''}${gain}</span><span class="${cg >= 0 ? 'up' : 'dn'}">😎 ${cg >= 0 ? '+' : ''}${cg}</span>${st.of ? `<span>✓ ${st.ok}/${st.of}</span>` : ''}</div>`}
+      <div class="polaroid end" style="--rot:-3deg">${thumb(ep, n, gain > 0 ? 'happy' : 'idle', X)}<b>${X.epLabel ? X.epLabel(n, ep) : 'Ngày ' + n} - ${esc(ep.t)}</b></div>
+      ${replay ? '' : `<div class="deltas"><span class="${gain >= 0 ? 'up' : 'dn'}">${M_.unit} ${gain >= 0 ? '+' : ''}${gain}</span>${sd}${st.of ? `<span>✓ ${st.ok}/${st.of}</span>` : ''}</div>`}
       ${glow ? `<div class="glowup"><div class="gl-h">✨ GLOW-UP!</div><div class="gl-row"><div>${G().cat(82, {}, 'sleep')}<small>Ngày 1</small></div><span>➜</span><div>${G().cat(96, SG.look(n), 'happy')}<small>Bây giờ</small></div></div></div>` : ''}
       ${ep.h ? `<div class="vcliff"><span>Tập sau...</span><p data-cliff></p></div>` : ''}
       ${!nep ? '' : canNext ? `<button class="btn pri big wide nextbtn" data-next>▶ XEM TẬP ${nx} NGAY</button>`
         : `<div class="lockcard"><div class="lk-h">🔒 Tập ${nx}: ${esc(nep.t.split(' ')[0])} ${'█'.repeat(4)}</div><div class="lk-bar"><i style="width:${p.need ? p.have / p.need * 100 : 0}%"></i><span>${p.have}/${p.need}⭐</span></div>
            <a class="btn pri big wide" href="#/tok">▶ Lướt kiếm ${p.need - p.have}⭐</a><div class="lk-alt"><a href="#/ghep">💘 Ghép Đôi</a><a href="#/an">🕵️ Phá Án (6⭐)</a><a href="#/sua">✉️ Sửa email (4⭐)</a><a href="#/drama">🍵 Drama (8⭐)</a></div></div>`}
-      <a class="btn wide" href="#/">🗺️ Về bản đồ truyện</a></div>`;
+      <a class="btn wide" href="${X.home}">🗺️ Về bản đồ truyện</a></div>`;
     P.sfx(glow ? 'level' : 'chest'); fx('rain', glow ? '✨' : '📸');
     const cl = $('[data-cliff]', panel); if (cl) type(cl, ep.h);
-    const nb = $('[data-next]', panel); if (nb) nb.onclick = () => P.go('#/tap/' + nx);
+    const nb = $('[data-next]', panel); if (nb) nb.onclick = () => P.go(X.base + nx);
   };
   /* ---- tập cuối: chấm điểm và kết thúc ---- */
   const ending = async () => {
-    const sc = st.score, key = sc >= ST().goal ? 'win' : sc >= 650 ? 'near' : 'low';
+    const sc = st.score, key = X.endKey(st, flags), tone = X.tone(key), span = M_.max - M_.min;
     box.hidden = true; panel.hidden = false;
-    panel.innerHTML = `<div class="sreveal"><small>ĐIỂM TOEIC CỦA TOOEZ</small><div class="bigscore">0</div><div class="meter big"><i></i><span class="goalflag" style="left:${(ST().goal - 300) / (990 - 300) * 100}%">🚩750</span></div><button class="btn pri big wide" data-res hidden>Xem chuyện gì xảy ra ▶</button></div>`;
-    const bs = $('.bigscore', panel), mi = $('.meter i', panel); let v = 300;
-    await new Promise(r => { const h = setInterval(() => { v = Math.min(sc, v + Math.max(3, Math.round((sc - v) / 12))); bs.textContent = v; mi.style.width = (v - 300) / (990 - 300) * 100 + '%'; P.sfx('tap'); if (v >= sc) { clearInterval(h); r(); } }, 60); });
-    bs.classList.add('s-' + key); P.sfx(key === 'win' ? 'level' : 'chest'); fx('rain', key === 'win' ? '🎉' : key === 'near' ? '💪' : '🌱'); P.buzz([40, 40, 100]);
+    panel.innerHTML = `<div class="sreveal"><small>${M_.reveal}</small><div class="bigscore">0</div><div class="meter big"><i></i><span class="goalflag" style="left:${(X.goal() - M_.min) / span * 100}%">🚩${X.goal()}</span></div>${Object.entries(STATS).map(([k, o]) => `<p class="rv-stat">${o.ic} ${esc(o.name)}: <b>${st.stats[k] || 0}</b></p>`).join('')}<button class="btn pri big wide" data-res hidden>Xem chuyện gì xảy ra ▶</button></div>`;
+    const bs = $('.bigscore', panel), mi = $('.meter i', panel); let v = M_.min;
+    await new Promise(r => { const h = setInterval(() => { v = Math.min(sc, v + Math.max(span > 200 ? 3 : 1, Math.round((sc - v) / 12))); bs.textContent = v; mi.style.width = (v - M_.min) / span * 100 + '%'; P.sfx('tap'); if (v >= sc) { clearInterval(h); r(); } }, 60); });
+    bs.classList.add('s-' + tone); P.sfx(tone === 'win' ? 'level' : 'chest'); fx('rain', tone === 'win' ? '🎉' : tone === 'near' ? '💪' : '🌱'); P.buzz([40, 40, 100]);
     await new Promise(r => { const rb = $('[data-res]', panel); rb.hidden = false; rb.onclick = r; });
     panel.hidden = true; box.hidden = false;
-    if (!replay) { g.ending = key; g.done[n] = { c: null, ok: st.ok, of: st.of, gain: st.score - st.s0, day: P.day() }; g.score = st.score; g.conf = st.conf; P.save(); M().ev('ep'); }
-    await runBeats(ST().endings[key]);
+    if (!replay) { g.ending = key; g.endings = Object.assign({}, g.endings, { [key]: 1 }); g.done[n] = { c: null, ok: st.ok, of: st.of, gain: st.score - st.s0, day: P.day() }; g.score = st.score; g.conf = st.conf; g.stats = st.stats; P.save(); M().ev('ep'); }
+    await runBeats(D.endings[key]);
     panel.hidden = false; box.hidden = true;
-    panel.innerHTML = `<div class="endcard"><div class="kicker">HẾT MÙA 1</div><h2>${key === 'win' ? '🏆 Tooez vào Mây Xanh!' : key === 'near' ? '💼 Thực tập sinh Mây Xanh' : '🌱 Còn Mùa 2'}</h2>
-      <div class="polawall">${ST().eps.filter((e, i) => g.done[i + 1]).slice(-6).map((e, i) => `<div class="polaroid mini" style="--rot:${(i % 3 - 1) * 5}deg">${thumb(e, i, 'happy')}</div>`).join('')}</div>
-      <p>${Object.keys(g.flags).length} lựa chọn Tooez còn nhớ - ${SG.doneCount()} tập - TOEIC ${ST().start} → <b>${st.score}</b></p>
-      <a class="btn pri big wide" href="#/tok">▶ Tiếp tục ôn ở Lướt</a><a class="btn wide" href="#/">🗺️ Xem lại bản đồ truyện</a></div>`;
+    panel.innerHTML = `<div class="endcard"><div class="kicker">${X.kicker}</div><h2>${X.endTitle(key, flags, st)}</h2>
+      <div class="polawall">${D.eps.filter((e, i) => g.done[i + 1]).slice(-6).map((e, i) => `<div class="polaroid mini" style="--rot:${(i % 3 - 1) * 5}deg">${thumb(e, i, 'happy', X)}</div>`).join('')}</div>
+      <p>${X.summary(g, st)}</p>${X.endExtra ? X.endExtra(g) : ''}
+      <a class="btn pri big wide" href="#/tok">▶ Tiếp tục ôn ở Lướt</a><a class="btn wide" href="${X.home}">🗺️ Xem lại bản đồ truyện</a></div>`;
+    if (X.endWire) X.endWire(panel);
   };
   /* ---- chạy cả tập ---- */
   const leave = () => { st.dead = true; if (waiter) waiter(); };
-  $('[data-x]', view).onclick = () => { leave(); P.go('#/'); };
+  $('[data-x]', view).onclick = () => { leave(); P.go(X.home); };
   $('[data-voice]', view).onclick = e => { const s2 = S(); s2.settings.narr = s2.settings.narr === 0 ? 1 : 0; P.save(); e.currentTarget.textContent = s2.settings.narr ? '🔊' : '🔇'; if (!s2.settings.narr) P.audio.stop(); else if (!P.audio.hasVi()) P.toast('Máy này chưa có giọng tiếng Việt, chỉ đọc câu tiếng Anh', 2600); };
   P.leave = () => { leave(); document.removeEventListener('keydown', key); document.body.classList.remove('infeed', 'vnmode'); P.audio.stop(); };
   /* ---- lưu chỗ đang xem: thoát giữa chừng thì lần sau xem tiếp ---- */
   const RES = () => g.resume || (g.resume = {});
-  const mark = (stage, i = 0) => { RES()[n] = { stage, i, score: st.score, conf: st.conf, ok: st.ok, of: st.of, at: Date.now() }; P.save(); };
+  const mark = (stage, i = 0) => { RES()[n] = { stage, i, score: st.score, conf: st.conf, stats: { ...st.stats }, ok: st.ok, of: st.of, at: Date.now() }; P.save(); };
   const clearMark = () => { if (g.resume && g.resume[n]) { delete g.resume[n]; P.save(); } };
-  const hud = () => { $('[data-sc]', view).textContent = st.score; $('[data-meter]', view).style.width = Math.max(0, Math.min(100, (st.score - 300) / (ST().goal - 300) * 100)) + '%'; };
+  const hud = () => { $('[data-sc]', view).textContent = st.score; $('[data-meter]', view).style.width = mp(st.score) + '%'; Object.keys(STATS).forEach(k => { const el = $(`[data-stat="${k}"] b`, view); if (el) el.textContent = st.stats[k] || 0; }); };
   // chạy lại nhanh (không thoại) các nhịp đổi cảnh / nhân vật để cảnh đúng như lúc dừng
   const fastBeat = b => { if (typeof b !== 'string') return;
+    if (b[0] === '*') { flags[b.slice(1)] = 1; return; }
     if (b[0] === '?') { const i = b.indexOf('|'), cond = b.slice(1, i), neg = cond[0] === '!', f = neg ? cond.slice(1) : cond; if (!!flags[f] === neg) return; return fastBeat(b.slice(i + 1)); }
     if (b[0] === '+') enter(b.slice(1)); else if (b[0] === '-') exit(b.slice(1));
     else if (b[0] === '@') { const [bg, t] = b.slice(1).split(':'); $('.bgwrap', view).innerHTML = SC().bg(bg, t || 'day'); } };
   const main = async res => {
     await wait(350);
-    if (res) { Object.assign(st, { score: res.score, conf: res.conf, ok: res.ok || 0, of: res.of || 0 }); hud(); }
+    if (res) { Object.assign(st, { score: res.score, conf: res.conf, ok: res.ok || 0, of: res.of || 0 }); if (res.stats) st.stats = { ...res.stats }; hud(); }
     else { await say('n', `📺 TẬP ${n}: ${ep.t.toUpperCase()}`); await tapVoice(1800); }
     const stage = res ? res.stage : 'b', b = ep.b || [];
     if (stage === 'b') { const i0 = res ? Math.min(res.i, b.length) : 0; b.slice(0, i0).forEach(fastBeat);
@@ -337,6 +364,8 @@ P.route(/^\/tap\/(\d+)$/, (view, nStr) => {
     $('[data-go-on]', sh.el).onclick = () => { sh.close(); main(saved); };
     $('[data-restart]', sh.el).onclick = () => { sh.close(); clearMark(); main(null); };
   } else main(null);
-});
+};
+P.route(/^\/tap\/(\d+)$/, (view, nStr) => player(view, +nStr, SG));
+SG.player = player; SG.mk = mkSaga;
 SG.st(); SG.tryUnlock(true);
 })();
