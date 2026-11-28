@@ -1,0 +1,73 @@
+/* TOOEZ Play - giọng đọc. Dùng chung kho file giọng Google Chirp của web TOOEZ (tts.2die429.com, ai cũng đọc được).
+   Mã file PHẢI giống hệt TTS.key2 của web cũ (cyrb53 của "vai|câu"). Không có file thì đọc bằng giọng trình duyệt. */
+'use strict';
+(() => {
+const CLOUD = (window.PLAY_CONFIG || {}).TTS_URL || 'https://tts.2die429.com';
+const norm = t => String(t).replace(/\s+/g, ' ').trim();
+const cyrb53 = (s, seed = 0) => {
+  let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+  for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+};
+const url = (role, text) => `${CLOUD}/a/v2/${cyrb53(role + '|' + norm(text)).toString(16).padStart(14, '0')}.mp3`;
+const NOFILE = new Set();
+const EL = new Audio(); EL.preload = 'auto';
+let token = 0, voices = [];
+let viVoices = [];
+const loadV = () => { try { const all = speechSynthesis.getVoices(); voices = all.filter(v => /^en[-_]/i.test(v.lang)); viVoices = all.filter(v => /^vi[-_]?/i.test(v.lang)); } catch (e) {} };
+if ('speechSynthesis' in window) { loadV(); speechSynthesis.onvoiceschanged = loadV; }
+const bestVoice = sex => {
+  const score = v => (/natural|neural|online|google|premium|enhanced/i.test(v.name) ? 50 : 0) + (/en[-_]US/i.test(v.lang) ? 10 : 0) + ((sex === 'M' ? /male|guy|david|mark|james|daniel|fred/i : /female|zira|samantha|aria|jenny|susan|karen/i).test(v.name) ? 5 : 0);
+  return voices.slice().sort((a, b) => score(b) - score(a))[0] || null;
+};
+const sexOf = { M: 'M', W: 'W', Q: 'W', A: 'M', N: 'M', S: 'W', SM: 'M', M2: 'M', K: 'W' };
+const PITCH = { M: 1, W: 1.05, M2: 0.85, SM: 0.9, K: 1.2 };
+const browserSay = (text, role, pitch) => new Promise(res => {
+  if (!('speechSynthesis' in window)) return res();
+  try { const u = new SpeechSynthesisUtterance(text); const v = bestVoice(sexOf[role] || 'W'); if (v) u.voice = v; u.lang = v ? v.lang : 'en-US'; u.rate = 0.95; u.pitch = pitch || PITCH[role] || 1; u.onend = u.onerror = () => res(); speechSynthesis.speak(u); setTimeout(res, 2000 + text.length * 90); } catch (e) { res(); }
+});
+const playFile = (src, tk) => new Promise(res => {
+  if (tk !== token) return res('stop');
+  EL.onended = () => res('ok'); EL.onerror = () => res('err');
+  EL.src = src; const p = EL.play(); if (p && p.catch) p.catch(err => res(err && err.name === 'NotAllowedError' ? 'blocked' : 'err'));
+});
+// tách "A. câu" thành 2 file như web cũ
+const split = t => { const m = norm(t).match(/^\(?([A-D])[).]\s+(.+)$/); return m ? [m[1] + '.', m[2]] : [norm(t)]; };
+const A = (P.audio = {});
+A.stop = () => { token++; try { EL.pause(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} };
+// lines: [[vai, câu], ...] → phát lần lượt; trả về Promise khi đọc xong (hoặc bị dừng)
+A.play = async (lines, onLine) => {
+  A.stop(); const tk = token;
+  for (let i = 0; i < lines.length; i++) {
+    const [role, text] = lines[i]; onLine && onLine(i);
+    for (const part of split(text)) {
+      if (tk !== token) return false;
+      const u = url(role, part); let r = 'err';
+      if (!NOFILE.has(u)) r = await playFile(u, tk);
+      if (r === 'stop' || tk !== token) return false;
+      if (r === 'blocked') { A.blocked = true; return false; }
+      if (r !== 'ok') { NOFILE.add(u); await browserSay(part, role); }
+    }
+    await new Promise(r => setTimeout(r, 180));
+  }
+  return tk === token;
+};
+A.say = (text, role = 'W') => A.play([[role, text]]);
+/* Giọng tiếng Việt cho lời kể và thoại tiếng Việt trong truyện (giọng của máy). Tiếng Anh luôn đi qua A.say, không bao giờ đọc chữ Anh bằng giọng Việt. */
+A.hasVi = () => viVoices.length > 0;
+A.vi = (text, opt = {}) => new Promise(res => {
+  A.stop(); const tk = token;
+  if (!('speechSynthesis' in window) || !viVoices.length) return res(false);
+  try { const t = String(text).replace(/[*_#~]/g, '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ''); if (!t.trim()) return res(true);
+    const u = new SpeechSynthesisUtterance(t); const v = viVoices.slice().sort((a, b) => (/google|natural|online|linh|an/i.test(b.name) ? 1 : 0) - (/google|natural|online|linh|an/i.test(a.name) ? 1 : 0))[0];
+    u.voice = v; u.lang = v.lang; u.rate = opt.rate || 1.05; u.pitch = opt.pitch || 1; u.onend = u.onerror = () => res(tk === token); speechSynthesis.speak(u); setTimeout(() => res(tk === token), 3000 + t.length * 110); } catch (e) { res(false); }
+});
+A.prefetch = lines => (lines || []).forEach(([role, text]) => split(text).forEach(p => { const u = url(role, p); if (!NOFILE.has(u)) fetch(u, { priority: 'low' }).then(r => { if (!r.ok) NOFILE.add(u); }).catch(() => {}); }));
+// iPhone/Safari: phải "mở khóa" thẻ audio bằng một lần chạm
+const SILENT = 'data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQxAADB8AhSmxhIIEVCSiJrDCQBTcu3UrAIwUdkRgQbFAZC1CQEwTJ9mjRvBA4UOLD8nKVOWfh+UlK3z/177OXrfOdKl7pyn3Xf//WreyTRUoAWgBgkOAGbZHBgG1OF6zM82DWbZaUmMBptgQhGjsyYqc9ae9XFz280948NMBWInljyzsNRFLPWdnZGWrddDsjK1unuSrVN9jJsK8KuQtQCtMBjCEtImISdNKJOopIpBFpNSMbIHCSRpRR5iakjTiyzLhchUUBwCgyKiweBv/7UsQbg8isVNoMPMjAAAA0gAAABEVFGmgqK////9bP/6XCykxBTUUzLjEwMKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq';
+let unlocked = false;
+const unlock = () => { if (unlocked) return; unlocked = true; A.blocked = false; try { EL.src = SILENT; const p = EL.play(); p && p.catch(() => { unlocked = false; }); } catch (e) { unlocked = false; } };
+['pointerdown', 'touchend', 'keydown'].forEach(ev => document.addEventListener(ev, unlock, { capture: true, passive: true }));
+})();

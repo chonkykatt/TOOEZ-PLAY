@@ -1,0 +1,8 @@
+# Header bảo mật cho Netlify / Cloudflare Pages. Khi bật Supabase: thêm https://<project>.supabase.co và wss://<project>.supabase.co vào connect-src.
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://tts.2die429.com; connect-src 'self' https://tts.2die429.com https://zlonlerwrftxcnfwytgf.supabase.co wss://zlonlerwrftxcnfwytgf.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'

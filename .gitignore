@@ -1,0 +1,11 @@
+# không bao giờ đưa khóa, mật khẩu, file tải về lên git (repo public)
+.env
+.env.*
+*.csv
+*accessKeys*
+*.pem
+*.key
+node_modules/
+.DS_Store
+Thumbs.db
+*.zip
