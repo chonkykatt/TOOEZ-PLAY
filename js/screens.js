@@ -168,8 +168,9 @@ P.route(/^\/toi$/, view => {
       <div class="lbl">Giờ chơi mỗi ngày</div><input class="inp" type="time" id="rm" value="${esc(s.remindAt || '20:00')}">
       <button class="btn wide" id="ics">📅 Thêm nhắc nhở hằng ngày vào lịch điện thoại</button></div>
     <div class="card"><label class="tog"><input type="checkbox" id="snd" ${s.settings.sound ? 'checked' : ''}> Âm thanh hiệu ứng</label><label class="tog"><input type="checkbox" id="vib" ${s.settings.vib ? 'checked' : ''}> Rung khi trả lời</label><label class="tog"><input type="checkbox" id="auto" ${s.settings.auto !== 0 ? 'checked' : ''}> Lướt: đúng thì tự sang clip sau</label><label class="tog"><input type="checkbox" id="cc" ${s.settings.cc ? 'checked' : ''}> Lướt: bật phụ đề câu nghe</label></div>
-    <div class="card"><div class="lbl">Sao lưu tiến độ</div><p class="small muted">Tiến độ lưu trên máy này. Muốn chuyển sang máy khác: chép mã, mở web ở máy kia, dán vào.</p>
-      <button class="btn wide" id="exp">📋 Chép mã tiến độ</button><button class="btn wide" id="imp">📥 Dán mã từ máy khác</button><button class="btn wide danger" id="rst">Xóa hết, chơi lại từ đầu</button></div>
+    ${P.cloud && P.cloud.on ? `<div class="card"><button class="btn wide danger" id="rst">Xóa hết tiến độ, chơi lại từ đầu</button></div><button class="hidebtn" id="exp" hidden></button><button class="hidebtn" id="imp" hidden></button>`
+      : `<div class="card"><div class="lbl">Sao lưu tiến độ</div><p class="small muted">Tiến độ lưu trên máy này. Muốn chuyển sang máy khác: chép mã, mở web ở máy kia, dán vào.</p>
+      <button class="btn wide" id="exp">📋 Chép mã tiến độ</button><button class="btn wide" id="imp">📥 Dán mã từ máy khác</button><button class="btn wide danger" id="rst">Xóa hết, chơi lại từ đầu</button></div>`}
     <div class="card small"><b>Về TOOEZ Play</b><p>Học TOEIC bằng thẻ ngắn, câu chuyện và trò chơi. Câu hỏi và giọng đọc lấy từ web TOOEZ. Muốn làm đề đầy đủ và đo điểm chuẩn: <a href="https://tooez.netlify.app/#/fulltest" target="_blank" rel="noopener">bài 200 câu ở TOOEZ</a>.</p></div></div>`;
   $('#nm', view).onchange = async e => { const old = s.name; s.name = e.target.value.trim().slice(0, 20); P.save(); if (P.cloud && P.cloud.on && P.cloud.user && s.name.length >= 2) { if (await P.cloud.setName(s.name)) { P.toast('Đã đổi tên trên bảng xếp hạng'); P.cloud.mountCard(view); } else { s.name = old; e.target.value = old || ''; P.save(); } } };
   if (P.cloud && P.cloud.on) P.cloud.mountCard(view);
@@ -188,6 +189,6 @@ P.route(/^\/toi$/, view => {
   };
   $('#exp', view).onclick = async () => { const c = P.exportCode(); try { await navigator.clipboard.writeText(c); P.toast('Đã chép mã tiến độ'); } catch (e) { prompt('Chép mã này:', c); } };
   $('#imp', view).onclick = () => { const c = prompt('Dán mã tiến độ:'); if (!c) return; try { P.importCode(c); P.toast('Đã nhập tiến độ!'); P.go('#/'); } catch (e) { P.toast('Mã không đúng'); } };
-  $('#rst', view).onclick = () => { if (confirm('Xóa hết tiến độ trên máy này? Không lấy lại được.')) { P.reset(); P.go('#/'); } };
+  $('#rst', view).onclick = () => { if (confirm(P.cloud && P.cloud.on && P.cloud.user ? 'Xóa hết tiến độ, cả bản lưu trên mây? Không lấy lại được.' : 'Xóa hết tiến độ trên máy này? Không lấy lại được.')) { P.reset(); P.go('#/'); } };
 });
 })();
