@@ -94,8 +94,11 @@ T.build = k => build(k);
 const peekLabel = n => !n ? '' : n.kind === 'quiz' ? `Tiếp theo: ${LOOK[n.q.t].ic} ${LOOK[n.q.t].name}${P.S().cards[n.q.key] && P.S().cards[n.q.key].b === 0 && P.S().cards[n.q.key].n ? ' - 🔥 câu bạn từng sai' : ''}` : n.kind === 'chest' ? 'Tiếp theo: 🎁 ???' : n.kind === 'chal' ? 'Tiếp theo: ⚡ thử thách' : n.kind === 'ad' ? 'Tiếp theo: 📢 quảng cáo' : 'Tiếp theo: 💡 mẹo của Tooez';
 
 // nội dung dài hơn màn hình: thu nhỏ dần cho vừa; vẫn không vừa thì cho cuộn trong clip
+// chừa đúng chỗ cho dòng chú thích @tooez ở đáy để nội dung căn giữa phần còn lại, không bị đè
 const fit = el => { const cm = el.querySelector('.cmain'); if (!cm) return; const over = () => cm.scrollHeight > cm.clientHeight + 4;
-  if (over()) { el.classList.add('tall'); if (over()) el.classList.add('dense'); if (over()) el.classList.add('dense2'); } };
+  const cap = el.querySelector('.cap');
+  if (cap && !el.classList.contains('tall')) { const r = cap.getBoundingClientRect(), er = el.getBoundingClientRect(); cm.style.paddingBottom = Math.ceil(er.bottom - r.top + 20) + "px"; }
+  if (over()) { el.classList.add('tall'); cm.style.paddingBottom = ''; if (over()) el.classList.add('dense'); if (over()) el.classList.add('dense2'); } };
 T.run = (view, tab = 'fy') => {
   const st = { clips: [], i: 0, combo: 0, best: 0, n: 0, ok: 0, used: new Set(), requeue: [], fever: 0, chal: null, active: -1, t0: Date.now(), lastTick: Date.now(), memeI: Math.floor(Math.random() * MEMES.length) };
   const s = P.S(); if (s.settings.cc === undefined) s.settings.cc = 0;
@@ -131,7 +134,7 @@ T.run = (view, tab = 'fy') => {
       const idx = st.clips.length; c.idx = idx; st.clips.push(c); st.i++;
       box.insertAdjacentHTML('beforeend', c.kind === 'quiz' ? quizHtml(c.q, idx) : c.kind === 'meme' ? memeHtml(c.m, idx) : c.kind === 'ad' ? adHtml(idx) : c.kind === 'chest' ? chestHtml(idx) : challHtml(idx));
       const el = box.lastElementChild; c.el = el; wire(c); io.observe(el);
-      requestAnimationFrame(() => fit(el));
+      requestAnimationFrame(() => fit(el)); el.querySelectorAll('.cmain img').forEach(im => { if (!im.complete) im.addEventListener('load', () => fit(el), { once: true }); });
       const prev = st.clips[idx - 1]; if (prev) $('.cnext', prev.el).textContent = peekLabel(c) + ' ↓';
       if (c.kind === 'quiz' && c.q.lines) P.audio.prefetch(c.q.lines);
     }
@@ -158,7 +161,7 @@ T.run = (view, tab = 'fy') => {
     if (!ok && P.audio.blocked) { const tp = $('.tapplay', el); tp.hidden = false; tp.onclick = () => { tp.hidden = true; P.audio.blocked = false; play(c); }; $$('.bub', el).forEach(b => b.classList.add('show')); }
     if (st.active === c.idx || !ok) ready(c);
   };
-  const ready = c => { if (c.ready) return; c.ready = Date.now(); c.el.classList.add('ready'); $$('.bub', c.el).forEach(b => b.classList.add('show')); };
+  const ready = c => { if (c.ready) return; c.ready = Date.now(); c.el.classList.add('ready'); $$('.bub', c.el).forEach(b => b.classList.add('show')); requestAnimationFrame(() => fit(c.el)); };
   // ---- trả lời
   const answer = (c, pick) => {
     if (c.done) return; const q = c.q;

@@ -100,7 +100,9 @@ const giftSheet = () => {
     ${t('🎡', 'Vòng quay', `${M().spins()} lượt`, M().spins(), 'spin')}${t('🐷', 'Heo đất', `${pig.c} 🪙`, M().pigReady(), 'pig')}
     ${t('🏆', 'Giải đấu tuần', `Hạng ${M().rank()}/10`, 0, 'giai')}${t('🛒', 'Cửa hàng', 'Đồ mặc vào truyện', 0, 'shop')}</div>`);
   $$('[data-a]', sh.el).forEach(b => b.onclick = () => { const a = b.dataset.a; sh.close();
-    setTimeout(() => { if (a === 'ck') P.hub.checkinSheet(); else if (a === 'spin') P.hub.spinSheet(); else if (a === 'pig') P.hub.pigSheet(); else P.go('#/' + a); }, 260); });
+    setTimeout(() => { if (a === 'ck') P.hub.checkinSheet(); else if (a === 'spin') P.hub.spinSheet(); else if (a === 'pig') P.hub.pigSheet(); else return P.go('#/' + a);
+      // đóng bảng quà thì vẽ lại trang chủ để số trên hộp quà cập nhật ngay
+      const h = location.hash, w = setInterval(() => { if (location.hash !== h) return clearInterval(w); if (!document.querySelector('.sheet-bg:not(.closing)')) { clearInterval(w); P.render(); } }, 400); }, 260); });
 };
 SG.giftSheet = giftSheet;
 
