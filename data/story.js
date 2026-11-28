@@ -43,7 +43,11 @@ window.STORY = {
       '#mail:Chị Hạnh - Mây Xanh|Kết quả hồ sơ|Chào em, hồ sơ của em rất ổn. Công ty chỉ cần thêm chứng chỉ TOEIC 750. Hạn nộp: 30 ngày nữa.',
       'tz:wow|BẢY... TRĂM... NĂM MƯƠI?!', 'tag|TOEIC HIỆN TẠI: 450', 'tag|SỐ LẦN MỞ SÁCH THÁNG NÀY: 0', '+ke', 'ke:idle|Tắc kè!', 'n|Đó là Kè, con tắc kè sống trên tường. Mỗi lần Tooez nói sai, nó lại kêu.',
       'tz:sad|Kè ơi, tao có 30 ngày để lên 300 điểm. Mày nghĩ được không?', 'ke:idle|...Tắc kè.'],
-    q: { k: 'voc', n: 3, ask: 'Giúp Tooez hiểu mấy từ trong cái mail để trả lời chị Hạnh!', win: ['tz:happy|Hiểu hết rồi! "Requirement" là yêu cầu, "deadline" là... hạn chót. Ờ. Hạn chót.', '%conf:+5'], lose: ['tz:think|Tao đọc ba lần vẫn không hiểu "requirement" là gì...', 'ke:idle|Tắc kè!'] },
+    q: { k: 'voc', ask: "Part 5 với mấy từ trong cái mail: giúp Tooez hiểu để trả lời chị Hạnh!", items: [
+      {"t":"p5","q":"Applicants must meet all of the job ______ listed below.","o":["requirements","required","requires","requiring"],"a":0,"ex":"Sau \"the job\" cần danh từ số nhiều: requirements = các yêu cầu."},
+      {"t":"p5","q":"The ______ for submitting your documents is May 30.","o":["timeline","deadline","online","guideline"],"a":1,"ex":"deadline = hạn chót. Timeline là tiến trình, guideline là hướng dẫn."},
+      {"t":"p5","q":"Please attach a copy of your TOEIC ______ to this e-mail.","o":["certify","certified","certificate","certifying"],"a":2,"ex":"Sau \"your TOEIC\" cần danh từ: certificate = chứng chỉ."},
+    ], win: ['tz:happy|Hiểu hết rồi! "Requirement" là yêu cầu, "deadline" là... hạn chót. Ờ. Hạn chót.', '%conf:+5'], lose: ['tz:think|Tao đọc ba lần vẫn không hiểu "requirement" là gì...', 'ke:idle|Tắc kè!'] },
     c: { ask: 'Tooez làm gì đầu tiên?', A: { l: 'Dán số 750 lên trần nhà', d: 'Ngày nào mở mắt cũng thấy', fx: { conf: 5, flag: 'poster' }, o: ['n|Tooez viết số 750 thật to, dán lên trần ngay trên gối.', 'tz:happy|Giờ mỗi sáng mở mắt là thấy mục tiêu!', 'ke:idle|Tắc kè. (dịch: dán lệch rồi)'] },
       B: { l: 'Nhắn Linh khoe sắp vào Mây Xanh', d: 'Nói ra rồi thì phải làm', fx: { conf: 10, flag: 'brag' }, o: ['#me|Linh ơi, tớ sắp vào Mây Xanh làm cùng cậu rồi nè 😎', '#chat:Linh|Thật á?! Vậy 30 ngày nữa gặp ở công ty nhaaa. Tớ đã kể với cả team rồi đó 🥹', 'tz:wow|...Cả team?!', '!zoom'] } },
     h: 'Tối đó, Mướp bạn cùng phòng về, quăng cặp xuống, nói một câu làm Tooez đánh rơi gói mì: "Ê, tao cũng nộp Mây Xanh."' },
@@ -93,7 +97,12 @@ window.STORY = {
   // ===================== PHẦN 2 - LÊN ĐỒ =====================
   { t: 'Phỏng vấn qua điện thoại', bg: 'room', time: 'day', cast: ['tz'],
     b: ['tz:wow|5 phút?! Bây giờ ạ?!', '+ha', 'ha:idle|Phần này chị hỏi bằng tiếng Anh nhé. Ready? ~ Sẵn sàng chưa?', 'tz:think|(Bình tĩnh. Né Quái Gương. Nghe câu hỏi hỏi gì.)', '+ba', 'n|Bà Tư đứng sau cửa, giơ tấm bảng: "THỞ ĐI!"'],
-    q: { k: 'p2', n: 4, ask: 'Chị Hạnh hỏi nhanh, trả lời nhanh. Chọn câu đáp hợp!', win: ['ha:happy|Great answers! Chị sẽ báo em vòng tiếp theo. ~ Trả lời tốt lắm!', 'tz:happy|(Không dính bẫy câu nào!)', '%conf:+10'], lose: ['ha:think|Hmm, okay. Em cần luyện thêm phần nghe nhé.', 'tz:sad|Dạ...', 'ba:idle|Không sao. Còn thời gian.'] },
+    q: { k: 'p2', ask: "Part 2 phỏng vấn qua điện thoại: chị Hạnh hỏi nhanh, chọn câu đáp hợp!", items: [
+      {"t":"p2","r":"W","say":"Can you tell me a little about yourself?","o":["Sure. I just graduated in marketing.","It's a little too small.","I'll tell her tomorrow."],"a":0,"ex":"Giới thiệu bản thân. B lặp chữ \"a little\", C lặp chữ \"tell\"."},
+      {"t":"p2","r":"W","say":"Why do you want to work for our company?","o":["It's on the fifth floor.","Because I love your creative projects.","Yes, I worked there."],"a":1,"ex":"Why thì trả lời Because. C trả lời Yes cho câu hỏi Wh."},
+      {"t":"p2","r":"W","say":"When can you start?","o":["As soon as next Monday.","At the start of the page.","I started it yesterday."],"a":0,"ex":"When hỏi thời điểm. B và C lặp chữ \"start\" để bẫy."},
+      {"t":"p2","r":"W","say":"Do you have any questions for us?","o":["No, it isn't a question.","I asked him already.","Yes. What does a typical day look like?"],"a":2,"ex":"Cuối buổi phỏng vấn nên hỏi lại một câu. A lặp chữ \"question\"."},
+    ], win: ['ha:happy|Great answers! Chị sẽ báo em vòng tiếp theo. ~ Trả lời tốt lắm!', 'tz:happy|(Không dính bẫy câu nào!)', '%conf:+10'], lose: ['ha:think|Hmm, okay. Em cần luyện thêm phần nghe nhé.', 'tz:sad|Dạ...', 'ba:idle|Không sao. Còn thời gian.'] },
     c: { ask: 'Cuối cuộc gọi, chị Hạnh hỏi: "Em có câu hỏi gì cho chị không?"', A: { l: 'Hỏi về công việc cụ thể', d: 'Chuyên nghiệp', fx: { score: 4, flag: 'pro' }, o: ['tz:idle|What does a normal day look like for this job? ~ Một ngày làm việc bình thường trông thế nào ạ?', 'ha:happy|Good question! ~ Câu hỏi hay!'] },
       B: { l: 'Hỏi công ty có cho nuôi mèo không', d: 'Câu hỏi quan trọng nhất', fx: { conf: 6, flag: 'catq' }, o: ['tz:think|Dạ... công ty có cho mang mèo đi làm không ạ?', 'ha:happy|Haha. Có, nhưng phải có TOEIC 750.', 'n|Câu trả lời hay nhất mà Tooez từng nghe.'] } },
     h: 'Tối đó Mướp về, mặt tái mét: "Chị Hạnh vừa gọi tao. Vòng sau chỉ lấy 1 trong 2 đứa mình."' },
@@ -107,14 +116,24 @@ window.STORY = {
 
   { t: 'Tin nhắn lúc nửa đêm', bg: 'room', time: 'night', cast: ['tz'],
     b: ['#chat:Linh|Mai cậu rảnh không? Tớ dẫn cậu đi tham quan Mây Xanh nha', '#me|RẢNH!!! (gõ lại) Rảnh nhé.', '#chat:Linh|Cả team tớ nói tiếng Anh nhiều lắm đó. Cậu chuẩn bị vài câu chào hỏi đi 😆', '#chat:Linh|À, Daniel là sếp tớ. Nghe nói cậu quen ảnh hả?', '?daniel|tz:happy|Daniel! Ông Tây bạc xỉu!', '?!daniel|tz:wow|Ông Tây ở quán cà phê?! Mình còn bỏ chạy trước mặt ổng...', 'tz:think|Phải học từ vựng văn phòng ngay trong đêm.'],
-    q: { k: 'voc', n: 4, ask: 'Học cấp tốc từ vựng văn phòng trước khi đi tham quan!', win: ['tz:happy|"Department" là phòng ban, "colleague" là đồng nghiệp. Mai chém gió được rồi!', '%conf:+5'], lose: ['tz:sleep|Zzz... "colleague"... là... con gì...', 'ke:idle|Tắc kè!'] },
+    q: { k: 'voc', ask: "Part 5 từ vựng văn phòng: học cấp tốc trước khi đi tham quan!", items: [
+      {"t":"p5","q":"Visitors must sign in at the ______ desk on the first floor.","o":["reception","receipt","recipient","recipe"],"a":0,"ex":"reception desk = quầy lễ tân. Receipt là hóa đơn, recipe là công thức nấu ăn."},
+      {"t":"p5","q":"The ______ room is booked for the sales meeting at 10 A.M.","o":["confidence","conference","convenience","consequence"],"a":1,"ex":"conference room = phòng họp."},
+      {"t":"p5","q":"If the printer runs out of paper, please ask the office ______.","o":["manage","managed","manager","managing"],"a":2,"ex":"Sau \"the office\" cần danh từ chỉ người: manager."},
+      {"t":"p5","q":"Employees can use the ______ to store their personal belongings.","o":["lockdown","locking","locks","lockers"],"a":3,"ex":"lockers = tủ có khóa để cất đồ."},
+    ], win: ['tz:happy|"Department" là phòng ban, "colleague" là đồng nghiệp. Mai chém gió được rồi!', '%conf:+5'], lose: ['tz:sleep|Zzz... "colleague"... là... con gì...', 'ke:idle|Tắc kè!'] },
     c: { ask: 'Trả lời Linh thế nào?', A: { l: '"Tớ sẽ cố hết sức!"', d: 'Chân thành', fx: { conf: 5, flag: 'sincere' }, o: ['#me|Tớ sẽ cố hết sức. Không để cậu mất mặt đâu.', '#chat:Linh|Tớ tin cậu mà 🫶'] },
       B: { l: 'Gửi sticker mèo đeo kính râm', d: 'Ngầu là được', fx: { conf: 3, flag: 'cool' }, o: ['#me|😎🐱', '#chat:Linh|=)))) ok anh ngầu. Mai 8h nhé.', 'tz:wow|8 GIỜ?!'] } },
     h: 'Sáng hôm sau, trước cửa Mây Xanh. Cửa kính tự mở. Bên trong, ai cũng nói tiếng Anh.' },
 
   { t: 'Bên trong Mây Xanh', bg: 'office', time: 'day', cast: ['tz', 'li'],
     b: ['li:happy|Chào mừng tới Mây Xanh! Welcome! ~ Chào mừng!', 'n|Văn phòng sáng trưng. Có máy pha cà phê, có ghế lười, có... mèo thật nằm trên máy in.', 'tz:wow|Tớ muốn làm ở đây. Ngay bây giờ.', '+da', 'da:happy|Hey! The bạc xỉu guy! ~ Ê! Cậu bạc xỉu!', 'li:wow|Cậu quen sếp thật hả?!', 'da:idle|Can you read the notice on the board for me? ~ Đọc giúp tôi cái thông báo trên bảng được không?'],
-    q: { k: 'p5', n: 4, ask: 'Daniel thử tài: điền đúng từ vào thông báo của công ty!', win: ['da:happy|Excellent! Linh, your friend is smart. ~ Xuất sắc! Linh, bạn cậu thông minh đó.', 'li:happy|Tớ biết mà!', '%conf:+10'], lose: ['da:think|Close! Grammar needs a little work. ~ Gần đúng! Ngữ pháp cần luyện thêm chút.', 'li:idle|Không sao, cậu còn thời gian mà.'] },
+    q: { k: 'p5', ask: "Part 5: Daniel thử tài, điền đúng từ vào thông báo của công ty!", items: [
+      {"t":"p5","q":"Starting next Monday, all staff ______ to use the new parking area.","o":["ask","are asked","asking","have asked"],"a":1,"ex":"Nhân viên \"được yêu cầu\", nên dùng bị động: are asked to."},
+      {"t":"p5","q":"The cafeteria will be closed ______ renovation until June 5.","o":["because","although","due to","so that"],"a":2,"ex":"Sau chỗ trống là danh từ (renovation), nên dùng due to. Because phải đi với một mệnh đề."},
+      {"t":"p5","q":"Please turn off your computer ______ you leave the office.","o":["before","during","between","among"],"a":0,"ex":"Sau chỗ trống là mệnh đề \"you leave\", nên dùng liên từ before. During phải đi với danh từ."},
+      {"t":"p5","q":"For more information, contact the HR department ______ extension 204.","o":["in","on","at","to"],"a":2,"ex":"\"at extension 204\" = số máy lẻ 204."},
+    ], win: ['da:happy|Excellent! Linh, your friend is smart. ~ Xuất sắc! Linh, bạn cậu thông minh đó.', 'li:happy|Tớ biết mà!', '%conf:+10'], lose: ['da:think|Close! Grammar needs a little work. ~ Gần đúng! Ngữ pháp cần luyện thêm chút.', 'li:idle|Không sao, cậu còn thời gian mà.'] },
     c: { ask: 'Linh dẫn Tooez ra về. Ở thang máy...', A: { l: 'Hỏi Linh học TOEIC thế nào', d: 'Học hỏi người đi trước', fx: { score: 5, flag: 'linhtip' }, o: ['li:think|Tớ học 15 phút mỗi ngày, không bỏ ngày nào. Ít mà đều.', 'tz:think|15 phút... nhưng không bỏ ngày nào.'] },
       B: { l: 'Hứa sẽ mời Linh ăn nếu đậu', d: 'Có động lực', fx: { conf: 8, flag: 'promise' }, o: ['tz:happy|Nếu tớ đậu, tớ mời cậu ăn lẩu.', 'li:happy|Chốt! Tớ chọn quán đắt nhất.', 'n|Lần đầu tiên, Tooez có lý do để đậu ngoài cái bồn rửa bát.'] } },
     h: '💡 Tối đó, cả khu trọ tối om. Mất điện. Mà mai là ngày học từ vựng nghe.' },
@@ -128,7 +147,12 @@ window.STORY = {
 
   { t: 'Bà Tư ốm', bg: 'room', time: 'day', cast: ['tz'],
     b: ['n|Tooez gõ cửa phòng Bà. Không ai trả lời.', '+ba', 'ba:sad|Bà... hơi sốt. Không sao.', 'tz:wow|Bà!', 'n|Tooez chạy ra hiệu thuốc. Hộp thuốc toàn chữ tiếng Anh.', 'tag|SỐ CHỮ TIẾNG ANH TRÊN HỘP THUỐC: 64', 'tz:think|"Take two tablets every six hours"... Phải đọc cho đúng.'],
-    q: { k: 'para', n: 4, ask: 'Đọc hướng dẫn trên hộp thuốc: tìm câu cùng nghĩa!', win: ['tz:happy|Hiểu rồi! 6 tiếng uống 2 viên, sau khi ăn.', 'ba:happy|Giỏi. Tiếng Anh cứu người đó, thấy chưa.', '%conf:+10'], lose: ['tz:sad|Mình không chắc... gọi Linh hỏi lại cho chắc.', 'n|Linh hướng dẫn qua điện thoại. Bà uống thuốc đúng giờ.'] },
+    q: { k: 'para', ask: "Part 7: đọc hướng dẫn trên hộp thuốc của Bà Tư!", items: [
+      {"t":"p7","text":"DIRECTIONS\nTake one tablet twice a day after meals.\nDo not take more than four tablets in 24 hours.\nStore in a cool, dry place.\nKeep out of reach of children.\nIf symptoms continue for more than three days, consult a doctor.","ask":"How often should the medicine be taken?","o":["Once a day","Twice a day","Four times a day","Every three hours"],"a":1,"ex":"\"twice a day\" = ngày hai lần. Bốn viên là giới hạn tối đa, là bẫy."},
+      {"t":"p7","same":1,"ask":"Which sentence has the same meaning as \"Store in a cool, dry place\"?","o":["Keep it somewhere cool and not wet.","Put it in water before use.","Keep it in a warm room.","Throw it away after use."],"a":0,"ex":"cool, dry = mát, khô (not wet). Đáp án nói cùng ý bằng chữ khác."},
+      {"t":"p7","same":1,"ask":"The phrase \"keep out of reach of children\" is closest in meaning to","o":["give it to children","keep it in the children’s room","make sure children cannot get it","children should take half"],"a":2,"ex":"out of reach = ngoài tầm với: để trẻ em không lấy được."},
+      {"t":"p7","same":1,"ask":"When should a person see a doctor?","o":["Before taking the first tablet","After every meal","When the box is empty","If symptoms last more than three days"],"a":3,"ex":"\"continue for more than three days\" = kéo dài hơn ba ngày. Consult a doctor = đi khám."},
+    ], win: ['tz:happy|Hiểu rồi! 6 tiếng uống 2 viên, sau khi ăn.', 'ba:happy|Giỏi. Tiếng Anh cứu người đó, thấy chưa.', '%conf:+10'], lose: ['tz:sad|Mình không chắc... gọi Linh hỏi lại cho chắc.', 'n|Linh hướng dẫn qua điện thoại. Bà uống thuốc đúng giờ.'] },
     c: { ask: 'Bà Tư ngủ thiếp đi. Tooez...', A: { l: 'Nấu cháo cho Bà', d: 'Cháo hành, công thức trên mạng (tiếng Anh)', fx: { conf: 8, flag: 'chao' }, o: ['n|Tooez đọc công thức "rice porridge" bằng tiếng Anh. Cháo hơi mặn. Bà ăn hết.', 'ba:happy|Ngon. Mặn, nhưng ngon.'] },
       B: { l: 'Ngồi học cạnh giường Bà', d: 'Bà tỉnh dậy sẽ thấy', fx: { score: 5, flag: 'bedside' }, o: ['n|Bà Tư tỉnh dậy lúc chiều, thấy Tooez ngồi học bên cạnh, sổ lỗi dày thêm 3 trang.', 'ba:happy|Thằng nhóc này...'] } },
     h: 'Đêm thứ 14. Tooez lại mơ. Lần này phòng thi đầy tiếng vang. Một con thỏ có đôi tai khổng lồ thì thầm: "copy... coffee... copy..."' },
@@ -171,7 +195,12 @@ window.STORY = {
 
   { t: 'Email lừa đảo', bg: 'room', time: 'day', cast: ['tz'],
     b: ['#mail:toeic990-vip@...|CHỨNG CHỈ TOEIC 990|Chỉ 2 triệu! Không cần thi! Giao tận nhà trong 3 ngày! Đảm bảo 100%!!!', 'tz:think|...990. Không cần thi. 3 ngày.', 'tag|SỐ DẤU CHẤM THAN: 6', 'n|Ngón tay Tooez lơ lửng trên nút "Đặt ngay".', '+mu', 'mu:wow|Ê ê ê! Cái gì đó?!'],
-    q: { k: 'para', n: 4, ask: 'Đọc kỹ email: tìm dấu hiệu lừa đảo ẩn trong chữ!', win: ['tz:happy|Chữ thì đẹp mà toàn hứa hẹn vô lý. Lừa đảo 100%.', '%conf:+5'], lose: ['mu:think|Đọc chậm lại. "Đảm bảo 100%" là lừa đó.'] },
+    q: { k: 'para', ask: "Part 7: đọc kỹ email, tìm dấu hiệu lừa đảo ẩn trong chữ!", items: [
+      {"t":"p7","text":"From: TOEIC Center <toeic-center@free-mail.biz>\nSubject: URGENT - Your test is cancelled!!\n\nDear student,\nYour test registration has been cancelled because of a payment error. To keep your seat, please send 500,000 VND to the account below within 2 hours. Do not call our office, as the phone lines are busy. Reply to this e-mail only.","ask":"What is the purpose of the e-mail?","o":["To ask for a payment","To give test tips","To announce a new course","To thank a student"],"a":0,"ex":"Email đòi chuyển 500.000 đồng trong 2 giờ: mục đích là đòi tiền."},
+      {"t":"p7","same":1,"ask":"What is indicated about the sender’s e-mail address?","o":["It belongs to a school","It uses a free e-mail service","It is very short","It has the student’s name"],"a":1,"ex":"Đuôi \"free-mail.biz\" là hộp thư miễn phí, không phải trang chính thức. Đây là dấu hiệu lừa đảo."},
+      {"t":"p7","same":1,"ask":"Why does the e-mail say not to call the office?","o":["The office is closed","The office has moved","The phone lines are busy","Calls are expensive"],"a":2,"ex":"Email ghi \"as the phone lines are busy\". Cấm gọi điện để bạn khỏi kiểm tra: dấu hiệu lừa đảo nữa."},
+      {"t":"p7","same":1,"ask":"The word \"URGENT\" in the subject line is closest in meaning to","o":["polite","optional","important and immediate","old"],"a":2,"ex":"urgent = khẩn cấp, cần làm ngay. Kẻ lừa đảo hay hối thúc để bạn không kịp nghĩ."},
+    ], win: ['tz:happy|Chữ thì đẹp mà toàn hứa hẹn vô lý. Lừa đảo 100%.', '%conf:+5'], lose: ['mu:think|Đọc chậm lại. "Đảm bảo 100%" là lừa đó.'] },
     c: { ask: 'Xử lý email thế nào?', A: { l: 'Báo cáo lừa đảo, kể cả nhóm', d: 'Cứu người khác', fx: { conf: 8, flag: 'report' }, o: ['#me|Mọi người cẩn thận email bán chứng chỉ giả nha, mình vừa nhận được!', '#chat:Lớp K21|Cảm ơn Tooez! Mình suýt mua 😱', 'n|Lần đầu tiên nhóm lớp thả tim cho Tooez. 47 tim.'] },
       B: { l: 'Trả lời hỏi chơi xem sao', d: 'Tò mò thôi', fx: { conf: -3, flag: 'scam' }, o: ['#me|Thật không vậy?', '#chat:toeic990|Chuyển cọc 500k nha bạn', 'tz:wow|Cọc?!', 'n|Tooez chặn số. Bà Tư cười 10 phút không dừng.'] } },
     h: '🔔 Thông báo khẩn từ trung tâm thi: "Do sự cố hệ thống, lịch thi được DỜI SỚM 3 NGÀY."' },
@@ -207,7 +236,12 @@ window.STORY = {
 
   { t: 'Ngày cấm học', bg: 'street', time: 'day', cast: ['tz', 'ba'],
     b: ['tz:wow|Cấm học?! Còn có mấy ngày mà Bà!', 'ba:idle|Não như cơ bắp. Tập mãi không nghỉ thì rách.', 'n|Bà Tư dẫn Tooez đi chợ, đi công viên, đi ăn bánh mì.', 'n|Nhưng... biển hiệu nào cũng có tiếng Anh.', 'tag|BIỂN HIỆU TIẾNG ANH TRÊN ĐƯỜNG: 38', 'tz:think|"Closed for renovation"... "Buy one get one free"... Bà ơi con không ngừng đọc được!', 'ba:happy|Thì cứ đọc. Đọc chơi không tính là học.'],
-    q: { k: 'voc', n: 4, ask: 'Đọc chơi biển hiệu trên phố (không tính là học đâu nha 😉)', win: ['ba:happy|Đi chơi mà cũng học được. Thế mới giỏi.', '%conf:+8'], lose: ['tz:happy|Sai thì kệ, đang đi chơi mà!', '%conf:+5'] },
+    q: { k: 'voc', ask: "Part 7 siêu ngắn: đọc chơi biển hiệu trên phố (không tính là học đâu nha 😉)", items: [
+      {"t":"p7","text":"NO PARKING\nTow-away zone","ask":"What does the sign mean?","o":["Cars parked here may be removed","Parking is free here","You can park for one hour","This is a bus stop"],"a":0,"ex":"tow-away zone = khu vực đỗ xe sẽ bị kéo đi."},
+      {"t":"p7","text":"CLOSED FOR RENOVATION\nReopening on March 3","ask":"What is true about the store?","o":["It is closed forever","It is being repaired","It opens on Sundays","It is moving to a new city"],"a":1,"ex":"renovation = sửa sang lại. Đáp án nói cùng ý bằng chữ \"repaired\"."},
+      {"t":"p7","text":"BUY ONE, GET ONE FREE\nThis weekend only","ask":"When is the offer available?","o":["Every day","Only on weekdays","This weekend","Next month"],"a":2,"ex":"\"This weekend only\" = chỉ cuối tuần này."},
+      {"t":"p7","text":"STAFF ONLY\nbeyond this point","ask":"Who may go past the sign?","o":["Customers","Children","Delivery drivers","Employees"],"a":3,"ex":"staff = nhân viên = employees."},
+    ], win: ['ba:happy|Đi chơi mà cũng học được. Thế mới giỏi.', '%conf:+8'], lose: ['tz:happy|Sai thì kệ, đang đi chơi mà!', '%conf:+5'] },
     c: { ask: 'Cuối ngày, Bà Tư hỏi muốn đi đâu tiếp.', A: { l: 'Đi xem phim không phụ đề', d: 'Phim tiếng Anh', fx: { score: 5, flag: 'movie' }, o: ['n|Phim hoạt hình. Không phụ đề. Tooez hiểu khoảng 60%. Và cười đúng chỗ.', 'tz:happy|Con hiểu được phim Tây!'] },
       B: { l: 'Về ngủ sớm', d: 'Nạp pin', fx: { conf: 8, flag: 'rest' }, o: ['n|Tooez ngủ lúc 9 giờ. Mơ một giấc không có quái nào.'] } },
     h: '🤫 Ở quán trà sữa, nghe lỏm được: "Có đứa bán ĐỀ THI THẬT tuần này, 500k."' },

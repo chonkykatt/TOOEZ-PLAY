@@ -10,6 +10,7 @@ Web tĩnh: HTML, CSS, JS thuần. Không cần build, không cần máy chủ ri
 - Trình chiếu dùng chung (`js/story.js`): muốn thêm truyện khác thì tạo file dữ liệu + gọi `P.saga.mk({...})` như `js/story_tv.js`.
 - Nhân vật mới vẽ bằng SVG trong `js/scenes.js` (`P.scene.critter`): cat, rabbit, hedgehog, corgi, frog, hamster. Bối cảnh mới: agency, lift, stairs, meeting, party.
 - Lời thoại mới cần tạo giọng: đẩy lên là workflow "Giọng đọc" tự tạo.
+- Câu hỏi trong truyện viết riêng theo mạch truyện, đúng dạng đề (Part 2-7): 12 tập Thử Việc + 7 tập Mùa 1 có chủ đề (1, 8, 10, 11, 13, 19, 24). Thêm ở `q.items` của tập: `{ t: 'p2', r: vai, say }`, `{ t: 'p3'|'p4', lines }`, `{ t: 'p5'|'p6', q }`, `{ t: 'p7', text }`, kèm `o`, `a`, `ex`; `same: 1` = dùng chung bài nghe / bài đọc với câu trước. Tập không có `items` vẫn bốc câu từ ngân hàng theo loại.
 
 ## Bản 10: web nhanh hơn
 - Sửa code ở `js/`, `css/`, `data/`, `src.html` (mở `src.html` để thử, không cần build).

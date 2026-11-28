@@ -70,6 +70,15 @@ const pickQ = (k, used, boss) => {
   return null;
 };
 
+/* câu hỏi viết riêng cho từng tập (đúng mạch truyện, đúng dạng đề TOEIC). same: 1 = dùng chung bài nghe / bài đọc với câu trước */
+const PARTN = { p2: 'Part 2', p3: 'Part 3', p4: 'Part 4', p5: 'Part 5', p6: 'Part 6', p7: 'Part 7' };
+const ITEM_T = { p2: 'p2x', p3: 'sc', p4: 'sc', p5: 'p5x', p6: 'p6', p7: 'p7' };
+const ASK0 = { p2: 'Chọn câu đáp hợp nhất', p5: 'Chọn từ đúng điền vào chỗ trống', p6: 'Chọn từ đúng điền vào chỗ trống' };
+const mkItem = (it, base) => { const b = it.same && base ? base : it, lines = b.say ? [[b.r || 'W', b.say]] : b.lines || null;
+  return { t: ITEM_T[it.t] || it.t, part: it.t, key: null, opts: it.o.map(tx => ({ tx })), a: it.a, ex: it.ex || '', ask: it.ask || ASK0[it.t] || '',
+    q: it.q, text: b.text, lines, sub: b.say || (b.lines ? b.lines.map(l => l[1]).join('  ') : '') }; };
+SG.mkItem = mkItem;
+
 /* ================= BẢN ĐỒ TRUYỆN (trang nhà) ================= */
 const thumb = (ep, n, mood = 'happy', X = SG) => `<div class="pthumb">${SC().bg(ep.bg, ep.time)}${ep.boss ? `<div class="pt-mon">${P.mon.svg(ep.boss, 54)}</div>` : ''}<div class="pt-cat">${X.art(n, mood, 52)}</div></div>`;
 SG.thumb = thumb;
@@ -238,24 +247,27 @@ const player = (view, n, X) => {
   const runBeats = async list => { for (const b of list || []) { if (st.dead) return; const r = await beat(b); if (r === 'auto') await tap(1300); else if (r) await tap(); } };
   /* ---- thử thách học ---- */
   const challenge = async q => {
-    const n0 = q.n, per = X.per(q.k), used = new Set();
+    const n0 = q.items ? q.items.length : q.n, per = X.per(q.k), used = new Set();
+    let shared = null, lastAudio = '';
     let monHp = 0; const mon = q.k === 'boss' && ep.boss ? P.mon.LIST[ep.boss] : null;
     if (mon) { enter('mon'); monHp = n0; const mh = $('.monhud', view); mh.hidden = false; mh.innerHTML = `<b>${esc(mon.name)}</b><div class="hpbar sm"><i style="width:100%"></i><span>${n0}/${n0}</span></div>`; }
     await say('n', '⚡ ' + q.ask); await tap();
     tagsEl.innerHTML = ''; box.hidden = true; panel.hidden = false;
     for (let i = 0; i < n0; i++) {
-      if (st.dead) return; const qq = pickQ(q.k, used, ep.boss); if (!qq) break;
+      if (st.dead) return; let qq;
+      if (q.items) { const it = q.items[i]; if (!it.same) shared = it; qq = mkItem(it, shared); } else qq = pickQ(q.k, used, ep.boss);
+      if (!qq) break;
       const res = await new Promise(resolve => {
-        panel.innerHTML = `<div class="ch"><div class="ch-h"><span>⚡ THỬ THÁCH</span><span>${i + 1}/${n0}</span></div><div class="ch-dots">${Array.from({ length: n0 }, (_, j) => `<i class="${j < i ? (st._r && st._r[j] ? 'ok' : 'bad') : j === i ? 'cur' : ''}"></i>`).join('')}</div>
-          ${qq.img ? `<img class="ch-img" src="${qq.img}" alt="">` : ''}${qq.t === 'para' ? `<div class="said sm"><small>Bài nghe nói:</small><b>${esc(qq.said)}</b></div>` : ''}${qq.t === 'voc' ? `<div class="ar-w">${esc(qq.w)} <small>${esc(qq.ipa || '')}</small></div>` : ''}${qq.t === 'p5x' ? `<div class="ar-s">${esc(qq.q).replace(/_{2,}/, '<u>&nbsp;?&nbsp;</u>')}</div>` : ''}
+        panel.innerHTML = `<div class="ch"><div class="ch-h"><span>⚡ THỬ THÁCH${qq.part ? ` <em class="ch-part">${PARTN[qq.part]}</em>` : ''}</span><span>${i + 1}/${n0}</span></div><div class="ch-dots">${Array.from({ length: n0 }, (_, j) => `<i class="${j < i ? (st._r && st._r[j] ? 'ok' : 'bad') : j === i ? 'cur' : ''}"></i>`).join('')}</div>
+          ${qq.img ? `<img class="ch-img" src="${qq.img}" alt="">` : ''}${qq.t === 'para' ? `<div class="said sm"><small>Bài nghe nói:</small><b>${esc(qq.said)}</b></div>` : ''}${qq.t === 'voc' ? `<div class="ar-w">${esc(qq.w)} <small>${esc(qq.ipa || '')}</small></div>` : ''}${qq.text ? `<div class="ch-doc">${esc(qq.text)}</div>` : ''}${qq.t === 'p5x' || qq.part === 'p6' ? `<div class="ar-s ${qq.part === 'p6' ? 'ch-doc' : ''}">${esc(qq.q).replace(/_{2,}/, '<u>&nbsp;?&nbsp;</u>')}</div>` : ''}
           ${qq.lines ? `<div class="ar-listen"><button class="play sm" data-rep>🔊</button>${qq.sub ? `<span class="subt">${esc(qq.sub)}</span><button class="mini-cc" data-cc>Hiện chữ</button>` : ''}</div>` : ''}
           <div class="ar-ask">${esc(qq.ask)}</div><div class="ar-opts">${qq.opts.map((o, j) => `<button data-o="${j}"><b>${'ABCD'[j]}</b><span>${esc(o.tx)}</span></button>`).join('')}</div><div class="ar-res"></div></div>`;
         const rp = $('[data-rep]', panel); if (rp) rp.onclick = () => P.audio.play(qq.lines);
         const cc = $('[data-cc]', panel); if (cc) cc.onclick = () => { $('.subt', panel).classList.add('on'); cc.remove(); };
-        if (qq.lines) P.audio.play(qq.lines); const t0 = Date.now();
+        const ak = qq.lines ? JSON.stringify(qq.lines) : ''; if (qq.lines && ak !== lastAudio) P.audio.play(qq.lines); lastAudio = ak; const t0 = Date.now();
         $$('[data-o]', panel).forEach(bt => bt.onclick = () => {
           if (panel.dataset.lock) return; panel.dataset.lock = 1; P.audio.stop(); const j = +bt.dataset.o, ok = j === qq.a;
-          P.deck.grade(qq.key, ok ? 'ok' : 'bad'); G().log(qq.t, ok, Date.now() - t0); G().addXp(ok ? G().star(qq.t, ok, Date.now() - t0, qq) : 0);
+          if (qq.key) P.deck.grade(qq.key, ok ? 'ok' : 'bad'); G().log(qq.t, ok, Date.now() - t0); G().addXp(ok ? G().star(qq.t, ok, Date.now() - t0, qq) : 0);
           $$('[data-o]', panel).forEach(x => { const k = +x.dataset.o; x.disabled = true; if (k === qq.a) x.classList.add('right'); else if (k === j) x.classList.add('wrong'); if (qq.opts[k].why) x.insertAdjacentHTML('beforeend', `<em>${esc(qq.opts[k].why)}</em>`); });
           const tz = actors.find(a => a.id === LEAD); if (tz) { tz.mood = ok ? 'happy' : 'sad'; draw(tz); tz.el.classList.remove('hopa'); void tz.el.offsetWidth; tz.el.classList.add('hopa'); }
           if (ok) { if (!replay) statFx('score', per); else floatTxt('✓', 'up'); P.sfx('ok'); P.buzz(15); fx('rain', P.pick(['⭐', '✨', '💯']));

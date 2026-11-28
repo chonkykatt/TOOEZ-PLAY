@@ -50,7 +50,7 @@ const beat = (b, src) => {
   if ((m = b.match(/^(\w+)(?::\w+)?\|(.*)$/s))) { const who = m[1], tx = m[2]; if (who === 'tag') return;
     const en = tx.includes(' ~ ') ? tx.split(' ~ ') : null; return en ? add((CAST[who] && CAST[who].role) || 'M', en[0], src) : addVi(tx, src); }
 };
-const walk = (o, src) => { if (typeof o === 'string') return beat(o, src); if (Array.isArray(o)) return o.forEach(x => walk(x, src)); if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) { if (k === 'ask' && typeof v === 'string') addVi('⚡ ' + v, src); else walk(v, src); } };
+const walk = (o, src) => { if (typeof o === 'string') return beat(o, src); if (Array.isArray(o)) return o.forEach(x => walk(x, src)); if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) { if (k === 'items') continue; if (k === 'ask' && typeof v === 'string') addVi('⚡ ' + v, src); else walk(v, src); } };
 // long, per: giống cấu hình saga trong js/story.js (Mùa 1) và js/story_tv.js (Thử Việc 30 Ngày)
 const SAGAS = [[W.STORY, 'tap', 'TOEIC của Tooez', k => k === 'final' ? 6 : k === 'boss' ? 5 : 4], [W.STORY_TV, 'tv', 'Tiếng Anh của Hukuma', () => 2]];
 for (const [SD, pre, long, per] of SAGAS) {
@@ -58,8 +58,10 @@ for (const [SD, pre, long, per] of SAGAS) {
   (SD.eps || []).forEach((ep, i) => {
     walk(ep, pre + (i + 1));
     addVi(`📺 TẬP ${i + 1}: ${ep.t.toUpperCase()}`, pre + (i + 1));                 // dòng mở tập (js/story.js)
-    const q = ep.q; if (q && q.n) {                                                     // dòng kết quả thử thách
-      for (let of = 1; of <= q.n; of++) for (let ok = 0; ok <= of; ok++) {
+    const q = ep.q, qn = q && (q.items ? q.items.length : q.n);
+    if (q && q.items) q.items.forEach(it => { if (it.say) add(it.r || 'W', it.say, pre + '-q'); (it.lines || []).forEach(([r, t]) => add(r, t, pre + '-q')); });   // câu hỏi viết riêng: bài nghe
+    if (qn) {                                                                            // dòng kết quả thử thách
+      for (let of = 1; of <= qn; of++) for (let ok = 0; ok <= of; ok++) {
         addVi(`Kết quả: ${ok}/${of} câu đúng - ${long} +${ok * per(q.k)}`, pre + '-kq');
         addVi(`Kết quả: ${ok}/${of} câu đúng`, pre + '-kq'); }
     }
