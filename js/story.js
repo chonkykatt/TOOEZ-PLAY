@@ -124,6 +124,21 @@ P.route(/^\/tap\/(\d+)$/, (view, nStr) => {
     <div class="vn-panel" hidden></div></div>`;
   const stage = $('.vn-stage', view), actorsEl = $('.actors', view), box = $('.vn-box', view), lineEl = $('.line', box), viEl = $('.vgl', box), whoEl = $('.who', box), panel = $('.vn-panel', view);
   const phone = $('.phone', view), phMsgs = $('.ph-msgs', phone), mail = $('.mail', view), tagsEl = $('.vtags', view), fxEl = $('.fx', view), gk = $('.gk', view);
+  /* ---- bảng câu hỏi mở ra thì dời nhân vật / quái / thanh máu sang phần sân khấu còn thấy, không bị che ---- */
+  const dodge = () => {
+    const mh = $('.monhud', view), els = [actorsEl, mh, gk];
+    if (panel.hidden || !view.isConnected) { els.forEach(e => { e.style.right = ''; e.style.bottom = ''; }); actorsEl.classList.remove('tight'); return; }
+    const sr = stage.getBoundingClientRect(), pr = panel.getBoundingClientRect(); if (!pr.width) return;
+    if (pr.left > sr.left + sr.width * 0.3) {               // máy tính: bảng nằm bên phải
+      const r = Math.max(0, sr.right - pr.left + 10); actorsEl.style.right = r + 'px'; mh.style.right = (r + 8) + 'px'; gk.style.right = (r + 12) + 'px'; actorsEl.style.bottom = '';
+    } else {                                                // điện thoại: bảng trượt từ dưới lên
+      const ov = Math.max(0, sr.bottom - pr.top); actorsEl.style.bottom = ov + 'px'; actorsEl.style.right = ''; mh.style.right = ''; gk.style.right = '';
+      actorsEl.classList.toggle('tight', pr.top - sr.top < 300);
+    }
+  };
+  new MutationObserver(() => { requestAnimationFrame(dodge); setTimeout(dodge, 450); }).observe(panel, { attributes: true, attributeFilter: ['hidden'], childList: true });
+  panel.addEventListener('animationend', dodge);
+  addEventListener('resize', () => requestAnimationFrame(dodge));
   /* ---- diễn viên ---- */
   const actors = []; // {id, mood, el}
   const layout = () => { const slots = actors.length === 1 ? ['c'] : actors.length === 2 ? ['l', 'r'] : ['l', 'c', 'r', 'l2']; actors.forEach((a, i) => { a.el.dataset.slot = slots[i] || 'c'; }); };

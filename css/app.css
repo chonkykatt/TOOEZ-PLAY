@@ -885,3 +885,8 @@ h2.sec{font:800 19px var(--fd);margin:20px 0 4px}
 .clip.dense2 .p7b{max-height:19vh}
 .tp-play{white-space:nowrap;flex:none;padding-left:14px;padding-right:14px}
 .p1img{height:34vh;width:auto;max-width:100%}
+/* Truyện: khi bảng câu hỏi mở, nhân vật dời lên / sang phần sân khấu còn thấy */
+.actors{transition:right .35s ease,bottom .35s ease}
+.monhud,.gk{transition:right .35s ease}
+.actors.tight .actor{width:30%;max-width:150px}
+.actors.tight .actor[data-slot="l"]{left:28%}.actors.tight .actor[data-slot="r"]{left:72%}
