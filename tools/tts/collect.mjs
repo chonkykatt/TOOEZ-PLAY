@@ -21,7 +21,7 @@ const add = (role, text, src) => { for (const p of split(text)) { if (!p || p.le
 const addVi = (text, src) => { const t = viText(text); if (t && t.length <= 600 && /[a-zà-ỹđ]/i.test(t)) { const k = 'VI|' + t; if (!out.has(k)) out.set(k, { role: 'VI', text: t, src }); } };
 
 // ---- thẻ câu hỏi
-C.P2.forEach(x => { add('Q', x.q, 'p2'); x.o.forEach(o => add('W', o, 'p2-opt')); });
+C.P2.forEach(x => { add('Q', x.q, 'p2'); x.o.forEach(o => add('A', o, 'p2-opt')); });
 C.P1.forEach(x => add('M', x.s, 'p1'));
 C.SND.forEach(x => add(x.role || 'W', x.w, 'snd'));
 C.VOC.forEach(x => add('W', x.w, 'voc'));

@@ -1,0 +1,35 @@
+# Giọng đọc: gom mọi câu TOOEZ Play đọc to và tạo giọng Google Chirp 3 HD cho câu còn thiếu,
+# qua máy chủ giọng đọc của web TOOEZ (tts.2die429.com), dùng chung kho file với web cũ.
+# Cần secret TTS_CI_TOKEN (Settings → Secrets and variables → Actions) = giá trị CI_TOKEN của tts-worker.
+# Chưa có secret thì chỉ kiểm tra: còn câu thiếu thì báo đỏ, danh sách nằm ở phần Summary.
+name: Giọng đọc
+
+on:
+  push:
+    branches: [main]
+    paths: ['data/**', 'tools/tts/**', '.github/workflows/tts.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tts
+  cancel-in-progress: false
+
+jobs:
+  tts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Gom mọi câu web đọc to
+        run: node tools/tts/collect.mjs tools/tts/lines.json
+      - name: Tạo giọng cho câu còn thiếu
+        env:
+          TTS_CI_TOKEN: ${{ secrets.TTS_CI_TOKEN }}
+          TTS_PARALLEL: 4
+        run: node tools/tts/generate.mjs tools/tts/lines.json

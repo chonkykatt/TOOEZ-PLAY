@@ -40,7 +40,7 @@ const round = (forceKey) => {
     const cands = P.shuffle([{ ok: 1, big: x.b }, ...ds.map(o => ({ big: o.b }))]).map(o => ({ ...o, small: 'cách nói khác', bio: P.pick(BIOS) }));
     return { t: 'para', key: `para|${id}|t`, ask: 'Người ấy nói', target: '“' + x.a + '”', sub: 'Tìm người nói cùng nghĩa', cands, pair: [x.a, x.b], ex: `“${x.a}” = “${x.b}”` }; }
   if (t === 'p2x') { const x = c.P2.find(y => y.id === id); if (!x) return null;
-    const cands = P.shuffle(x.o.map((o, j) => ({ ok: j === x.a, big: o, small: 'câu đáp', bio: P.pick(['Nói chuyện tự nhiên lắm', 'Nghe kỹ giọng mình nha', 'Mình có hợp với câu hỏi không?', 'Đừng nhìn mặt mà bắt hình dong']), flag: j === x.a ? '' : (D().TRAPS[D().trapOf(x.why[j])] || {}).name, why: x.why[j], say: o })));
+    const cands = P.shuffle(x.o.map((o, j) => ({ ok: j === x.a, big: o, small: 'câu đáp', role: 'A', bio: P.pick(['Nói chuyện tự nhiên lắm', 'Nghe kỹ giọng mình nha', 'Mình có hợp với câu hỏi không?', 'Đừng nhìn mặt mà bắt hình dong']), flag: j === x.a ? '' : (D().TRAPS[D().trapOf(x.why[j])] || {}).name, why: x.why[j], say: o })));
     return { t: 'p2x', key: `p2x|${id}|`, ask: '🙋 Câu hỏi', target: x.q, sub: 'Ai đáp hợp nhất?', lines: [['Q', x.q]], cands, pair: [x.q, x.o[x.a]], ex: x.ex || '' }; }
   return null;
 };
@@ -73,7 +73,7 @@ P.route(/^\/ghep$/, view => {
     stack.innerHTML = r.cands.map((c, k) => k < i ? '' : cardHtml(c, k)).reverse().join('');
     const cards = $$('.pcard', stack); cards.forEach((el, n) => { const k = +el.dataset.k; el.classList.toggle('top', k === i); el.classList.toggle('peek', k === i + 1); el.style.zIndex = 100 - k; });
     const top = $('.pcard.top', stack); if (!top) return; shown = Date.now();
-    const sb = $('[data-say]', top); if (sb) sb.onclick = () => P.audio.say(r.cands[i].say, 'W');
+    const sb = $('[data-say]', top); if (sb) sb.onclick = () => P.audio.say(r.cands[i].say, r.cands[i].role || 'W');
     P.swipe(top, { up: true, can: () => !busy, on: dir => act(dir) });
   };
   const act = dir => {

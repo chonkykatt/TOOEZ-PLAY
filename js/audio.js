@@ -28,8 +28,9 @@ const browserSay = (text, role, pitch) => new Promise(res => {
   if (!('speechSynthesis' in window)) return res();
   try { const u = new SpeechSynthesisUtterance(text); const v = bestVoice(sexOf[role] || 'W'); if (v) u.voice = v; u.lang = v ? v.lang : 'en-US'; u.rate = 0.95; u.pitch = pitch || PITCH[role] || 1; u.onend = u.onerror = () => res(); speechSynthesis.speak(u); setTimeout(res, 2000 + text.length * 90); } catch (e) { res(); }
 });
-const playFile = (src, tk) => new Promise(res => {
+const playFile = (src, tk, rate = 1) => new Promise(res => {
   if (tk !== token) return res('stop');
+  try { EL.playbackRate = rate; EL.preservesPitch = rate === 1; EL.mozPreservesPitch = rate === 1; EL.webkitPreservesPitch = rate === 1; } catch (e) {}
   EL.onended = () => res('ok'); EL.onerror = () => res('err');
   EL.src = src; const p = EL.play(); if (p && p.catch) p.catch(err => res(err && err.name === 'NotAllowedError' ? 'blocked' : 'err'));
 });
@@ -57,13 +58,23 @@ A.play = async (lines, onLine) => {
 A.say = (text, role = 'W') => A.play([[role, text]]);
 /* Giọng tiếng Việt cho lời kể và thoại tiếng Việt trong truyện (giọng của máy). Tiếng Anh luôn đi qua A.say, không bao giờ đọc chữ Anh bằng giọng Việt. */
 A.hasVi = () => viVoices.length > 0;
-A.vi = (text, opt = {}) => new Promise(res => {
-  A.stop(); const tk = token;
+// chuẩn hóa câu tiếng Việt: PHẢI giống tools/tts/collect.mjs (viText) để ra đúng mã file
+const viText = t => norm(String(t).replace(/[*_#~]/g, '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, ''));
+const deviceVi = (t, opt, tk) => new Promise(res => {
   if (!('speechSynthesis' in window) || !viVoices.length) return res(false);
-  try { const t = String(text).replace(/[*_#~]/g, '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ''); if (!t.trim()) return res(true);
-    const u = new SpeechSynthesisUtterance(t); const v = viVoices.slice().sort((a, b) => (/google|natural|online|linh|an/i.test(b.name) ? 1 : 0) - (/google|natural|online|linh|an/i.test(a.name) ? 1 : 0))[0];
+  try { const u = new SpeechSynthesisUtterance(t); const v = viVoices.slice().sort((a, b) => (/google|natural|online|linh|an/i.test(b.name) ? 1 : 0) - (/google|natural|online|linh|an/i.test(a.name) ? 1 : 0))[0];
     u.voice = v; u.lang = v.lang; u.rate = opt.rate || 1.05; u.pitch = opt.pitch || 1; u.onend = u.onerror = () => res(tk === token); speechSynthesis.speak(u); setTimeout(() => res(tk === token), 3000 + t.length * 110); } catch (e) { res(false); }
 });
+// Giọng Việt: ưu tiên file Google Chirp (vai VI, giống web cũ), chưa có file thì dùng giọng Việt của máy.
+// Mỗi nhân vật nói nhanh/chậm khác nhau một chút (pitch của từng nhân vật đổi thành tốc độ phát, kèm đổi cao độ).
+A.vi = async (text, opt = {}) => {
+  A.stop(); const tk = token; const t = viText(text); if (!t) return true;
+  const u = url('VI', t);
+  if (!NOFILE.has(u)) { const rate = Math.max(0.9, Math.min(1.15, 1 + ((opt.pitch || 1) - 1) * 0.2));
+    const r = await playFile(u, tk, rate); try { EL.playbackRate = 1; } catch (e) {}
+    if (r === 'ok') return tk === token; if (r === 'stop' || tk !== token) return false; if (r === 'blocked') { A.blocked = true; return false; } NOFILE.add(u); }
+  return deviceVi(t, opt, tk);
+};
 A.prefetch = lines => (lines || []).forEach(([role, text]) => split(text).forEach(p => { const u = url(role, p); if (!NOFILE.has(u)) fetch(u, { priority: 'low' }).then(r => { if (!r.ok) NOFILE.add(u); }).catch(() => {}); }));
 // iPhone/Safari: phải "mở khóa" thẻ audio bằng một lần chạm
 const SILENT = 'data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQxAADB8AhSmxhIIEVCSiJrDCQBTcu3UrAIwUdkRgQbFAZC1CQEwTJ9mjRvBA4UOLD8nKVOWfh+UlK3z/177OXrfOdKl7pyn3Xf//WreyTRUoAWgBgkOAGbZHBgG1OF6zM82DWbZaUmMBptgQhGjsyYqc9ae9XFz280948NMBWInljyzsNRFLPWdnZGWrddDsjK1unuSrVN9jJsK8KuQtQCtMBjCEtImISdNKJOopIpBFpNSMbIHCSRpRR5iakjTiyzLhchUUBwCgyKiweBv/7UsQbg8isVNoMPMjAAAA0gAAABEVFGmgqK////9bP/6XCykxBTUUzLjEwMKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq';
