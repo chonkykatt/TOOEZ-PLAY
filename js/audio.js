@@ -59,10 +59,16 @@ A.say = (text, role = 'W') => A.play([[role, text]]);
 /* Giọng tiếng Việt cho lời kể và thoại tiếng Việt trong truyện (giọng của máy). Tiếng Anh luôn đi qua A.say, không bao giờ đọc chữ Anh bằng giọng Việt. */
 A.hasVi = () => viVoices.length > 0;
 // chuẩn hóa câu tiếng Việt: PHẢI giống tools/tts/collect.mjs (viText) để ra đúng mã file
+const DG = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín'];
+const vnNum = n => { n = +n; if (n < 10) return DG[n]; if (n < 100) { const c = Math.floor(n / 10), d = n % 10; return (c === 1 ? 'mười' : DG[c] + ' mươi') + (d === 0 ? '' : d === 1 && c > 1 ? ' mốt' : d === 5 ? ' lăm' : ' ' + DG[d]); }
+  if (n < 1000) { const h = Math.floor(n / 100), r = n % 100; return DG[h] + ' trăm' + (r === 0 ? '' : r < 10 ? ' lẻ ' + DG[r] : ' ' + vnNum(r)); }
+  if (n < 10000) { const k = Math.floor(n / 1000), r = n % 1000; return DG[k] + ' nghìn' + (r === 0 ? '' : r < 100 ? ' không trăm ' + (r < 10 ? 'lẻ ' + DG[r] : vnNum(r)) : ' ' + vnNum(r)); } return String(n); };
+// "3/4" → "3 trên 4", "+12" → "cộng mười hai", "-5" (đứng riêng) → "trừ năm"
+const nums = t => t.replace(/(\d+)\s*\/\s*(\d+)/g, (m, a, b) => `${vnNum(a)} trên ${vnNum(b)}`).replace(/(^|\s)\+(\d+)/g, (m, s, a) => `${s}cộng ${vnNum(a)}`).replace(/(^|\s)[-−](\d+)\b/g, (m, s, a) => `${s}trừ ${vnNum(a)}`);
 const ACR = new Set(['IT', 'CV', 'HR', 'OK', 'ID', 'VIP', 'PDF', 'USB', 'AI', 'KPI', 'CEO', 'PR', 'QR', 'SMS', 'GPS', 'TV']);
 const deCaps = t => { const s = String(t).replace(/[\p{L}]+/gu, w => w.length > 1 && w === w.toUpperCase() && w !== w.toLowerCase() && !ACR.has(w) ? w.toLowerCase() : w);
   return s.replace(/(^|[.!?:]\s+)(\p{Ll})/gu, (m, a, c) => a + c.toUpperCase()); };
-const viText = t => norm(deCaps(norm(String(t).replace(/[*_#~]/g, '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\bTOEIC\b/gi, 'tô ích').replace(/\bTOOEZ\b/gi, 'Tu-i-di'))));
+const viText = t => norm(nums(deCaps(norm(String(t).replace(/[*_#~]/g, '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\bTOEIC\b/gi, 'tô ích').replace(/\bTOOEZ\b/gi, 'Tu-i-di')))));
 const deviceVi = (t, opt, tk) => new Promise(res => {
   if (!('speechSynthesis' in window) || !viVoices.length) return res(false);
   try { const u = new SpeechSynthesisUtterance(t); const v = viVoices.slice().sort((a, b) => (/google|natural|online|linh|an/i.test(b.name) ? 1 : 0) - (/google|natural|online|linh|an/i.test(a.name) ? 1 : 0))[0];

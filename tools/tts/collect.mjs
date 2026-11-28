@@ -14,10 +14,16 @@ for (const f of ['cards', 'story', 'cases']) vm.runInContext(fs.readFileSync(pat
 const W = ctx.window, C = W.CARDS;
 
 export const norm = t => String(t).replace(/\s+/g, ' ').trim();
+const DG = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín'];
+const vnNum = n => { n = +n; if (n < 10) return DG[n]; if (n < 100) { const c = Math.floor(n / 10), d = n % 10; return (c === 1 ? 'mười' : DG[c] + ' mươi') + (d === 0 ? '' : d === 1 && c > 1 ? ' mốt' : d === 5 ? ' lăm' : ' ' + DG[d]); }
+  if (n < 1000) { const h = Math.floor(n / 100), r = n % 100; return DG[h] + ' trăm' + (r === 0 ? '' : r < 10 ? ' lẻ ' + DG[r] : ' ' + vnNum(r)); }
+  if (n < 10000) { const k = Math.floor(n / 1000), r = n % 1000; return DG[k] + ' nghìn' + (r === 0 ? '' : r < 100 ? ' không trăm ' + (r < 10 ? 'lẻ ' + DG[r] : vnNum(r)) : ' ' + vnNum(r)); } return String(n); };
+// "3/4" → "3 trên 4", "+12" → "cộng mười hai", "-5" (đứng riêng) → "trừ năm"
+const nums = t => t.replace(/(\d+)\s*\/\s*(\d+)/g, (m, a, b) => `${vnNum(a)} trên ${vnNum(b)}`).replace(/(^|\s)\+(\d+)/g, (m, s, a) => `${s}cộng ${vnNum(a)}`).replace(/(^|\s)[-−](\d+)\b/g, (m, s, a) => `${s}trừ ${vnNum(a)}`);
 const ACR = new Set(['IT', 'CV', 'HR', 'OK', 'ID', 'VIP', 'PDF', 'USB', 'AI', 'KPI', 'CEO', 'PR', 'QR', 'SMS', 'GPS', 'TV']);
 const deCaps = t => { const s = String(t).replace(/[\p{L}]+/gu, w => w.length > 1 && w === w.toUpperCase() && w !== w.toLowerCase() && !ACR.has(w) ? w.toLowerCase() : w);
   return s.replace(/(^|[.!?:]\s+)(\p{Ll})/gu, (m, a, c) => a + c.toUpperCase()); };
-export const viText = t => norm(deCaps(norm(String(t).replace(/[*_#~]/g, '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\bTOEIC\b/gi, 'tô ích').replace(/\bTOOEZ\b/gi, 'Tu-i-di'))));
+export const viText = t => norm(nums(deCaps(norm(String(t).replace(/[*_#~]/g, '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\bTOEIC\b/gi, 'tô ích').replace(/\bTOOEZ\b/gi, 'Tu-i-di')))));
 const split = t => { const m = norm(t).match(/^\(?([A-D])[).]\s+(.+)$/); return m ? [m[1] + '.', m[2]] : [norm(t)]; };
 const out = new Map();
 const add = (role, text, src) => { for (const p of split(text)) { if (!p || p.length > 600) continue; const k = role + '|' + p; if (!out.has(k)) out.set(k, { role, text: p, src }); } };
