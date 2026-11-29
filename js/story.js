@@ -244,10 +244,23 @@ const player = (view, n, X) => {
     if (head === 'n') { await say('n', text); return true; }
     const [who, mood] = head.split(':'); await say(who, text, mood || 'idle'); return true;
   };
-  const runBeats = async list => { for (const b of list || []) { if (st.dead) return; const r = await beat(b); if (r === 'auto') await tap(1300); else if (r) await tap(); } };
+  /* tải sẵn giọng của mấy nhịp sắp tới để khỏi khựng (bỏ qua điều kiện ?cờ| cho đơn giản: tải dư vài câu cũng không sao) */
+  const warmBeat = b => { if (typeof b !== 'string' || !voiceOn()) return; while (b[0] === '?') b = b.slice(b.indexOf('|') + 1);
+    const A_ = P.audio, enOf = s => s.includes(' ~ ') ? s.split(' ~ ')[0] : null;
+    if (b.startsWith('#mail:')) { const [from, , body] = b.slice(6).split('|'); return A_.warmVi(`Email từ ${from}. ${body}`); }
+    if (b.startsWith('#chat:') || b.startsWith('#me|')) { const me = b.startsWith('#me|'), [h, ...rest] = b.slice(me ? 4 : 6).split('|'), msg = me ? [h, ...rest].join('|') : rest.join('|'), en = enOf(msg);
+      return en ? A_.warm(me ? 'W' : roleOf(h), en) : A_.warmVi(msg); }
+    if ('*+-@!%'.includes(b[0]) || b.startsWith('tag|')) return;
+    const i = b.indexOf('|'); if (i < 0) return; const who = b.slice(0, i).split(':')[0], text = b.slice(i + 1), en = enOf(text), c = CAST[who];
+    if (en) A_.warm((c && c.role) || 'M', en); else A_.warmVi(text); };
+  const runBeats = async list => { list = list || []; list.slice(0, 3).forEach(warmBeat);
+    for (let k = 0; k < list.length; k++) { if (st.dead) return; warmBeat(list[k + 3]); const r = await beat(list[k]); if (r === 'auto') await tap(1300); else if (r) await tap(); } };
+  const warmHead = (list, k = 2) => (list || []).slice(0, k).forEach(warmBeat);
   /* ---- thử thách học ---- */
   const challenge = async q => {
     const n0 = q.items ? q.items.length : q.n, per = X.per(q.k), used = new Set();
+    warmHead(q.win); warmHead(q.lose); if (ep.c) { warmHead(ep.c.A && ep.c.A.o); warmHead(ep.c.B && ep.c.B.o); }
+    if (q.items && voiceOn()) q.items.forEach(it => { if (it.say) P.audio.warm(it.r || 'W', it.say); if (it.lines) P.audio.prefetch(it.lines); });
     let shared = null, lastAudio = '';
     let monHp = 0; const mon = q.k === 'boss' && ep.boss ? P.mon.LIST[ep.boss] : null;
     if (mon) { enter('mon'); monHp = n0; const mh = $('.monhud', view); mh.hidden = false; mh.innerHTML = `<b>${esc(mon.name)}</b><div class="hpbar sm"><i style="width:100%"></i><span>${n0}/${n0}</span></div>`; }
@@ -355,12 +368,13 @@ const player = (view, n, X) => {
     if (b[0] === '+') enter(b.slice(1)); else if (b[0] === '-') exit(b.slice(1));
     else if (b[0] === '@') { const [bg, t] = b.slice(1).split(':'); $('.bgwrap', view).innerHTML = SC().bg(bg, t || 'day'); } };
   const main = async res => {
+    { const b0 = ep.b || [], i0 = res && res.stage === 'b' ? res.i : 0; b0.slice(i0, i0 + 3).forEach(warmBeat); }
     await wait(350);
     if (res) { Object.assign(st, { score: res.score, conf: res.conf, ok: res.ok || 0, of: res.of || 0 }); if (res.stats) st.stats = { ...res.stats }; hud(); }
     else { await say('n', `📺 TẬP ${n}: ${ep.t.toUpperCase()}`); await tapVoice(1800); }
     const stage = res ? res.stage : 'b', b = ep.b || [];
     if (stage === 'b') { const i0 = res ? Math.min(res.i, b.length) : 0; b.slice(0, i0).forEach(fastBeat);
-      for (let i = i0; i < b.length; i++) { if (st.dead) return; mark('b', i); const r = await beat(b[i]); if (r === 'auto') await tap(1300); else if (r) await tap(); } }
+      for (let i = i0; i < b.length; i++) { if (st.dead) return; mark('b', i); warmBeat(b[i + 3]); const r = await beat(b[i]); if (r === 'auto') await tap(1300); else if (r) await tap(); } }
     else b.forEach(fastBeat);
     if (st.dead) return;
     if (ep.q && (stage === 'b' || stage === 'q')) { mark('q'); await challenge({ ...ep.q, k: ep.boss && ep.q.k === 'boss' ? 'boss' : ep.q.k }); if (st.dead) return; }

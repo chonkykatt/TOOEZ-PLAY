@@ -13,6 +13,12 @@ const cyrb53 = (s, seed = 0) => {
 };
 const url = (role, text) => `${CLOUD}/a/v2/${cyrb53(role + '|' + norm(text)).toString(16).padStart(14, '0')}.mp3`;
 const NOFILE = new Set();
+/* File giọng tải sẵn giữ trong bộ nhớ (blob): tới lượt đọc là phát ngay, không chờ mạng. Giữ tối đa 80 câu gần nhất. */
+const BLOB = new Map(), PEND = new Map();
+const warmUrl = u => { if (NOFILE.has(u) || BLOB.has(u)) return Promise.resolve(); if (PEND.has(u)) return PEND.get(u);
+  const pr = fetch(u).then(r => r.ok ? r.blob() : (NOFILE.add(u), null)).then(b => { if (b) { BLOB.set(u, URL.createObjectURL(b));
+    while (BLOB.size > 80) { const [k, v] = BLOB.entries().next().value; BLOB.delete(k); try { URL.revokeObjectURL(v); } catch (e) {} } } }).catch(() => {}).finally(() => PEND.delete(u));
+  PEND.set(u, pr); return pr; };
 const EL = new Audio(); EL.preload = 'auto';
 let token = 0, voices = [];
 let viVoices = [];
@@ -32,7 +38,7 @@ const playFile = (src, tk, rate = 1) => new Promise(res => {
   if (tk !== token) return res('stop');
   try { EL.playbackRate = rate; EL.preservesPitch = rate === 1; EL.mozPreservesPitch = rate === 1; EL.webkitPreservesPitch = rate === 1; } catch (e) {}
   EL.onended = () => res('ok'); EL.onerror = () => res('err');
-  EL.src = src; const p = EL.play(); if (p && p.catch) p.catch(err => res(err && err.name === 'NotAllowedError' ? 'blocked' : 'err'));
+  EL.src = BLOB.get(src) || src; const p = EL.play(); if (p && p.catch) p.catch(err => res(err && err.name === 'NotAllowedError' ? 'blocked' : 'err'));
 });
 // tách "A. câu" thành 2 file như web cũ
 const split = t => { const m = norm(t).match(/^\(?([A-D])[).]\s+(.+)$/); return m ? [m[1] + '.', m[2]] : [norm(t)]; };
@@ -84,7 +90,9 @@ A.vi = async (text, opt = {}) => {
     if (r === 'ok') return tk === token; if (r === 'stop' || tk !== token) return false; if (r === 'blocked') { A.blocked = true; return false; } NOFILE.add(u); }
   return deviceVi(t, opt, tk);
 };
-A.prefetch = lines => (lines || []).forEach(([role, text]) => split(text).forEach(p => { const u = url(role, p); if (!NOFILE.has(u)) fetch(u, { priority: 'low' }).then(r => { if (!r.ok) NOFILE.add(u); }).catch(() => {}); }));
+A.prefetch = lines => (lines || []).forEach(([role, text]) => split(text).forEach(p => warmUrl(url(role, p))));
+A.warm = (role, text) => A.prefetch([[role, text]]);
+A.warmVi = text => { const t = viText(text); if (t) warmUrl(url('VI', t)); };
 // iPhone/Safari: phải "mở khóa" thẻ audio bằng một lần chạm
 const SILENT = 'data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQxAADB8AhSmxhIIEVCSiJrDCQBTcu3UrAIwUdkRgQbFAZC1CQEwTJ9mjRvBA4UOLD8nKVOWfh+UlK3z/177OXrfOdKl7pyn3Xf//WreyTRUoAWgBgkOAGbZHBgG1OF6zM82DWbZaUmMBptgQhGjsyYqc9ae9XFz280948NMBWInljyzsNRFLPWdnZGWrddDsjK1unuSrVN9jJsK8KuQtQCtMBjCEtImISdNKJOopIpBFpNSMbIHCSRpRR5iakjTiyzLhchUUBwCgyKiweBv/7UsQbg8isVNoMPMjAAAA0gAAABEVFGmgqK////9bP/6XCykxBTUUzLjEwMKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq';
 let unlocked = false;
