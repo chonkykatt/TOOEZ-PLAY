@@ -163,13 +163,29 @@ const SP = {
 };
 SC.critter = (sp, mood = 'idle', size = 120) => {
   const d = SP[sp] || SP.cat, m = CE[mood] ? mood : 'idle';
-  const eyes = d.eyeUp ? `<g transform="translate(0 -28)">${CE[m]}</g>` : CE[m];
-  const mouth = d.mouth ? (d.mouth[m] || d.mouth.def) : (CM[m] + (d.teeth && (m === 'happy' || m === 'love') ? `<path d="M51.5 70h5v4h-5z" fill="#fff" stroke="${INK}" stroke-width="1.2"/>` : ''));
+  const eyes = `<g class="cr-eyes"${d.eyeUp ? ' transform="translate(0 -28)"' : ''}>${CE[m]}</g>`;
+  const mouth = `<g class="cr-mouth">${d.mouth ? (d.mouth[m] || d.mouth.def) : (CM[m] + (d.teeth && (m === 'happy' || m === 'love') ? `<path d="M51.5 70h5v4h-5z" fill="#fff" stroke="${INK}" stroke-width="1.2"/>` : ''))}</g>`;
   return `<svg class="crit sp-${sp} xi-${m}" viewBox="-6 -24 120 146" width="${size}" height="${Math.round(size * 146 / 120)}" aria-hidden="true">
   <ellipse cx="54" cy="116" rx="30" ry="4" fill="rgba(42,35,80,.13)"/>
   <g class="xi-body">${d.back}<path d="${BODY}" fill="${d.fur}" ${KK}/><ellipse cx="54" cy="96" rx="22" ry="13" fill="${d.belly}"/>
   ${d.face}${eyes}${mouth}<circle cx="29" cy="71" r="5" fill="#FF9DB0" opacity=".55"/><circle cx="79" cy="71" r="5" fill="#FF9DB0" opacity=".55"/>
   ${d.front}<circle cx="21" cy="94" r="6" fill="${d.fur}" ${KK}/><circle cx="87" cy="90" r="6" fill="${d.fur}" ${KK}/></g></svg>`;
+};
+/* đổi riêng mắt + miệng trên SVG đang hiển thị, tránh xóa/tạo lại toàn bộ SVG gây nháy hình trên điện thoại */
+SC.setMood = (el, id, mood = 'idle', cast) => {
+  const c = (cast || window.STORY.cast)[id], svg = el && el.querySelector('svg');
+  if (!c || !svg || c.gecko) return false;
+  if (c.sp) {
+    const d = SP[c.sp] || SP.cat, m = CE[mood] ? mood : 'idle';
+    const mouth = d.mouth ? (d.mouth[m] || d.mouth.def) : (CM[m] + (d.teeth && (m === 'happy' || m === 'love') ? `<path d="M51.5 70h5v4h-5z" fill="#fff" stroke="${INK}" stroke-width="1.2"/>` : ''));
+    svg.setAttribute('class', `crit sp-${c.sp} xi-${m}`);
+    const ey = svg.querySelector('.cr-eyes'), mo = svg.querySelector('.cr-mouth');
+    if (ey) ey.innerHTML = CE[m];
+    if (mo) mo.innerHTML = mouth;
+    return true;
+  }
+  if (P.game.setCatMood) { P.game.setCatMood(svg, mood); return true; }
+  return false;
 };
 SC.SPECIES = Object.keys(SP);
 })();

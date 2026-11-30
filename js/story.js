@@ -155,25 +155,29 @@ const player = (view, n, X) => {
     if (!view.isConnected || !stage.isConnected) return;   // đã rời màn truyện (sự kiện resize còn treo)
     const mh = $('.monhud', view), els = [actorsEl, mh, gk].filter(Boolean);
     if (panel.hidden) { els.forEach(e => { e.style.right = ''; e.style.bottom = ''; }); actorsEl.classList.remove('tight'); return; }
-    const sr = stage.getBoundingClientRect(), pr = panel.getBoundingClientRect(); if (!pr.width) return;
-    if (pr.left > sr.left + sr.width * 0.3) {               // máy tính: bảng nằm bên phải
-      const r = Math.max(0, sr.right - pr.left + 10); actorsEl.style.right = r + 'px'; mh.style.right = (r + 8) + 'px'; gk.style.right = (r + 12) + 'px'; actorsEl.style.bottom = '';
-    } else {                                                // điện thoại: bảng trượt từ dưới lên
-      const ov = Math.max(0, sr.bottom - pr.top); actorsEl.style.bottom = ov + 'px'; actorsEl.style.right = ''; mh.style.right = ''; gk.style.right = '';
-      actorsEl.classList.toggle('tight', pr.top - sr.top < 300);
+    // dùng offsetLeft/offsetTop thay vì getBoundingClientRect() để không bị lệch bởi hiệu ứng trượt panelin (tránh nhân vật giật 2 nhịp)
+    const pw = panel.offsetWidth, sw = stage.offsetWidth, sh = stage.offsetHeight; if (!pw || !sw) return;
+    const pLeft = panel.offsetLeft, pTop = panel.offsetTop, sLeft = stage.offsetLeft, sTop = stage.offsetTop;
+    if (pLeft > sLeft + sw * 0.3) {                        // máy tính: bảng nằm bên phải
+      const r = Math.max(0, sLeft + sw - pLeft + 10); actorsEl.style.right = r + 'px'; mh.style.right = (r + 8) + 'px'; gk.style.right = (r + 12) + 'px'; actorsEl.style.bottom = '';
+    } else {                                               // điện thoại: bảng trượt từ dưới lên
+      const ov = Math.max(0, sTop + sh - pTop); actorsEl.style.bottom = ov + 'px'; actorsEl.style.right = ''; mh.style.right = ''; gk.style.right = '';
+      if (pTop - sTop < 300) actorsEl.classList.add('tight');
     }
   };
-  const mo = new MutationObserver(() => { requestAnimationFrame(dodge); setTimeout(dodge, 450); });
+  const mo = new MutationObserver(() => requestAnimationFrame(dodge));
   mo.observe(panel, { attributes: true, attributeFilter: ['hidden'], childList: true });
-  panel.addEventListener('animationend', dodge);
   const onRes = () => requestAnimationFrame(dodge);
   addEventListener('resize', onRes);
   /* ---- diễn viên ---- */
   const actors = []; // {id, mood, el}
   const layout = () => { const slots = actors.length === 1 ? ['c'] : actors.length === 2 ? ['l', 'r'] : actors.length === 3 ? ['l', 'c', 'r'] : ['q1', 'q2', 'q3', 'q4', 'l2']; actors.forEach((a, i) => { a.el.dataset.slot = slots[i] || 'c'; }); };
-  const draw = a => { a.el.innerHTML = a.id === 'mon' ? P.mon.svg(ep.boss, 130, a.mood === 'ko' ? 'ko' : 'idle') : SC().char(a.id, a.mood, 130, a.id === LEAD ? look : undefined, CAST); };
+  const draw = a => {
+    if (a.id !== 'mon' && a.el.firstChild && SC().setMood && SC().setMood(a.el, a.id, a.mood, CAST)) return;
+    a.el.innerHTML = a.id === 'mon' ? P.mon.svg(ep.boss, 130, a.mood === 'ko' ? 'ko' : 'idle') : SC().char(a.id, a.mood, 130, a.id === LEAD ? look : undefined, CAST);
+  };
   const enter = (id, mood = 'idle') => { if (id === 'ke') { gk.hidden = false; gk.classList.add('in'); return; } if (actors.find(a => a.id === id)) return;
-    const el = document.createElement('div'); el.className = 'actor enter'; const a = { id, mood, el }; actors.push(a); draw(a); actorsEl.appendChild(el); layout(); setTimeout(() => el.classList.remove('enter'), 50); };
+    const el = document.createElement('div'); el.className = 'actor enter'; const a = { id, mood, el }; actors.push(a); draw(a); actorsEl.appendChild(el); layout(); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('enter'))); };
   const exit = id => { if (id === 'ke') { gk.hidden = true; return; } const i = actors.findIndex(a => a.id === id); if (i < 0) return; const a = actors.splice(i, 1)[0]; a.el.classList.add('leave'); setTimeout(() => a.el.remove(), 300); layout(); };
   const speak = (id, mood) => { if (id !== 'ke' && !actors.find(a => a.id === id)) enter(id, mood);
     actors.forEach(a => { a.el.classList.toggle('talk', a.id === id); a.el.classList.toggle('dim', a.id !== id && id !== 'n'); if (a.id === id && mood && a.mood !== mood) { a.mood = mood; draw(a); } });
@@ -291,7 +295,7 @@ const player = (view, n, X) => {
           if (panel.dataset.lock) return; panel.dataset.lock = 1; P.audio.stop(); const j = +bt.dataset.o, ok = j === qq.a;
           if (qq.key) P.deck.grade(qq.key, ok ? 'ok' : 'bad'); G().log(qq.t, ok, Date.now() - t0); G().addXp(ok ? G().star(qq.t, ok, Date.now() - t0, qq) : 0);
           $$('[data-o]', panel).forEach(x => { const k = +x.dataset.o; x.disabled = true; if (k === qq.a) x.classList.add('right'); else if (k === j) x.classList.add('wrong'); if (qq.opts[k].why) x.insertAdjacentHTML('beforeend', `<em>${esc(qq.opts[k].why)}</em>`); });
-          const tz = actors.find(a => a.id === LEAD); if (tz) { tz.mood = ok ? 'happy' : 'sad'; draw(tz); tz.el.classList.remove('hopa'); void tz.el.offsetWidth; tz.el.classList.add('hopa'); }
+          const tz = actors.find(a => a.id === LEAD); if (tz) { tz.mood = ok ? 'happy' : 'sad'; draw(tz); tz.el.classList.remove('hopa'); void tz.el.offsetWidth; tz.el.classList.add('hopa'); setTimeout(() => tz.el.classList.remove('hopa'), 520); }
           if (ok) { if (!replay) statFx('score', per); else floatTxt('✓', 'up'); P.sfx('ok'); P.buzz(15); fx('rain', P.pick(['⭐', '✨', '💯']));
             if (mon) { monHp--; const ma = actors.find(a => a.id === 'mon'); if (ma) { ma.el.classList.remove('hit'); void ma.el.offsetWidth; ma.el.classList.add('hit'); } const mh = $('.monhud', view); mh.querySelector('i').style.width = (monHp / n0 * 100) + '%'; mh.querySelector('span').textContent = `${monHp}/${n0}`; P.sfx('crit'); }
             $('.ar-res', panel).innerHTML = `<div class="okline">✓ ${P.pick([X.leadName + ' làm được!', 'Chuẩn!', 'Đỉnh!', 'Né bẫy ngon!'])}</div>`; setTimeout(() => resolve(true), 1000); }
