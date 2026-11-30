@@ -52,7 +52,7 @@ P.route(/^\/an\/([\w.-]+)$/, (view, id) => {
     };
     const resolve = (good, o) => {
       const ms = Date.now() - t0; if (good) { ok++; const got = Math.max(0, G().star('case', true, Math.max(ms, 1300)) - Math.max(0, plays - 1)); stars += got; G().addXp(got); P.sfx('gold'); P.buzz([20, 30, 50]); }
-      else { P.sfx('bad'); P.buzz(60); } G().log('sc', good, ms); M().ev(good ? 'ok' : 'ans'); $('.cs-st', view).textContent = `⭐ ${stars}`;
+      else { P.sfx('bad'); P.buzz(60); } G().log('sc', good, ms); $('.cs-st', view).textContent = `⭐ ${stars}`;
       const right = q.o[q.a];
       clue.innerHTML = `<div class="cl-res ${good ? 'ok' : 'bad'}"><div class="cr-stamp">${good ? 'BẮT ĐÚNG!' : o && o.ok ? 'ĐỂ XỔNG!' : 'BẮT NHẦM!'}</div><div class="cl-q">${esc(q.q)}</div><p><b>Thủ phạm:</b> ${esc(right)}</p><p class="small muted">${esc(q.ex || '')}</p><button class="btn pri wide" data-go>${qi + 1 < x.qs.length ? 'Manh mối tiếp ▶' : 'Kết luận vụ án ▶'}</button></div>`;
       $('[data-go]', clue).onclick = () => { qi++; showClue(); };

@@ -41,17 +41,18 @@ const build = key => {
   const [t, id, v] = key.split('|'), c = C();
   try {
     if (t === 'p2x') { const x = c.P2.find(y => y.id === id); if (!x) return null;
-      return { t, key, lines: [['Q', x.q]], sub: x.q, subv: x.qv, opts: x.o.map((o, j) => ({ tx: o, why: x.why[j] || '' })), a: x.a, ex: x.ex, ask: 'Câu đáp nào hợp?' }; }
+      const tr = [0, 1, 2].filter(j => j !== x.a).map(j => D().trapOf(x.why[j]))[0] || 'off';
+      return { t, key, lines: [['Q', x.q]], sub: x.q, subv: x.qv, opts: x.o.map((o, j) => ({ tx: o, why: x.why[j] || '', trap: j === x.a ? null : D().trapOf(x.why[j]) })), a: x.a, ex: x.ex, trap: tr, ask: 'Câu đáp nào hợp?' }; }
     if (t === 'p1') { const k = D().make(key); if (!k) return null; return { t, key, bin: 1, truth: k.truth, img: k.img, lines: k.lines, sub: k.ans, subv: k.ansv, right: k.right, ex: k.why, trap: k.trap, ask: 'Câu này tả đúng tranh không?' }; }
     if (t === 'snd') { const x = c.SND.find(y => y.id === id); if (!x) return null; const opts = P.shuffle(x.o.map((o, j) => ({ tx: o, ok: j === x.a })));
-      return { t, key: `snd|${id}|${x.a}`, lines: [[x.role || 'W', x.w || x.o[x.a]]], opts, a: opts.findIndex(o => o.ok), ex: x.ex, ask: 'Bạn nghe thấy từ nào?', nosub: 1 }; }
+      return { t, key: `snd|${id}|${x.a}`, lines: [[x.role || 'W', x.w || x.o[x.a]]], opts, a: opts.findIndex(o => o.ok), ex: x.ex, trap: 'sound', ask: 'Bạn nghe thấy từ nào?', nosub: 1 }; }
     if (t === 'para') { const x = c.PARA.find(y => y.id === id); if (!x) return null; const pool = P.shuffle(c.PARA.filter(o => o.c !== x.c && o.b !== x.b)).slice(0, 2);
-      const opts = P.shuffle([{ tx: x.b, ok: 1 }, ...pool.map(o => ({ tx: o.b }))]); return { t, key: `para|${id}|t`, said: x.a, opts, a: opts.findIndex(o => o.ok), ex: `“${x.a}” = “${x.b}”`, ask: 'Đáp án sẽ viết thế nào?' }; }
+      const opts = P.shuffle([{ tx: x.b, ok: 1 }, ...pool.map(o => ({ tx: o.b }))]); return { t, key: `para|${id}|t`, said: x.a, opts, a: opts.findIndex(o => o.ok), ex: `“${x.a}” = “${x.b}”`, trap: 'para', ask: 'Đáp án sẽ viết thế nào?' }; }
     if (t === 'voc') { const x = c.VOC.find(y => y.id === id); if (!x) return null; const right = shortVi(x.vi);
       let pool = c.VOC.filter(o => o.id !== x.id && o.pos === x.pos && !D().closeVi(o.vi, x.vi) && (o.g === x.g || o.p === x.p)); if (pool.length < 2) pool = c.VOC.filter(o => !D().closeVi(o.vi, x.vi));
       const ds = []; for (const o of P.shuffle(pool)) { const v = shortVi(o.vi); if (v && !ds.some(d => D().closeVi(d, v))) ds.push(v); if (ds.length >= 2) break; }
-      const opts = P.shuffle([{ tx: right, ok: 1 }, ...ds.map(d => ({ tx: d }))]); return { t, key: `voc|${id}|t`, w: x.w, ipa: x.ipa, pos: x.pos, lines: [['W', x.w]], opts, a: opts.findIndex(o => o.ok), ex: x.ex ? `${x.w} = ${x.vi} - ${x.ex}` : `${x.w} = ${x.vi}`, ask: 'Nghĩa là gì?', nosub: 1 }; }
-    if (t === 'p5x') { const x = c.P5.find(y => y.id === id); if (!x) return null; return { t, key, q: x.q, qv: x.qv, opts: x.o.map(o => ({ tx: o })), a: x.a, ex: x.ex, ask: 'Chọn từ điền vào chỗ trống' }; }
+      const opts = P.shuffle([{ tx: right, ok: 1 }, ...ds.map(d => ({ tx: d }))]); return { t, key: `voc|${id}|t`, w: x.w, ipa: x.ipa, pos: x.pos, lines: [['W', x.w]], opts, a: opts.findIndex(o => o.ok), ex: x.ex ? `${x.w} = ${x.vi} - ${x.ex}` : `${x.w} = ${x.vi}`, trap: 'word', ask: 'Nghĩa là gì?', nosub: 1 }; }
+    if (t === 'p5x') { const x = c.P5.find(y => y.id === id); if (!x) return null; return { t, key, q: x.q, qv: x.qv, opts: x.o.map(o => ({ tx: o })), a: x.a, ex: x.ex, trap: 'gram', ask: 'Chọn từ điền vào chỗ trống' }; }
     if (t === 'sc') { const s = c.SC.find(y => y.id === id), q = s && s.qs[+v]; if (!q) return null; return { t, key, lines: s.lines, part: s.part, q: q.q, qv: q.qv, opts: q.o.map(o => ({ tx: o })), a: q.a, ex: q.ex, ask: q.q }; }
     if (t === 'mcq') { const x = (c.MCQ || []).find(y => y.id === id); if (!x) return null; const nghe = x.how === 'nghe';
       return { t, key, ctx: x.ctx, how: x.how, lines: nghe ? [['W', x.ctx]] : null, sub: nghe ? x.ctx : '', opts: x.o.map((o, j) => ({ tx: o, why: x.why[j] || '' })), a: x.a, ex: x.ex, ask: x.q, skill: x.skill }; }
@@ -67,7 +68,7 @@ const quizHtml = (q, i) => {
   const L = LOOK[q.t] || {}, cc = P.S().settings.cc;
   let mid = '';
   if (q.t === 'p2x') mid = `<div class="bigq">🙋 <span class="subt ${cc ? 'on' : ''}">${words(q.sub)}</span><span class="wave">▂▅▇▅▃▆▂</span></div>`;
-  else if (q.t === 'p1') mid = `<img class="p1img" src="${q.img}" alt="Tranh Part 1"><div class="subt big ${cc ? 'on' : ''}">${words(q.sub)}</div><span class="wave">▂▅▇▅▃▆▂</span>`;
+  else if (q.t === 'p1') mid = `<img class="p1img" src="${q.img}" alt="Tranh Part 1" ${i > 1 ? 'loading="lazy" ' : ''}decoding="async"><div class="subt big ${cc ? 'on' : ''}">${words(q.sub)}</div><span class="wave">▂▅▇▅▃▆▂</span>`;
   else if (q.t === 'snd') mid = `<div class="ear">👂</div><span class="wave on">▂▅▇▅▃▆▂</span>`;
   else if (q.t === 'para') mid = `<div class="said"><small>Bài nghe nói:</small><b>${esc(q.said)}</b></div>`;
   else if (q.t === 'voc') mid = `<div class="wbig">${esc(q.w)}</div><div class="wipa">${esc(q.ipa || '')} - ${esc(q.pos || '')}</div>`;
@@ -169,7 +170,8 @@ T.run = (view, tab = 'fy') => {
     c.done = 1; P.audio.stop();
     const ok = q.bin ? (pick === 1) === q.truth : pick === q.a, ms = Date.now() - (c.ready || Date.now()), fast = ok && ms < 6000;
     st.n++; if (ok) st.ok++;
-    D().grade(q.key, ok ? 'ok' : 'bad'); G().log(q.t, ok, ms); if (q.trap) G().trap(q.trap, ok);
+    const trapKey = !ok && !q.bin && q.opts && q.opts[pick] && q.opts[pick].trap ? q.opts[pick].trap : q.trap;
+    D().grade(q.key, ok ? 'ok' : 'bad'); G().log(q.t, ok, ms); if (trapKey) G().trap(trapKey, ok);
     const el = c.el;
     if (q.bin) $$('[data-b]', el).forEach(b => { b.disabled = true; if ((+b.dataset.b === 1) === q.truth) b.classList.add('right'); else if (+b.dataset.b === pick) b.classList.add('wrong'); });
     else $$('[data-o]', el).forEach(b => { const j = +b.dataset.o; b.disabled = true; if (j === q.a) b.classList.add('right'); else if (j === pick) b.classList.add('wrong'); else b.classList.add('dim');
@@ -193,7 +195,7 @@ T.run = (view, tab = 'fy') => {
       react(el, 'sad', st.combo >= 5 ? `Tiếc combo ${st.combo} quá 😿` : P.pick(['Không sao, nhớ bẫy này nha', 'Lần sau né được!', 'Hụt rồi 😿']));
       if (st.combo >= 5) P.toast(`💔 Mất combo ${st.combo}`, 1400); st.combo = 0; P.sfx('bad'); P.buzz(60); el.classList.add('shake');
       st.requeue.push({ key: q.key, at: st.i + P.rnd(3, 5) });
-      const trap = q.trap ? D().TRAPS[q.trap] : null;
+      const trap = trapKey ? D().TRAPS[trapKey] : null;
       res.innerHTML = `<div class="badline">✗ Chưa đúng. ${q.bin ? `Câu này <b>${q.truth ? 'ĐÚNG' : 'SAI'}</b>.` : ''}</div>${trap ? `<div class="trapl">${trap.icon} <b>${esc(trap.name)}</b>: ${esc(trap.tip)}</div>` : ''}<div class="exl">${esc(q.ex || '')}${q.bin && !q.truth && q.right ? `<br>Câu tả đúng: ${esc(q.right)}` : ''}</div><div class="swipehint">Câu này sẽ quay lại sau vài clip - vuốt lên ↑</div>`;
       if (st.chal) { st.chal = null; P.toast('Thử thách trượt rồi. Lần sau nha!', 1800); }
     }
@@ -250,7 +252,7 @@ T.run = (view, tab = 'fy') => {
   const shareQ = async c => { const L = LOOK[c.q.t], txt = `${L.ic} ${L.name}: câu TOEIC này mình ${c.done ? 'làm rồi' : 'đang làm'}, bạn thử không? 🐾`, url = location.href.split('#')[0] + '#/v/' + encodeURIComponent(c.q.key);
     try { if (navigator.share) { await navigator.share({ text: txt, url }); return; } } catch (e) { return; } try { await navigator.clipboard.writeText(txt + ' ' + url); P.toast('Đã chép link thách đấu!'); } catch (e) {} };
   // ---- Tooez phản ứng ngay bên cạnh
-  const react = (el, mood, say) => { const d = $('.disc', el), b = $('.tzsay', el); if (d) { d.innerHTML = G().cat(44, P.S().equip, mood); d.classList.remove('jump'); void d.offsetWidth; d.classList.add('jump'); } if (b) { b.textContent = say; b.hidden = false; b.classList.remove('in'); void b.offsetWidth; b.classList.add('in'); } };
+  const react = (el, mood) => { const d = $('.disc', el); if (d) { d.innerHTML = G().cat(44, P.S().equip, mood); d.classList.remove('jump'); void d.offsetWidth; d.classList.add('jump'); } };
   // ---- lăn chuột / bàn di chuột trên máy tính: mỗi lần lăn đúng 1 clip
   let wheelLock = 0, wheelAcc = 0;
   box.addEventListener('wheel', e => { if (e.ctrlKey) return;

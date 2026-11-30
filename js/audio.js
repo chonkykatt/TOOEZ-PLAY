@@ -20,7 +20,7 @@ const warmUrl = u => { if (NOFILE.has(u) || BLOB.has(u)) return Promise.resolve(
     while (BLOB.size > 80) { const [k, v] = BLOB.entries().next().value; BLOB.delete(k); try { URL.revokeObjectURL(v); } catch (e) {} } } }).catch(() => {}).finally(() => PEND.delete(u));
   PEND.set(u, pr); return pr; };
 const EL = new Audio(); EL.preload = 'auto';
-let token = 0, voices = [];
+let token = 0, voices = [], unlocked = false, playingNow = false;
 let viVoices = [];
 const loadV = () => { try { const all = speechSynthesis.getVoices(); voices = all.filter(v => /^en[-_]/i.test(v.lang)); viVoices = all.filter(v => /^vi[-_]?/i.test(v.lang)); } catch (e) {} };
 if ('speechSynthesis' in window) { loadV(); speechSynthesis.onvoiceschanged = loadV; }
@@ -34,16 +34,28 @@ const browserSay = (text, role, pitch) => new Promise(res => {
   if (!('speechSynthesis' in window)) return res();
   try { const u = new SpeechSynthesisUtterance(text); const v = bestVoice(sexOf[role] || 'W'); if (v) u.voice = v; u.lang = v ? v.lang : 'en-US'; u.rate = 0.95; u.pitch = pitch || PITCH[role] || 1; u.onend = u.onerror = () => res(); speechSynthesis.speak(u); setTimeout(res, 2000 + text.length * 90); } catch (e) { res(); }
 });
-const playFile = (src, tk, rate = 1) => new Promise(res => {
-  if (tk !== token) return res('stop');
-  try { EL.playbackRate = rate; EL.preservesPitch = rate === 1; EL.mozPreservesPitch = rate === 1; EL.webkitPreservesPitch = rate === 1; } catch (e) {}
-  EL.onended = () => res('ok'); EL.onerror = () => res('err');
-  EL.src = BLOB.get(src) || src; const p = EL.play(); if (p && p.catch) p.catch(err => res(err && err.name === 'NotAllowedError' ? 'blocked' : 'err'));
-});
+const unlockEvs = ['pointerdown', 'touchend', 'keydown'];
+const rmUnlock = () => unlockEvs.forEach(ev => document.removeEventListener(ev, unlock, true));
+const playFile = async (src, tk, rate = 1) => {
+  if (tk !== token) return 'stop';
+  // nếu file đang tải sẵn dở dang thì đợi một nhịp để dùng luôn blob trong bộ nhớ, tránh tải trùng 2 lần
+  if (!BLOB.has(src) && PEND.has(src)) await Promise.race([PEND.get(src), new Promise(r => setTimeout(r, 1200))]);
+  if (tk !== token) return 'stop';
+  return new Promise(res => {
+    playingNow = true;
+    const done = v => { playingNow = false; try { EL.defaultPlaybackRate = 1; EL.playbackRate = 1; } catch (e) {} res(v); };
+    EL.onended = () => done('ok'); EL.onerror = () => done('err');
+    EL.src = BLOB.get(src) || src;
+    // gán playbackRate SAU EL.src (theo chuẩn HTMLMediaElement, gán src sẽ reset playbackRate về defaultPlaybackRate)
+    try { const keep = rate === 1; EL.preservesPitch = keep; EL.mozPreservesPitch = keep; EL.webkitPreservesPitch = keep; EL.defaultPlaybackRate = rate; EL.playbackRate = rate; } catch (e) {}
+    const p = EL.play();
+    if (p && p.then) p.then(() => { unlocked = true; A.blocked = false; rmUnlock(); }, err => done(err && err.name === 'NotAllowedError' ? 'blocked' : tk !== token ? 'stop' : 'err'));
+  });
+};
 // tách "A. câu" thành 2 file như web cũ
 const split = t => { const m = norm(t).match(/^\(?([A-D])[).]\s+(.+)$/); return m ? [m[1] + '.', m[2]] : [norm(t)]; };
 const A = (P.audio = {});
-A.stop = () => { token++; try { EL.pause(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} };
+A.stop = () => { token++; playingNow = false; try { EL.pause(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} };
 // lines: [[vai, câu], ...] → phát lần lượt; trả về Promise khi đọc xong (hoặc bị dừng)
 A.play = async (lines, onLine) => {
   A.stop(); const tk = token;
@@ -62,7 +74,7 @@ A.play = async (lines, onLine) => {
   return tk === token;
 };
 A.say = (text, role = 'W') => A.play([[role, text]]);
-/* Giọng tiếng Việt cho lời kể và thoại tiếng Việt trong truyện (giọng của máy). Tiếng Anh luôn đi qua A.say, không bao giờ đọc chữ Anh bằng giọng Việt. */
+/* Giọng tiếng Việt cho lời kể và thoại tiếng Việt trong truyện. Tiếng Anh luôn đi qua A.say, không bao giờ đọc chữ Anh bằng giọng Việt. */
 A.hasVi = () => viVoices.length > 0;
 // chuẩn hóa câu tiếng Việt: PHẢI giống tools/tts/collect.mjs (viText) để ra đúng mã file
 const DG = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín'];
@@ -75,6 +87,7 @@ const ACR = new Set(['IT', 'CV', 'HR', 'OK', 'ID', 'VIP', 'PDF', 'USB', 'AI', 'K
 const deCaps = t => { const s = String(t).replace(/[\p{L}]+/gu, w => w.length > 1 && w === w.toUpperCase() && w !== w.toLowerCase() && !ACR.has(w) ? w.toLowerCase() : w);
   return s.replace(/(^|[.!?:]\s+)(\p{Ll})/gu, (m, a, c) => a + c.toUpperCase()); };
 const viText = t => norm(nums(deCaps(norm(String(t).replace(/[*_#~]/g, '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\bTOEIC\b/gi, 'tô ích').replace(/\bTOOEZ\b/gi, 'Tu-i-di')))));
+const hasWord = t => /[\p{L}\d]/u.test(t);
 const deviceVi = (t, opt, tk) => new Promise(res => {
   if (!('speechSynthesis' in window) || !viVoices.length) return res(false);
   try { const u = new SpeechSynthesisUtterance(t); const v = viVoices.slice().sort((a, b) => (/google|natural|online|linh|an/i.test(b.name) ? 1 : 0) - (/google|natural|online|linh|an/i.test(a.name) ? 1 : 0))[0];
@@ -83,19 +96,27 @@ const deviceVi = (t, opt, tk) => new Promise(res => {
 // Giọng Việt: ưu tiên file Google Chirp (vai VI, giống web cũ), chưa có file thì dùng giọng Việt của máy.
 // Mỗi nhân vật nói nhanh/chậm khác nhau một chút (pitch của từng nhân vật đổi thành tốc độ phát, kèm đổi cao độ).
 A.vi = async (text, opt = {}) => {
-  A.stop(); const tk = token; const t = viText(text); if (!t) return true;
+  A.stop(); const tk = token; const t = viText(text); if (!t || !hasWord(t)) return true;
   const u = url('VI', t);
   if (!NOFILE.has(u)) { const rate = Math.max(0.9, Math.min(1.15, 1 + ((opt.pitch || 1) - 1) * 0.2));
-    const r = await playFile(u, tk, rate); try { EL.playbackRate = 1; } catch (e) {}
+    const r = await playFile(u, tk, rate);
     if (r === 'ok') return tk === token; if (r === 'stop' || tk !== token) return false; if (r === 'blocked') { A.blocked = true; return false; } NOFILE.add(u); }
   return deviceVi(t, opt, tk);
 };
 A.prefetch = lines => (lines || []).forEach(([role, text]) => split(text).forEach(p => warmUrl(url(role, p))));
 A.warm = (role, text) => A.prefetch([[role, text]]);
-A.warmVi = text => { const t = viText(text); if (t) warmUrl(url('VI', t)); };
-// iPhone/Safari: phải "mở khóa" thẻ audio bằng một lần chạm
-const SILENT = 'data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQxAADB8AhSmxhIIEVCSiJrDCQBTcu3UrAIwUdkRgQbFAZC1CQEwTJ9mjRvBA4UOLD8nKVOWfh+UlK3z/177OXrfOdKl7pyn3Xf//WreyTRUoAWgBgkOAGbZHBgG1OF6zM82DWbZaUmMBptgQhGjsyYqc9ae9XFz280948NMBWInljyzsNRFLPWdnZGWrddDsjK1unuSrVN9jJsK8KuQtQCtMBjCEtImISdNKJOopIpBFpNSMbIHCSRpRR5iakjTiyzLhchUUBwCgyKiweBv/7UsQbg8isVNoMPMjAAAA0gAAABEVFGmgqK////9bP/6XCykxBTUUzLjEwMKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq';
-let unlocked = false;
-const unlock = () => { if (unlocked) return; unlocked = true; A.blocked = false; try { EL.src = SILENT; const p = EL.play(); p && p.catch(() => { unlocked = false; }); } catch (e) { unlocked = false; } };
-['pointerdown', 'touchend', 'keydown'].forEach(ev => document.addEventListener(ev, unlock, { capture: true, passive: true }));
+A.warmVi = text => { const t = viText(text); if (t && hasWord(t)) warmUrl(url('VI', t)); };
+// iPhone/Safari: mở khóa thẻ audio bằng lần chạm đầu, nhưng KHÔNG ghi đè nếu câu thật đang phát và không reset khi bị AbortError
+const SILENT = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+function unlock() {
+  if (unlocked) { rmUnlock(); return; }
+  if (playingNow || !EL.paused) return;
+  unlocked = true; const wasBlocked = A.blocked; A.blocked = false;
+  try {
+    EL.src = SILENT;
+    const p = EL.play();
+    if (p && p.then) p.then(() => { rmUnlock(); if (wasBlocked && A.onUnblock) A.onUnblock(); }, err => { if (err && err.name === 'NotAllowedError') unlocked = false; });
+  } catch (e) { unlocked = false; }
+}
+unlockEvs.forEach(ev => document.addEventListener(ev, unlock, { capture: true, passive: true }));
 })();

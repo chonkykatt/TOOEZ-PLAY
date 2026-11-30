@@ -64,9 +64,9 @@ let inBattle = false, lastToast = 0;
 const trap0 = G().trap;
 G().trap = (code, caught) => {
   trap0(code, caught);
-  if (!caught || inBattle || !MON.LIST[code] || !MON.passive) return;
+  if (!caught || inBattle || !MON.LIST[code]) return;
   const m = st(code); const before = m.hp; m.hp = Math.max(1, m.hp - 7); P.save();
-  if (Date.now() - lastToast > 15000 && before > 1) { lastToast = Date.now(); P.toast(`⚔️ Né bẫy! <b>${esc(MON.LIST[code].name)}</b> −7 máu (còn ${m.hp})${m.hp <= 20 ? ' - sắp gục, vào Săn quái hạ nốt!' : ''}`, 2200); }
+  if (S().monSeen && Date.now() - lastToast > 15000 && before > 1) { lastToast = Date.now(); P.toast(`⚔️ Né bẫy! <b>${esc(MON.LIST[code].name)}</b> −7 máu (còn ${m.hp})${m.hp <= 20 ? ' - sắp gục, vào Săn quái hạ nốt!' : ''}`, 2200); }
 };
 
 /* ---------- câu hỏi cho từng con quái: đúng loại bẫy của nó ---------- */
@@ -93,6 +93,7 @@ const buildQ = key => {
 MON.pool = pool; MON.buildQ = buildQ;
 /* ================= Sổ quái ================= */
 P.route(/^\/quai$/, view => {
+  S().monSeen = 1; P.save();
   const wk = MON.weekly(), tr = S().traps || {};
   const card = code => { const m = MON.LIST[code], s = st(code), mx = MON.maxHp(code), t = tr[code] || { seen: 0, caught: 0 };
     return `<a class="moncard ${code === wk ? 'weekly' : ''}" href="#/quai/${code}" style="--mc:${m.col};--md:${m.dk}">${code === wk ? '<span class="wk">👑 Quái của tuần</span>' : ''}

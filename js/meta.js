@@ -205,6 +205,10 @@ M.topbar = () => { const s = S(), L = G.level();
     ${M.boostOn() || M.golden() ? `<span class="pill boost"><span>⚡</span><b>x${Math.min(3, (M.boostOn() ? 2 : 1) * (M.golden() ? 2 : 1))}</b></span>` : `<a class="pill fish ${M.food() < 40 ? 'hungry' : ''}" href="#/meo"><span>🐟</span><b>${s.fish}</b></a>`}
     <a class="pill coin coinc" href="#/shop"><span>🪙</span><b>${P.fmt(s.coins)}</b><i>+</i></a></div>${P.saga && !['', '#/'].includes(location.hash) && !location.hash.startsWith('#/tv') ? `<div class="sagarow">${P.saga.chip()}</div>` : ''}`; };
 /* ---------- nhắc nghỉ 20 phút (dùng chung cho Lướt và Game) ---------- */
+M.restReward = () => {
+  const s = S(), r = s.sess && s.sess.rested;
+  if (r && r < P.day()) { s.sess.rested = ''; P.save(); M.chestSheet('😴 Rương thưởng nghỉ đúng giờ!'); }
+};
 M.restCheck = (ms, onRest) => {
   const s = S(), d = P.day(); if (s.sess.day !== d) { s.sess.day = d; s.sess.ms = 0; s.sess.warned = 0; }
   s.sess.ms += ms; if (s.sess.ms < 20 * 60000 || s.sess.warned) return; s.sess.warned = 1; P.save();
@@ -228,7 +232,7 @@ M.pigSmash = () => { const p = M.pig(); if (!M.pigReady()) return null; let r = 
 /* ---------- "còn chút nữa thôi": tìm mục tiêu gần xong để mời làm nốt (không dọa, không trách) ---------- */
 M.almost = () => {
   const s = S(); M.rollQuests();
-  for (const q of s.quests.list) { const def = QPOOL.find(x => x.id === q.id); if (!def || q.done || def.max) continue; const left = q.need - q.have; if (left >= 1 && q.have > 0 && left <= Math.max(2, Math.ceil(q.need * .15)) && ['ans', 'ok', 'tok', 'like', 'trap'].includes(def.ev)) return `Còn <b>${left}</b> ${def.ev === 'tok' ? 'clip' : 'câu'} nữa là xong nhiệm vụ “${P.esc(M.questText(q))}” (+${M.questReward(q)} 🪙)`; }
+  for (const q of s.quests.list) { const def = QPOOL.find(x => x.id === q.id); if (!def || q.done || def.max) continue; const left = q.need - q.have; if (left >= 1 && q.have > 0 && left <= Math.max(2, Math.ceil(q.need * .15)) && ['ans', 'ok', 'tok', 'match'].includes(def.ev)) return `Còn <b>${left}</b> ${def.ev === 'tok' ? 'clip' : def.ev === 'match' ? 'cặp' : 'câu'} nữa là xong nhiệm vụ “${P.esc(M.questText(q))}” (+${M.questReward(q)} 🪙)`; }
   const ch = s.chestEvery - s.sinceChest; if (ch >= 1 && ch <= 2) return `Còn <b>${ch}</b> câu đúng nữa là mở 🎁 rương`;
   const L = G.level(), n = Math.ceil(L.left / 10); if (n >= 1 && n <= 2) return `Còn <b>${n}</b> câu đúng nữa là lên <b>cấp ${L.lv + 1}</b> (+${40 + (L.lv + 1) * 10} 🪙)`;
   return null;

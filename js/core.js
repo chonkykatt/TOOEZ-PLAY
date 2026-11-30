@@ -35,8 +35,24 @@ let saveT = 0;
 P.save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(P.S())); } catch (e) {} }, 120); };
 P.exportCode = () => btoa(unescape(encodeURIComponent(JSON.stringify(P.S()))));
 P.importCode = code => { const s = JSON.parse(decodeURIComponent(escape(atob(code.trim())))); if (!s || s.v !== 1) throw new Error('mã không hợp lệ'); STATE = s; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} };
-P.reset = () => { STATE = fresh(); try { localStorage.removeItem(KEY); } catch (e) {} };
+P.reset = async () => { STATE = fresh(); try { localStorage.removeItem(KEY); } catch (e) {} if (P.cloud && P.cloud.reset) await P.cloud.reset(); };
 P.anon = () => { let a = ''; try { a = localStorage.getItem('tooezplay.anon'); if (!a) { a = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)); localStorage.setItem('tooezplay.anon', a); } } catch (e) { a = 'x' + Date.now(); } return a; };
+
+/* ---------- tải ngầm ngân hàng câu hỏi (để trang chủ & truyện mở tức thì, không chờ gói 700KB) ---------- */
+let bankP = null;
+P.hasBank = () => !!(window.CARDS && window.DRAMA && window.PART6);
+P.loadBank = () => {
+  if (P.hasBank()) return Promise.resolve(true);
+  if (bankP) return bankP;
+  const src = document.documentElement.dataset.bank;
+  if (!src) return Promise.resolve(false);
+  return (bankP = new Promise(res => {
+    const s = document.createElement('script'); s.src = src; s.async = true;
+    s.onload = () => res(true); s.onerror = () => { bankP = null; res(false); };
+    document.head.appendChild(s);
+  }));
+};
+const BANK_RE = /^\/(tok|ghep|an|sua|drama|luot|game|quai|bay|dau|bst|v\/)/;
 
 /* ---------- điều hướng #/đường-dẫn ---------- */
 const routes = [];
@@ -47,6 +63,12 @@ P.render = () => {
   const hNow = location.hash; if (lastHash !== null && hNow !== lastHash) P.$$('.sheet-bg').forEach(x => x.remove()); lastHash = hNow;
   const h = location.hash.slice(1) || '/';
   const view = P.$('#view'); P.leave && P.leave(); P.leave = null;
+  if (!P.hasBank() && BANK_RE.test(h)) {
+    if (!view.querySelector('.boot-splash')) view.innerHTML = '<div class="boot-splash" style="min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font:700 15px var(--fd);color:var(--syn)"><img src="img/mascot/peek.webp" width="110" height="110" alt=""><span>Đang mở bộ đề...</span></div>';
+    P.nav(h);
+    P.loadBank().then(ok => { if (ok) P.render(); else P.toast('Mạng chậm, thử tải lại trang nhé'); });
+    return;
+  }
   for (const [re, fn] of routes) { const m = h.match(re); if (m) { window.scrollTo(0, 0); fn(view, ...m.slice(1)); P.nav(h); return; } }
   P.go('#/');
 };

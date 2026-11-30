@@ -42,7 +42,7 @@ P.route(/^\/drama\/(\w+)$/, (view, id) => {
   };
   const ask = q => new Promise(resolve => {
     const t0 = Date.now(); foot.innerHTML = ''; let tries = 0;
-    const done = good => { of++; if (good) { ok++; const n = G().star('drama', true, Date.now() - t0); const got = trans ? Math.ceil(n / 2) : n; stars += got; G().addXp(got); } G().log('drama', good, Date.now() - t0); M().ev(good ? 'ok' : 'ans'); bar();
+    const done = good => { of++; if (good) { ok++; const n = G().star('drama', true, Date.now() - t0); const got = trans ? Math.ceil(n / 2) : n; stars += got; G().addXp(got); } G().log('drama', good, Date.now() - t0); bar();
       foot.insertAdjacentHTML('beforeend', `<div class="dq-res ${good ? 'ok' : 'bad'}"><b>${good ? '✓ Chuẩn!' : '✗ Chưa đúng'}</b><p>${esc(q.ex)}</p></div><button class="btn pri wide" data-go>Đọc tiếp ▶</button>`);
       $('[data-go]', foot).onclick = () => { $$('.dmsg.pickable', th).forEach(m => { m.classList.remove('pickable'); m.onclick = null; }); resolve(); }; };
     if (q.ev) {
