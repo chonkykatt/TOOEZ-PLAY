@@ -11,6 +11,17 @@ P.shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const
 P.seeded = seed => { let s = 0; for (const c of String(seed)) s = (s * 31 + c.charCodeAt(0)) >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 P.day = (d = new Date()) => { const x = new Date(d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
 P.daysBetween = (a, b) => Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 864e5);
+P.cyrb53 = (s, seed = 0) => {
+  let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+  for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+};
+/* kênh sự kiện nội bộ (thay cho việc bọc chồng hàm giữa các file) */
+const bus = {};
+P.on = (ev, fn) => (bus[ev] || (bus[ev] = [])).push(fn);
+P.emit = (ev, ...args) => (bus[ev] || []).forEach(fn => fn(...args));
 
 /* ---------- lưu tiến độ (localStorage, bọc try/catch: chế độ ẩn danh có thể chặn) ---------- */
 const KEY = 'tooezplay.v1';
@@ -32,7 +43,7 @@ P.S = () => {
   return STATE;
 };
 let saveT = 0;
-P.save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(P.S())); } catch (e) {} }, 120); };
+P.save = () => { P.emit('save'); clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(P.S())); } catch (e) {} }, 120); };
 P.exportCode = () => btoa(unescape(encodeURIComponent(JSON.stringify(P.S()))));
 P.importCode = code => { const s = JSON.parse(decodeURIComponent(escape(atob(code.trim())))); if (!s || s.v !== 1) throw new Error('mã không hợp lệ'); STATE = s; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} };
 P.reset = async () => { STATE = fresh(); try { localStorage.removeItem(KEY); } catch (e) {} if (P.cloud && P.cloud.reset) await P.cloud.reset(); };

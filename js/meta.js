@@ -36,19 +36,17 @@ M.food = () => { const f = S().food, v = Math.max(0, f.v - (now() - f.t) / 18000
 M.feed = () => { const s = S(); if (s.fish <= 0) { P.toast('Hết cá rồi. Mua cá ở Cửa hàng nhé 🐟'); return false; } if (M.food() >= 100) { P.toast('Tooez no căng rồi 😸'); return false; }
   s.fish--; s.food = { v: Math.min(100, M.food() + 30), t: now() }; s.cnt.fed++; P.save(); P.sfx('ok'); M.ev('fed'); return true; };
 M.mood = () => { const f = M.food(); return f < 25 ? 'sad' : f < 50 ? 'idle' : 'happy'; };
-/* ---------- gắn vào luồng học: mỗi câu trả lời, điểm kinh nghiệm, lên cấp ---------- */
-const log0 = G.log;
-G.log = (t, ok, ms) => { log0(t, ok, ms); const s = S(); s.cnt.ans++; M.ev('ans'); if (ok) { s.cnt.ok++; M.ev('ok'); M.coin((M.food() >= 60 ? 2 : 1) * (M.golden() ? 2 : 1)); M.pigAdd(M.golden() ? 2 : 1); } };
+/* ---------- gắn vào luồng học: mỗi câu trả lời, điểm kinh nghiệm, lên cấp (qua P.on, không bọc chồng hàm) ---------- */
+P.on('log', (t, ok) => { const s = S(); s.cnt.ans++; M.ev('ans'); if (ok) { s.cnt.ok++; M.ev('ok'); M.coin((M.food() >= 60 ? 2 : 1) * (M.golden() ? 2 : 1)); M.pigAdd(M.golden() ? 2 : 1); } });
 /* ⭐ theo độ khó: câu khó đáng giá hơn, bấm bừa hoặc câu đã thuộc thì gần như không có ⭐ */
 const STAR = { mcq: 3, p7: 5, voc: 2, p2: 2, p2x: 2, p1: 2, snd: 2, para: 3, p5: 3, p5x: 3, p6: 4, sc: 6, case: 6, drama: 8, match: 2 };
 const LISTEN = ['p2', 'p2x', 'p1', 'snd', 'sc', 'case'];
 G.star = (t, ok, ms = 9999, card) => { if (!ok) return 0; let n = STAR[t] || 2;
   if (t === 'p7' ? ms < 2500 : LISTEN.includes(t) ? ms < 1200 : ms < 600) return 0;
   const k = card && card.key ? S().cards[card.key] : null; if (k && k.b >= 4) n = 1; return n; };
-const add0 = G.addXp;
-G.addXp = n => { const k = Math.min(3, (M.boostOn() ? 2 : 1) * (M.golden() ? 2 : 1)); M.rollLeague(); S().league.xp += n * k; const up = add0(n * k); if (up) { M.coin(40 + up * 10); if (up % 5 === 0) M.giveItem(); M.ev('check'); } return up; };
-const trap0 = G.trap;
-G.trap = (code, caught) => { trap0(code, caught); if (caught) { S().cnt.trap++; M.ev('trap'); } };
+G.xpMult = () => Math.min(3, (M.boostOn() ? 2 : 1) * (M.golden() ? 2 : 1));
+P.on('xp', (d, up) => { M.rollLeague(); S().league.xp += d; if (up) { M.coin(40 + up * 10); if (up % 5 === 0) M.giveItem(); M.ev('check'); } });
+P.on('trap', (code, caught) => { if (caught) { S().cnt.trap++; M.ev('trap'); } });
 M.combo = n => { const s = S(); if (n > s.cnt.maxCombo) s.cnt.maxCombo = n; M.ev('combo', n); };
 M.giveItem = () => { const s = S(), left = G.ITEMS.filter(i => !s.items.includes(i.id)); if (!left.length) { M.coin(150); return null; } const it = P.pick(left); s.items.push(it.id); P.save(); P.toast(`🎁 Quà: ${P.esc(it.name)} cho Tooez!`, 2600); return it; };
 

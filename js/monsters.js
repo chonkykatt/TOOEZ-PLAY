@@ -61,13 +61,11 @@ MON.svg = (code, size = 120, state = 'idle') => {
 
 /* ---------- né bẫy ở bất cứ đâu = quái mất máu (không xuống dưới 1 máu: phải vào đấu trường hạ nốt) ---------- */
 let inBattle = false, lastToast = 0;
-const trap0 = G().trap;
-G().trap = (code, caught) => {
-  trap0(code, caught);
+P.on('trap', (code, caught) => {
   if (!caught || inBattle || !MON.LIST[code]) return;
   const m = st(code); const before = m.hp; m.hp = Math.max(1, m.hp - 7); P.save();
   if (S().monSeen && Date.now() - lastToast > 15000 && before > 1) { lastToast = Date.now(); P.toast(`⚔️ Né bẫy! <b>${esc(MON.LIST[code].name)}</b> −7 máu (còn ${m.hp})${m.hp <= 20 ? ' - sắp gục, vào Săn quái hạ nốt!' : ''}`, 2200); }
-};
+});
 
 /* ---------- câu hỏi cho từng con quái: đúng loại bẫy của nó ---------- */
 const POOL = {};

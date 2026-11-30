@@ -41,7 +41,7 @@ const build = key => {
   const [t, id, v] = key.split('|'), c = C();
   try {
     if (t === 'p2x') { const x = c.P2.find(y => y.id === id); if (!x) return null;
-      const tr = [0, 1, 2].filter(j => j !== x.a).map(j => D().trapOf(x.why[j]))[0] || 'off';
+      const tr = P.pick([0, 1, 2].filter(j => j !== x.a).map(j => D().trapOf(x.why[j]))) || 'off';
       return { t, key, lines: [['Q', x.q]], sub: x.q, subv: x.qv, opts: x.o.map((o, j) => ({ tx: o, why: x.why[j] || '', trap: j === x.a ? null : D().trapOf(x.why[j]) })), a: x.a, ex: x.ex, trap: tr, ask: 'Câu đáp nào hợp?' }; }
     if (t === 'p1') { const k = D().make(key); if (!k) return null; return { t, key, bin: 1, truth: k.truth, img: k.img, lines: k.lines, sub: k.ans, subv: k.ansv, right: k.right, ex: k.why, trap: k.trap, ask: 'Câu này tả đúng tranh không?' }; }
     if (t === 'snd') { const x = c.SND.find(y => y.id === id); if (!x) return null; const opts = P.shuffle(x.o.map((o, j) => ({ tx: o, ok: j === x.a })));
@@ -55,7 +55,8 @@ const build = key => {
     if (t === 'p5x') { const x = c.P5.find(y => y.id === id); if (!x) return null; return { t, key, q: x.q, qv: x.qv, opts: x.o.map(o => ({ tx: o })), a: x.a, ex: x.ex, trap: 'gram', ask: 'Chọn từ điền vào chỗ trống' }; }
     if (t === 'sc') { const s = c.SC.find(y => y.id === id), q = s && s.qs[+v]; if (!q) return null; return { t, key, lines: s.lines, part: s.part, q: q.q, qv: q.qv, opts: q.o.map(o => ({ tx: o })), a: q.a, ex: q.ex, ask: q.q }; }
     if (t === 'mcq') { const x = (c.MCQ || []).find(y => y.id === id); if (!x) return null; const nghe = x.how === 'nghe';
-      return { t, key, ctx: x.ctx, how: x.how, lines: nghe ? [['W', x.ctx]] : null, sub: nghe ? x.ctx : '', opts: x.o.map((o, j) => ({ tx: o, why: x.why[j] || '' })), a: x.a, ex: x.ex, ask: x.q, skill: x.skill }; }
+      const tr = x.kind === 'para' ? 'para' : x.kind === 'syn' ? 'word' : x.kind === 'p6lab' ? 'gram' : 'off';
+      return { t, key, ctx: x.ctx, how: x.how, lines: nghe ? [['W', x.ctx]] : null, sub: nghe ? x.ctx : '', opts: x.o.map((o, j) => ({ tx: o, why: x.why[j] || '' })), a: x.a, ex: x.ex, trap: tr, ask: x.q, skill: x.skill }; }
     if (t === 'p7') { const s = (c.P7 || []).find(y => y.id === id), q = s && s.qs[+v]; if (!q) return null;
       return { t, key, doc: s.doc, title: s.title, ev: q.ev, qn: `${+v + 1}/${s.qs.length}`, opts: q.o.map((o, j) => ({ tx: o, why: q.why[j] || '' })), a: q.a, ex: q.ex, ask: q.q, qv: q.qv }; }
   } catch (e) { return null; }
@@ -275,6 +276,7 @@ T.run = (view, tab = 'fy') => {
   P.leave = () => { io.disconnect(); clearInterval(tick); clearTimeout(feverT); clearTimeout(seenT); document.removeEventListener('keydown', key); document.body.classList.remove('infeed', 'tokmode'); P.audio.stop(); };
   append(4);
   if (!s.tokIntro) { s.tokIntro = 1; P.save(); P.sheet(`<div class="chest open">${P.art('wave', 150)}<h2>Lướt như TikTok</h2><div class="howto"><div>👆 <b>Vuốt lên</b>: clip tiếp theo</div><div>👉 Nghe xong thì <b>chọn đáp án</b></div><div>❤️ <b>Chạm 2 lần</b>: thích, xem lại ở tab Đã thích</div><div>🔥 <b>Đúng 8 câu liền</b>: FEVER x3 xu</div><div><b>CC</b> ở góc trên: bật / tắt phụ đề</div></div><button class="btn pri wide" data-close>Lướt thôi ▶</button></div>`, { cls: 'center' }); }
+  else M().restReward();
 };
 P.route(/^\/tok(?:\/(fy|on|tim))?$/, (view, tab) => T.run(view, tab || 'fy'));
 })();

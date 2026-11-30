@@ -4,14 +4,7 @@
 (() => {
 const CLOUD = (window.PLAY_CONFIG || {}).TTS_URL || 'https://tts.2die429.com';
 const norm = t => String(t).replace(/\s+/g, ' ').trim();
-const cyrb53 = (s, seed = 0) => {
-  let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
-  for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
-  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-  return 4294967296 * (2097151 & h2) + (h1 >>> 0);
-};
-const url = (role, text) => `${CLOUD}/a/v2/${cyrb53(role + '|' + norm(text)).toString(16).padStart(14, '0')}.mp3`;
+const url = (role, text) => `${CLOUD}/a/v2/${P.cyrb53(role + '|' + norm(text)).toString(16).padStart(14, '0')}.mp3`;
 const NOFILE = new Set();
 /* File giọng tải sẵn giữ trong bộ nhớ (blob): tới lượt đọc là phát ngay, không chờ mạng. Giữ tối đa 80 câu gần nhất. */
 const BLOB = new Map(), PEND = new Map();

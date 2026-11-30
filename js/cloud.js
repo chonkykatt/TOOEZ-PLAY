@@ -29,7 +29,7 @@ const rpc = async (fn, args) => { const c = await CL.client(); if (!c) return nu
 /* ---------- ⭐ gửi lên theo lô ---------- */
 const MODE = () => { const h = location.hash; return /^#\/tok/.test(h) ? 'tok' : /^#\/ghep/.test(h) ? 'ghep' : /^#\/an/.test(h) ? 'an' : /^#\/sua/.test(h) ? 'sua' : /^#\/drama/.test(h) ? 'drama' : /^#\/(tap|tv)/.test(h) ? 'tap' : 'tok'; };
 const Q = () => { const s = S(); return s.cloudQ || (s.cloudQ = {}); };
-if (ON) { const orig = G().addXp; G().addXp = n => { M().rollLeague(); const before = S().league.xp, up = orig(n), got = S().league.xp - before; if (got > 0) { const q = Q(), m = MODE(); q[m] = Math.min(4000, (q[m] || 0) + got); } return up; }; }
+if (ON) P.on('xp', d => { if (d > 0) { const q = Q(), m = MODE(); q[m] = Math.min(4000, (q[m] || 0) + d); } });
 let flushing = false;
 CL.flush = async () => {
   if (!ON || flushing) return; const q = Q(); if (!Object.values(q).some(v => v > 0)) return;
@@ -44,7 +44,7 @@ CL.flush = async () => {
 
 /* ---------- đồng bộ tiến độ ---------- */
 let dirty = false, holdPush = false;
-if (ON) { const os = P.save; P.save = () => { os(); dirty = true; }; }
+if (ON) P.on('save', () => { dirty = true; });
 const pushLook = () => CL.user ? quiet(async () => { const s = S(); await sb.from('profiles').update({ look: { skin: s.skin, equip: s.equip } }).eq('id', CL.user.id); }) : null;
 CL.push = async () => {
   if (!ON || !dirty || holdPush || !CL.user) return; dirty = false;

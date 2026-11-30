@@ -50,8 +50,7 @@ SG.look = (upto = SG.doneCount()) => { const L = {}; Object.entries(ST().glow).f
 SG.mood = () => { const c = SG.st().conf; return c >= 70 ? 'happy' : c >= 40 ? 'idle' : c >= 20 ? 'think' : 'sad'; };
 /* ---------- ⭐ từ mọi nơi đổ vào truyện ---------- */
 // ⭐ học được ở đâu cũng đổ vào Mùa 1, và vào các truyện khác người chơi đã bắt đầu
-const add1 = G().addXp;
-G().addXp = n => { const b = S().xp, r = add1(n), d = Math.max(0, S().xp - b); SAGAS.forEach(X => { if (X === SG || X.has()) { X.st().key += d; X.tryUnlock(); } }); return r; };
+P.on('xp', d => SAGAS.forEach(X => { if (X === SG || X.has()) { X.st().key += d; X.tryUnlock(); } }));
 /* chip tiến độ dùng ở mọi màn hình: biết ngay còn bao nhiêu nữa là mở tập */
 SG.chip = () => { const pe = SG.pending(), p = SG.prog();
   if (pe) return `<a class="sagachip ready" href="#/tap/${pe}">📺 <b>Tập ${pe} đã mở</b> ▶</a>`;
