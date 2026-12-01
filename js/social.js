@@ -41,6 +41,7 @@ P.route(/^\/bxh(?:\/(\w+))?$/, async (view, tab = '') => {
   if (!CL() || !CL().on) { view.innerHTML = `${head}<div class="card center"><p><b>Bảng xếp hạng cần máy chủ.</b></p><p class="small muted">Web đang chạy chế độ một người. Chủ web bật Supabase (xem README) là có bảng xếp hạng với người thật.</p></div></div>`; return; }
   view.innerHTML = `${head}<div class="card center muted">Đang tải...</div></div>`;
   const [d, hard] = await Promise.all([CL().top(tab), tab ? Promise.resolve([]) : CL().hardest()]);
+  if (hard && hard.length && P.loadBank && !P.hasBank()) await P.loadBank();
   if (!view.isConnected || !location.hash.startsWith('#/bxh')) return;
   const rows = d ? d.rows : [], meIn = rows.some(x => x.me), me = d && d.me;
   const hq = (hard || []).map(h => { const q = P.tok && P.tok.build(h.qkey); if (!q) return ''; const txt = q.ask && q.ask.length > 12 ? q.ask : (q.sub || q.w || q.said || q.q || q.ask || '');

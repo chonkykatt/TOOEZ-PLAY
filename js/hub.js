@@ -4,8 +4,6 @@
 const { $, $$, esc } = P;
 const S = () => P.S(), G = () => P.game, M = () => P.meta, D = () => P.deck, ST = () => window.STORY;
 const untilMidnight = () => { const d = new Date(); d.setHours(24, 0, 0, 0); const m = Math.round((d - Date.now()) / 60000); return m >= 60 ? `${Math.floor(m / 60)} giờ ${m % 60} phút` : `${m} phút`; };
-const story = () => { const s = S().story, eps = ST().eps, done = Object.keys(s.done).length, n = Math.min(done + 1, eps.length), prev = s.done[n - 1];
-  const finished = done >= eps.length; return { n, ep: eps[n - 1], prev, finished, open: !finished && (n === 1 || (prev && prev.day < P.day())) }; };
 
 /* ---------- heo đất ---------- */
 const pigSheet = () => {

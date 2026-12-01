@@ -15,28 +15,34 @@ const scripts = [...src.matchAll(/<script src="([^"]+)"><\/script>\n?/g)].map(m 
 const styles = [...src.matchAll(/<link rel="stylesheet" href="([^"]+)">\n?/g)].map(m => m[1]);
 const hash = s => crypto.createHash('sha256').update(s).digest('hex').slice(0, 10);
 
-// JS tách 2 gói: data (ngân hàng câu, truyện... ít đổi, nặng) và app (code, hay đổi).
-// Sửa code thì người dùng chỉ tải lại gói app nhỏ, gói data vẫn dùng bản đã lưu trên máy.
-// Mỗi file bọc trong hàm riêng (không đụng biến của nhau), nối theo đúng thứ tự trong src.html. Gói data chạy trước gói app.
+// JS tách 3 gói: story (truyện + quảng cáo, nhẹ, cần ngay ở trang chủ), app (code, hay đổi), và bank (ngân hàng câu 700KB+, tải ngầm sau khi mở trang).
+// Sửa code thì người dùng chỉ tải lại gói app nhỏ, gói bank/story vẫn dùng bản đã lưu trên máy.
+// Mỗi file bọc trong hàm riêng (không đụng biến của nhau), nối theo đúng thứ tự trong src.html.
 const pack = list => list.map(f => `/* ${clean(f)} */\n;(function(){\n${fs.readFileSync(path.join(ROOT, clean(f)), 'utf8')}\n})();\n`).join('');
 const isData = f => clean(f).startsWith('data/');
-let js = pack(scripts.filter(f => !isData(f))), data = pack(scripts.filter(isData));
+const EAGER = new Set(['data/story.js', 'data/story_tv.js', 'data/ads.js']);
+let js = pack(scripts.filter(f => !isData(f)));
+let story = pack(scripts.filter(f => EAGER.has(clean(f))));
+let bank = pack(scripts.filter(f => isData(f) && !EAGER.has(clean(f))));
 // CSS: font + app, đường dẫn ../fonts giữ nguyên vì dist/ cùng cấp với css/
 let css = styles.map(f => fs.readFileSync(path.join(ROOT, clean(f)), 'utf8')).join('\n');
 if (esbuild) {
-  js = (await esbuild.transform(js, { minify: true, target: 'es2020', legalComments: 'none' })).code;
-  data = (await esbuild.transform(data, { minify: true, target: 'es2020', legalComments: 'none' })).code;
-  css = (await esbuild.transform(css, { loader: 'css', minify: true, target: ['chrome90', 'safari14'] })).code;
+  const jopt = { minify: true, target: 'es2020', charset: 'utf8', legalComments: 'none' };
+  js = (await esbuild.transform(js, jopt)).code;
+  story = (await esbuild.transform(story, jopt)).code;
+  bank = (await esbuild.transform(bank, jopt)).code;
+  css = (await esbuild.transform(css, { loader: 'css', minify: true, charset: 'utf8', target: ['chrome90', 'safari14'] })).code;
 }
 const DIST = path.join(ROOT, 'dist'); fs.rmSync(DIST, { recursive: true, force: true }); fs.mkdirSync(DIST);
-const jsName = `app.${hash(js)}.js`, dataName = `data.${hash(data)}.js`, cssName = `app.${hash(css)}.css`;
-fs.writeFileSync(path.join(DIST, jsName), js); fs.writeFileSync(path.join(DIST, dataName), data); fs.writeFileSync(path.join(DIST, cssName), css);
+const jsName = `app.${hash(js)}.js`, storyName = `story.${hash(story)}.js`, bankName = `bank.${hash(bank)}.js`, cssName = `app.${hash(css)}.css`;
+fs.writeFileSync(path.join(DIST, jsName), js); fs.writeFileSync(path.join(DIST, storyName), story); fs.writeFileSync(path.join(DIST, bankName), bank); fs.writeFileSync(path.join(DIST, cssName), css);
 // tải trước 3 font dùng nhiều nhất (chữ tiêu đề + chữ thường, tiếng Việt)
 const PRE = ['baloo-2-vietnamese-800-normal.woff2', 'baloo-2-latin-800-normal.woff2', 'be-vietnam-pro-vietnamese-400-normal.woff2'].filter(f => fs.existsSync(path.join(ROOT, 'fonts', f)))
   .map(f => `<link rel="preload" href="fonts/${f}" as="font" type="font/woff2" crossorigin>`).join('\n');
 let html = src.replace(/<link rel="stylesheet" href="[^"]+">\n?/g, '').replace(/<script src="[^"]+"><\/script>\n?/g, '');
-html = html.replace('</head>', `${PRE}\n<link rel="stylesheet" href="dist/${cssName}">\n</head>`).replace('</head>', `<script src="dist/${dataName}" defer></script>\n<script src="dist/${jsName}" defer></script>\n</head>`);
+html = html.replace('<html lang="vi" data-theme="light">', `<html lang="vi" data-theme="light" data-bank="dist/${bankName}">`);
+html = html.replace('</head>', `${PRE}\n<link rel="stylesheet" href="dist/${cssName}">\n<script src="dist/${storyName}" defer></script>\n<script src="dist/${jsName}" defer></script>\n</head>`);
 html = html.replace('<!doctype html>', '<!doctype html>\n<!-- File này do tools/build.mjs tạo ra từ src.html. Đừng sửa tay: sửa src.html rồi chạy lại build. -->');
 fs.writeFileSync(path.join(ROOT, 'index.html'), html);
 const kb = s => (Buffer.byteLength(s) / 1024).toFixed(0) + ' KB';
-console.log(`✓ ${scripts.length} file JS → dist/${dataName} (${kb(data)}) + dist/${jsName} (${kb(js)}), ${styles.length} file CSS → dist/${cssName} (${kb(css)})`);
+console.log(`✓ ${scripts.length} file JS → dist/${storyName} (${kb(story)}) + dist/${jsName} (${kb(js)}) + ngầm dist/${bankName} (${kb(bank)}), CSS → dist/${cssName} (${kb(css)})`);

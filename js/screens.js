@@ -4,17 +4,6 @@
 const { $, $$, esc } = P;
 const S = () => P.S(), G = () => P.game, D = () => P.deck, ST = () => window.STORY;
 
-/* ================= truyện: tập nào đang mở ================= */
-const story = () => {
-  const s = S().story, eps = ST().eps, done = Object.keys(s.done).length, n = Math.min(done + 1, eps.length);
-  const prev = s.done[n - 1], today = P.day();
-  const finished = done >= eps.length;
-  const open = !finished && (n === 1 || (prev && prev.day < today));
-  return { n, ep: eps[n - 1], prev, open, finished, done };
-};
-const untilMidnight = () => { const d = new Date(); d.setHours(24, 0, 0, 0); const m = Math.round((d - Date.now()) / 60000); return m >= 60 ? `${Math.floor(m / 60)} giờ ${m % 60} phút` : `${m} phút`; };
-const deckName = k => { const T = D().TYPES[k] || {}; return `${T.icon || ''} ${T.name || k}`; };
-
 /* ================= Lướt ================= */
 P.route(/^\/luot$/, view => {
   const s = S(), first = !s.onboard && !Object.keys(s.cards).length;
@@ -119,11 +108,8 @@ P.route(/^\/bst(?:\/(\w+))?$/, (view, tab = 'bay') => {
     const cnt = { dong: 0, bac: 0, vang: 0 }; words.forEach(([, c]) => cnt[tier(c.b)]++);
     const list = words.sort((a, b) => b[1].b - a[1].b).slice(0, 60).map(([k, c]) => { const w = window.CARDS.VOC.find(x => x.id === k.split('|')[1]); return w ? `<span class="wchip ${tier(c.b)}">${esc(w.w)}</span>` : ''; }).join('');
     body = `<p class="small muted">Ôn đúng hạn thì thẻ lên hạng: đồng → bạc → vàng. Thẻ vàng là từ bạn đã nhớ chắc.</p><div class="chips"><span class="chip dong">🥉 ${cnt.dong}</span><span class="chip bac">🥈 ${cnt.bac}</span><span class="chip vang">🥇 ${cnt.vang}</span></div><div class="words">${list || '<p class="muted">Chưa có thẻ từ nào. Lướt thẻ để bắt đầu!</p>'}</div>`; }
-  if (tab === 'do') body = `<div class="closet"><div class="hero-cat">${G().cat(140)}</div></div><div class="items">${G().ITEMS.map(it => { const own = s.items.includes(it.id), on = s.equip[it.slot] === it.id;
-    return `<button class="item ${own ? '' : 'locked'} ${on ? 'on' : ''}" data-it="${it.id}" ${own ? '' : 'disabled'}><div>${own ? G().cat(54, { [it.slot]: it.id }) : '❔'}</div><small>${own ? esc(it.name) : 'Chưa mở'}</small></button>`; }).join('')}</div><p class="small muted">Đồ rơi ngẫu nhiên từ rương. Bấm để mặc / cởi.</p>`;
   if (tab === 'rate') body = `<p>Rương xuất hiện sau mỗi 7-12 câu đúng (ngẫu nhiên). Tỉ lệ bên trong:</p><table class="tbl">${G().RATES.map(([, w, n]) => `<tr><td>${esc(n)}</td><td>${w}%</td></tr>`).join('')}</table><p class="small muted">Câu vàng (x3 điểm): 1/12 câu đúng. Vòng quay: ${P.meta.WHEEL.map(w => `${esc(w.l)} ${w.w}%`).join(' - ')}. Rương bí ẩn ở Cửa hàng: ${P.meta.CHEST_RATES.map(([n, w]) => `${esc(n)} ${w}%`).join(' - ')}. Không bán gì, không nạp tiền. Mọi phần thưởng chỉ đến từ câu trả lời đúng.</p>`;
   view.innerHTML = `<div class="page"><a class="back" href="#/">← Về nhà</a><h1>Bộ sưu tập</h1><div class="tabs">${tabs.map(([k, n]) => `<a class="${k === tab ? 'on' : ''}" href="#/bst/${k}">${n}</a>`).join('')}</div>${body}</div>`;
-  $$('[data-it]', view).forEach(b => b.onclick = () => { const it = G().ITEMS.find(x => x.id === b.dataset.it); if (s.equip[it.slot] === it.id) delete s.equip[it.slot]; else s.equip[it.slot] = it.id; P.save(); P.render(); });
 });
 
 /* ================= Tổng kết (kiểu Spotify Wrapped) ================= */
@@ -189,6 +175,6 @@ P.route(/^\/toi$/, view => {
   };
   $('#exp', view).onclick = async () => { const c = P.exportCode(); try { await navigator.clipboard.writeText(c); P.toast('Đã chép mã tiến độ'); } catch (e) { prompt('Chép mã này:', c); } };
   $('#imp', view).onclick = () => { const c = prompt('Dán mã tiến độ:'); if (!c) return; try { P.importCode(c); P.toast('Đã nhập tiến độ!'); P.go('#/'); } catch (e) { P.toast('Mã không đúng'); } };
-  $('#rst', view).onclick = () => { if (confirm(P.cloud && P.cloud.on && P.cloud.user ? 'Xóa hết tiến độ, cả bản lưu trên mây? Không lấy lại được.' : 'Xóa hết tiến độ trên máy này? Không lấy lại được.')) { P.reset(); P.go('#/'); } };
+  $('#rst', view).onclick = async () => { if (confirm(P.cloud && P.cloud.on && P.cloud.user ? 'Xóa hết tiến độ, cả bản lưu trên mây? Không lấy lại được.' : 'Xóa hết tiến độ trên máy này? Không lấy lại được.')) { await P.reset(); P.go('#/'); } };
 });
 })();

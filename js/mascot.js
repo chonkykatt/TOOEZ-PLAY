@@ -86,7 +86,7 @@ G.cat = (size = 120, equip = S().equip, mood = 'happy', skin = S().skin) => {
     <path class="ct-mask" d="M25 56q0-9 10-9h38q10 0 10 9v10q0 16-29 16T25 66z"/><path class="ct-glare" d="M31 55q2-4 6-5"/>
     <g class="ct-eyes">${EYES[m]}</g>
     <g class="ct-glasses"><circle cx="40" cy="61" r="10.5"/><circle cx="68" cy="61" r="10.5"/><path d="M50.5 60h7M29.5 60h-4M78.5 60h4"/></g>
-    ${EYEW[e.eyes] || ''}${MOUTH[m]}
+    ${EYEW[e.eyes] || ''}<g class="ct-mouthw">${MOUTH[m]}</g>
     ${NECK[e.neck] || ''}
     <g class="ct-book"><path d="M17 83l15-3 14 5v18l-14-4-15 3z"/><path class="ct-bookline" d="M32 80v19"/><circle class="ct-bookpaw" cx="40" cy="93" r="2.6"/></g>
     <circle class="ct-fur" cx="21" cy="94" r="6"/>
@@ -95,6 +95,14 @@ G.cat = (size = 120, equip = S().equip, mood = 'happy', skin = S().skin) => {
     ${HAT[e.hat] || ''}
     <g class="ct-spark"><path d="M8 34l7 6M4 46l9 1"/></g>
   </g></svg>`;
+};
+/* đổi biểu cảm tại chỗ trên SVG đang có, không vẽ lại cả nhân vật (chống nhấp nháy trên điện thoại) */
+G.setCatMood = (svg, mood = 'happy') => {
+  const m = EYES[mood] ? mood : 'happy';
+  svg.setAttribute('class', 'cat xi-' + m);
+  const ey = svg.querySelector('.ct-eyes'), mo = svg.querySelector('.ct-mouthw');
+  if (ey) ey.innerHTML = EYES[m];
+  if (mo) mo.innerHTML = MOUTH[m];
 };
 /* ảnh vẽ tay: main (ôm sổ), peek (ló đầu), love (ôm tim), wave (vẫy tay) */
 P.art = (pose = 'main', size = 140, cls = '') => `<img class="art ${cls}" src="img/mascot/${pose}.webp" width="${size}" height="${size}" alt="" draggable="false">`;

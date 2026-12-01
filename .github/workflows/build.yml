@@ -4,7 +4,7 @@ name: Gói web
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
     paths: ['js/**', 'css/**', 'data/**', 'src.html', 'fonts/**', 'tools/build.mjs', '.github/workflows/build.yml']
   workflow_dispatch:
 

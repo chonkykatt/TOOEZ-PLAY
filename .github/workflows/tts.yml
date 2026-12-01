@@ -6,7 +6,10 @@ name: Giọng đọc
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
+    paths: ['data/**', 'tools/tts/**', '.github/workflows/tts.yml']
+  pull_request:
+    branches: [main, dev]
     paths: ['data/**', 'tools/tts/**', '.github/workflows/tts.yml']
   workflow_dispatch:
 

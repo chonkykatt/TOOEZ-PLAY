@@ -15,18 +15,21 @@ const load = () => loading || (loading = new Promise((res, rej) => {
   if (window.supabase) return res(); const s = document.createElement('script'); s.src = 'js/vendor/supabase.js'; s.onload = res; s.onerror = () => { loading = null; rej(new Error('Không tải được thư viện')); }; document.head.appendChild(s);
 }).then(() => (sb = sb || window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'tooezplay.auth', detectSessionInUrl: false } }))));
 const quiet = async (fn, fb = null) => { try { return await fn(); } catch (e) { console.warn('[cloud]', e && e.message); return fb; } };
+const hasSaved = () => { try { return !!localStorage.getItem('tooezplay.auth'); } catch (e) { return false; } };
 CL.client = () => ON ? quiet(load) : Promise.resolve(null);
-CL.session = async () => { const c = await CL.client(); if (!c) return null; const { data } = await c.auth.getSession(); CL.user = data && data.session ? data.session.user : null; return CL.user; };
+// chưa có phiên lưu trên máy thì không tải thư viện supabase.js (216KB) lúc mới vào trang
+CL.session = async () => { if (!CL.user && !sb && !hasSaved()) return null; const c = await CL.client(); if (!c) return null; const { data } = await c.auth.getSession(); CL.user = data && data.session ? data.session.user : null; return CL.user; };
 CL.isGuest = () => !!(CL.user && (CL.user.is_anonymous || !CL.user.email));
 // tạo tài khoản ẩn danh khi cần (không hỏi gì)
 CL.ensure = async () => { if (!ON) return null; const u = await CL.session(); if (u) return u;
-  const { data, error } = await sb.auth.signInAnonymously(); if (error) { console.warn('[cloud]', error.message); return null; } CL.user = data.user; await pushLook(); return data.user; };
+  const c = await CL.client(); if (!c) return null;
+  const { data, error } = await c.auth.signInAnonymously(); if (error) { console.warn('[cloud]', error.message); return null; } CL.user = data.user; await pushLook(); return data.user; };
 const rpc = async (fn, args) => { const c = await CL.client(); if (!c) return null; const { data, error } = await c.rpc(fn, args); if (error) throw error; return data; };
 
 /* ---------- ⭐ gửi lên theo lô ---------- */
-const MODE = () => { const h = location.hash; return /^#\/tok/.test(h) ? 'tok' : /^#\/ghep/.test(h) ? 'ghep' : /^#\/an/.test(h) ? 'an' : /^#\/sua/.test(h) ? 'sua' : /^#\/drama/.test(h) ? 'drama' : /^#\/tap/.test(h) ? 'tap' : 'tok'; };
+const MODE = () => { const h = location.hash; return /^#\/tok/.test(h) ? 'tok' : /^#\/ghep/.test(h) ? 'ghep' : /^#\/an/.test(h) ? 'an' : /^#\/sua/.test(h) ? 'sua' : /^#\/drama/.test(h) ? 'drama' : /^#\/(tap|tv)/.test(h) ? 'tap' : 'tok'; };
 const Q = () => { const s = S(); return s.cloudQ || (s.cloudQ = {}); };
-if (ON) { const orig = G().addXp; G().addXp = n => { const before = S().league.xp, up = orig(n), got = S().league.xp - before; if (got > 0) { const q = Q(), m = MODE(); q[m] = Math.min(4000, (q[m] || 0) + got); } return up; }; }
+if (ON) P.on('xp', d => { if (d > 0) { const q = Q(), m = MODE(); q[m] = Math.min(4000, (q[m] || 0) + d); } });
 let flushing = false;
 CL.flush = async () => {
   if (!ON || flushing) return; const q = Q(); if (!Object.values(q).some(v => v > 0)) return;
@@ -41,7 +44,7 @@ CL.flush = async () => {
 
 /* ---------- đồng bộ tiến độ ---------- */
 let dirty = false, holdPush = false;
-if (ON) { const os = P.save; P.save = () => { os(); dirty = true; }; }
+if (ON) P.on('save', () => { dirty = true; });
 const pushLook = () => CL.user ? quiet(async () => { const s = S(); await sb.from('profiles').update({ look: { skin: s.skin, equip: s.equip } }).eq('id', CL.user.id); }) : null;
 CL.push = async () => {
   if (!ON || !dirty || holdPush || !CL.user) return; dirty = false;
@@ -90,6 +93,18 @@ const afterLogin = async () => {
   $('[data-cloudl]', sh.el).onclick = async () => { sh.close(); dirty = true; holdPush = false; await CL.push(); P.toast('✅ Đã lưu tiến độ máy này lên mây'); done(); };
 };
 CL.logout = async () => { if (!sb) return; await CL.push(); await sb.auth.signOut(); CL.user = null; P.toast('Đã đăng xuất. Tiến độ vẫn còn trên máy này.'); P.render(); };
+CL.reset = async () => {
+  if (!ON) return; dirty = false;
+  await quiet(async () => {
+    const u = await CL.session();
+    if (u && sb) {
+      await sb.from('progress').upsert({ user_id: u.id, data: { ...S(), cloudQ: {} }, updated_at: new Date().toISOString() });
+      await sb.auth.signOut();
+    }
+    CL.user = null;
+    try { localStorage.removeItem('tooezplay.auth'); } catch (e) {}
+  });
+};
 CL.setName = async name => { if (!(await CL.ensure())) return false; const { error } = await sb.from('profiles').update({ name }).eq('id', CL.user.id); if (error) { P.toast('Tên này không dùng được. Chỉ chữ, số, khoảng trắng (2-20 ký tự).'); return false; } return true; };
 CL.profile = () => CL.user ? quiet(async () => (await sb.from('profiles').select('name, look').eq('id', CL.user.id).maybeSingle()).data) : Promise.resolve(null);
 

@@ -50,8 +50,7 @@ SG.look = (upto = SG.doneCount()) => { const L = {}; Object.entries(ST().glow).f
 SG.mood = () => { const c = SG.st().conf; return c >= 70 ? 'happy' : c >= 40 ? 'idle' : c >= 20 ? 'think' : 'sad'; };
 /* ---------- ⭐ từ mọi nơi đổ vào truyện ---------- */
 // ⭐ học được ở đâu cũng đổ vào Mùa 1, và vào các truyện khác người chơi đã bắt đầu
-const add1 = G().addXp;
-G().addXp = n => { const b = S().xp, r = add1(n), d = Math.max(0, S().xp - b); SAGAS.forEach(X => { if (X === SG || X.has()) { X.st().key += d; X.tryUnlock(); } }); return r; };
+P.on('xp', d => SAGAS.forEach(X => { if (X === SG || X.has()) { X.st().key += d; X.tryUnlock(); } }));
 /* chip tiến độ dùng ở mọi màn hình: biết ngay còn bao nhiêu nữa là mở tập */
 SG.chip = () => { const pe = SG.pending(), p = SG.prog();
   if (pe) return `<a class="sagachip ready" href="#/tap/${pe}">📺 <b>Tập ${pe} đã mở</b> ▶</a>`;
@@ -116,7 +115,7 @@ P.route(/^\/$/, view => {
   $('[data-gift]', view).onclick = giftSheet; if (P.ttWire) P.ttWire(view);
   $('[data-pet]', view).onclick = e => { if (e.target.closest('a')) return; const c = e.currentTarget; c.classList.remove('jump'); void c.offsetWidth; c.classList.add('jump'); P.sfx('pop'); };
   const now = $('#sg-now', view); if (now && done > 1) setTimeout(() => now.scrollIntoView({ block: 'center', behavior: 'smooth' }), 250);
-  const last = s.league.last; if (last && !last.seen) P.hub.leagueResult(last);
+  const last = s.league.last; if (last && !last.seen) P.hub.leagueResult(last); else M().restReward();
 });
 const giftSheet = () => {
   const t = (ic, l, sub, hot, act) => `<button class="gtile ${hot ? 'hot' : ''}" data-a="${act}"><span>${ic}</span><b>${l}</b><small>${sub}</small>${hot ? '<i class="badge">!</i>' : ''}</button>`;
@@ -156,23 +155,29 @@ const player = (view, n, X) => {
     if (!view.isConnected || !stage.isConnected) return;   // đã rời màn truyện (sự kiện resize còn treo)
     const mh = $('.monhud', view), els = [actorsEl, mh, gk].filter(Boolean);
     if (panel.hidden) { els.forEach(e => { e.style.right = ''; e.style.bottom = ''; }); actorsEl.classList.remove('tight'); return; }
-    const sr = stage.getBoundingClientRect(), pr = panel.getBoundingClientRect(); if (!pr.width) return;
-    if (pr.left > sr.left + sr.width * 0.3) {               // máy tính: bảng nằm bên phải
-      const r = Math.max(0, sr.right - pr.left + 10); actorsEl.style.right = r + 'px'; mh.style.right = (r + 8) + 'px'; gk.style.right = (r + 12) + 'px'; actorsEl.style.bottom = '';
-    } else {                                                // điện thoại: bảng trượt từ dưới lên
-      const ov = Math.max(0, sr.bottom - pr.top); actorsEl.style.bottom = ov + 'px'; actorsEl.style.right = ''; mh.style.right = ''; gk.style.right = '';
-      actorsEl.classList.toggle('tight', pr.top - sr.top < 300);
+    // dùng offsetLeft/offsetTop thay vì getBoundingClientRect() để không bị lệch bởi hiệu ứng trượt panelin (tránh nhân vật giật 2 nhịp)
+    const pw = panel.offsetWidth, sw = stage.offsetWidth, sh = stage.offsetHeight; if (!pw || !sw) return;
+    const pLeft = panel.offsetLeft, pTop = panel.offsetTop, sLeft = stage.offsetLeft, sTop = stage.offsetTop;
+    if (pLeft > sLeft + sw * 0.3) {                        // máy tính: bảng nằm bên phải
+      const r = Math.max(0, sLeft + sw - pLeft + 10); actorsEl.style.right = r + 'px'; mh.style.right = (r + 8) + 'px'; gk.style.right = (r + 12) + 'px'; actorsEl.style.bottom = '';
+    } else {                                               // điện thoại: bảng trượt từ dưới lên
+      const ov = Math.max(0, sTop + sh - pTop); actorsEl.style.bottom = ov + 'px'; actorsEl.style.right = ''; mh.style.right = ''; gk.style.right = '';
+      if (pTop - sTop < 300) actorsEl.classList.add('tight');
     }
   };
-  new MutationObserver(() => { requestAnimationFrame(dodge); setTimeout(dodge, 450); }).observe(panel, { attributes: true, attributeFilter: ['hidden'], childList: true });
-  panel.addEventListener('animationend', dodge);
-  addEventListener('resize', () => requestAnimationFrame(dodge));
+  const mo = new MutationObserver(() => requestAnimationFrame(dodge));
+  mo.observe(panel, { attributes: true, attributeFilter: ['hidden'], childList: true });
+  const onRes = () => requestAnimationFrame(dodge);
+  addEventListener('resize', onRes);
   /* ---- diễn viên ---- */
   const actors = []; // {id, mood, el}
   const layout = () => { const slots = actors.length === 1 ? ['c'] : actors.length === 2 ? ['l', 'r'] : actors.length === 3 ? ['l', 'c', 'r'] : ['q1', 'q2', 'q3', 'q4', 'l2']; actors.forEach((a, i) => { a.el.dataset.slot = slots[i] || 'c'; }); };
-  const draw = a => { a.el.innerHTML = a.id === 'mon' ? P.mon.svg(ep.boss, 130, a.mood === 'ko' ? 'ko' : 'idle') : SC().char(a.id, a.mood, 130, a.id === LEAD ? look : undefined, CAST); };
+  const draw = a => {
+    if (a.id !== 'mon' && a.el.firstChild && SC().setMood && SC().setMood(a.el, a.id, a.mood, CAST)) return;
+    a.el.innerHTML = a.id === 'mon' ? P.mon.svg(ep.boss, 130, a.mood === 'ko' ? 'ko' : 'idle') : SC().char(a.id, a.mood, 130, a.id === LEAD ? look : undefined, CAST);
+  };
   const enter = (id, mood = 'idle') => { if (id === 'ke') { gk.hidden = false; gk.classList.add('in'); return; } if (actors.find(a => a.id === id)) return;
-    const el = document.createElement('div'); el.className = 'actor enter'; const a = { id, mood, el }; actors.push(a); draw(a); actorsEl.appendChild(el); layout(); setTimeout(() => el.classList.remove('enter'), 50); };
+    const el = document.createElement('div'); el.className = 'actor enter'; const a = { id, mood, el }; actors.push(a); draw(a); actorsEl.appendChild(el); layout(); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('enter'))); };
   const exit = id => { if (id === 'ke') { gk.hidden = true; return; } const i = actors.findIndex(a => a.id === id); if (i < 0) return; const a = actors.splice(i, 1)[0]; a.el.classList.add('leave'); setTimeout(() => a.el.remove(), 300); layout(); };
   const speak = (id, mood) => { if (id !== 'ke' && !actors.find(a => a.id === id)) enter(id, mood);
     actors.forEach(a => { a.el.classList.toggle('talk', a.id === id); a.el.classList.toggle('dim', a.id !== id && id !== 'n'); if (a.id === id && mood && a.mood !== mood) { a.mood = mood; draw(a); } });
@@ -209,16 +214,23 @@ const player = (view, n, X) => {
   const addTag = t => { const el = document.createElement('div'); el.className = 'tagstk'; el.innerHTML = `<span>${esc(t)}</span>`; tagsEl.appendChild(el); while (tagsEl.children.length > 3) tagsEl.firstChild.remove(); tagAge = 0; P.sfx('pop'); };
   const clearOverlays = (keepPhone) => { if (!keepPhone) phone.hidden = true; mail.hidden = true; if (++tagAge > 3) tagsEl.innerHTML = ''; };
   /* ---- giọng: tiếng Việt đọc bằng giọng Việt, tiếng Anh đọc bằng giọng Anh, mỗi nhân vật một cao độ ---- */
-  const VOICE = { n: { pitch: 1, rate: 1.08 }, tz: { pitch: 1.25, rate: 1.12 }, mu: { pitch: .85, rate: 1.1 }, ba: { pitch: .75, rate: .92 }, ha: { pitch: 1.05, rate: 1.05 }, li: { pitch: 1.35, rate: 1.1 }, da: { pitch: .9, rate: 1 }, ke: { pitch: 1.9, rate: 1.2 } };
+  const VOICE = {
+    n: { pitch: 1, rate: 1.08 }, tz: { pitch: 1.25, rate: 1.12 }, mu: { pitch: .85, rate: 1.1 }, ba: { pitch: .75, rate: .92 }, ha: { pitch: 1.05, rate: 1.05 }, li: { pitch: 1.35, rate: 1.1 }, da: { pitch: .9, rate: 1 }, ke: { pitch: 1.9, rate: 1.2 },
+    hk: { pitch: 1.18, rate: 1.1 }, bb: { pitch: 1.35, rate: 1.1 }, nh: { pitch: .88, rate: .98 }, mx: { pitch: .85, rate: 1.06 }, op: { pitch: .78, rate: .95 }, mo: { pitch: 1.28, rate: 1.12 },
+  };
   const voiceOn = () => S().settings.narr !== 0;
+  let lastSpeak = null;
   const roleOf = name => { const c = Object.values(CAST).find(x => x.name === name); return (c && c.role) || 'W'; };  // tin nhắn của nhân vật có tên trong truyện thì đọc bằng giọng của nhân vật đó
-  const readMsg = (msg, name) => { if (!voiceOn()) return; const en = msg.includes(' ~ ') ? msg.split(' ~ ') : null; if (en) P.audio.say(en[0], name ? roleOf(name) : 'W'); else P.audio.vi(msg, VOICE.n); };
+  const readMsg = (msg, name) => { const en = msg.includes(' ~ ') ? msg.split(' ~ ') : null; lastSpeak = () => en ? P.audio.say(en[0], name ? roleOf(name) : 'W') : P.audio.vi(msg, VOICE.n); if (voiceOn()) lastSpeak(); };
   /* ---- chạy 1 nhịp ---- */
   const say = async (who, text, mood) => {
     const en = text.includes(' ~ ') ? text.split(' ~ ') : null, c = CAST[who];
     if (who === 'n') { whoEl.hidden = true; box.classList.add('narr'); actors.forEach(a => a.el.classList.remove('talk', 'dim')); }
     else { box.classList.remove('narr'); whoEl.hidden = false; whoEl.textContent = c ? c.name : who; whoEl.className = 'who w-' + who; speak(who, mood); }
-    viEl.hidden = !en; st.voiceP = null; if (en) { viEl.textContent = en[1]; if (voiceOn()) st.voiceP = P.audio.say(en[0], (c && c.role) || 'M'); } else if (voiceOn()) st.voiceP = P.audio.vi(text, VOICE[who] || VOICE.n);
+    viEl.hidden = !en; st.voiceP = null;
+    lastSpeak = () => en ? P.audio.say(en[0], (c && c.role) || 'M') : P.audio.vi(text, VOICE[who] || VOICE.n);
+    if (en) viEl.textContent = en[1];
+    if (voiceOn()) st.voiceP = lastSpeak();
     box.classList.toggle('en', !!en); await type(lineEl, en ? en[0] : text);
   };
   const beat = async b => {
@@ -258,6 +270,7 @@ const player = (view, n, X) => {
   const warmHead = (list, k = 2) => (list || []).slice(0, k).forEach(warmBeat);
   /* ---- thử thách học ---- */
   const challenge = async q => {
+    if (!q.items && P.loadBank && !P.hasBank()) await P.loadBank();
     const n0 = q.items ? q.items.length : q.n, per = X.per(q.k), used = new Set();
     warmHead(q.win); warmHead(q.lose); if (ep.c) { warmHead(ep.c.A && ep.c.A.o); warmHead(ep.c.B && ep.c.B.o); }
     if (q.items && voiceOn()) q.items.forEach(it => { if (it.say) P.audio.warm(it.r || 'W', it.say); if (it.lines) P.audio.prefetch(it.lines); });
@@ -282,7 +295,7 @@ const player = (view, n, X) => {
           if (panel.dataset.lock) return; panel.dataset.lock = 1; P.audio.stop(); const j = +bt.dataset.o, ok = j === qq.a;
           if (qq.key) P.deck.grade(qq.key, ok ? 'ok' : 'bad'); G().log(qq.t, ok, Date.now() - t0); G().addXp(ok ? G().star(qq.t, ok, Date.now() - t0, qq) : 0);
           $$('[data-o]', panel).forEach(x => { const k = +x.dataset.o; x.disabled = true; if (k === qq.a) x.classList.add('right'); else if (k === j) x.classList.add('wrong'); if (qq.opts[k].why) x.insertAdjacentHTML('beforeend', `<em>${esc(qq.opts[k].why)}</em>`); });
-          const tz = actors.find(a => a.id === LEAD); if (tz) { tz.mood = ok ? 'happy' : 'sad'; draw(tz); tz.el.classList.remove('hopa'); void tz.el.offsetWidth; tz.el.classList.add('hopa'); }
+          const tz = actors.find(a => a.id === LEAD); if (tz) { tz.mood = ok ? 'happy' : 'sad'; draw(tz); tz.el.classList.remove('hopa'); void tz.el.offsetWidth; tz.el.classList.add('hopa'); setTimeout(() => tz.el.classList.remove('hopa'), 520); }
           if (ok) { if (!replay) statFx('score', per); else floatTxt('✓', 'up'); P.sfx('ok'); P.buzz(15); fx('rain', P.pick(['⭐', '✨', '💯']));
             if (mon) { monHp--; const ma = actors.find(a => a.id === 'mon'); if (ma) { ma.el.classList.remove('hit'); void ma.el.offsetWidth; ma.el.classList.add('hit'); } const mh = $('.monhud', view); mh.querySelector('i').style.width = (monHp / n0 * 100) + '%'; mh.querySelector('span').textContent = `${monHp}/${n0}`; P.sfx('crit'); }
             $('.ar-res', panel).innerHTML = `<div class="okline">✓ ${P.pick([X.leadName + ' làm được!', 'Chuẩn!', 'Đỉnh!', 'Né bẫy ngon!'])}</div>`; setTimeout(() => resolve(true), 1000); }
@@ -352,10 +365,12 @@ const player = (view, n, X) => {
     if (X.endWire) X.endWire(panel);
   };
   /* ---- chạy cả tập ---- */
-  const leave = () => { st.dead = true; if (waiter) waiter(); };
+  const leave = () => { st.dead = true; P.audio.onUnblock = null; if (waiter) waiter(); };
   $('[data-x]', view).onclick = () => { leave(); P.go(X.home); };
-  $('[data-voice]', view).onclick = e => { const s2 = S(); s2.settings.narr = s2.settings.narr === 0 ? 1 : 0; P.save(); e.currentTarget.textContent = s2.settings.narr ? '🔊' : '🔇'; if (!s2.settings.narr) P.audio.stop(); else if (!P.audio.hasVi()) P.toast('Máy này chưa có giọng tiếng Việt, chỉ đọc câu tiếng Anh', 2600); };
-  P.leave = () => { leave(); document.removeEventListener('keydown', key); document.body.classList.remove('infeed', 'vnmode'); P.audio.stop(); };
+  $('[data-voice]', view).onclick = e => { const s2 = S(); s2.settings.narr = s2.settings.narr === 0 ? 1 : 0; P.save(); e.currentTarget.textContent = s2.settings.narr ? '🔊' : '🔇'; if (!s2.settings.narr) P.audio.stop(); else { P.toast('🔊 Đã bật giọng đọc', 1400); if (lastSpeak) lastSpeak(); } };
+  // nếu vào thẳng tập truyện lúc trình duyệt chặn tự phát âm thanh: chạm bất kỳ đâu để mở khóa thì đọc bù luôn câu hiện tại
+  P.audio.onUnblock = () => { if (!st.dead && voiceOn() && panel.hidden && lastSpeak && !typing) setTimeout(() => { if (!st.dead && voiceOn() && panel.hidden && lastSpeak) lastSpeak(); }, 40); };
+  P.leave = () => { leave(); mo.disconnect(); removeEventListener('resize', onRes); document.removeEventListener('keydown', key); document.body.classList.remove('infeed', 'vnmode'); P.audio.stop(); };
   /* ---- lưu chỗ đang xem: thoát giữa chừng thì lần sau xem tiếp ---- */
   const RES = () => g.resume || (g.resume = {});
   const mark = (stage, i = 0) => { RES()[n] = { stage, i, score: st.score, conf: st.conf, stats: { ...st.stats }, ok: st.ok, of: st.of, at: Date.now() }; P.save(); };
@@ -368,7 +383,7 @@ const player = (view, n, X) => {
     if (b[0] === '+') enter(b.slice(1)); else if (b[0] === '-') exit(b.slice(1));
     else if (b[0] === '@') { const [bg, t] = b.slice(1).split(':'); $('.bgwrap', view).innerHTML = SC().bg(bg, t || 'day'); } };
   const main = async res => {
-    { const b0 = ep.b || [], i0 = res && res.stage === 'b' ? res.i : 0; b0.slice(i0, i0 + 3).forEach(warmBeat); }
+    { if (!res && voiceOn()) P.audio.warmVi(`📺 TẬP ${n}: ${ep.t.toUpperCase()}`); const b0 = ep.b || [], i0 = res && res.stage === 'b' ? res.i : 0; b0.slice(i0, i0 + 3).forEach(warmBeat); }
     await wait(350);
     if (res) { Object.assign(st, { score: res.score, conf: res.conf, ok: res.ok || 0, of: res.of || 0 }); if (res.stats) st.stats = { ...res.stats }; hud(); }
     else { await say('n', `📺 TẬP ${n}: ${ep.t.toUpperCase()}`); await tapVoice(1800); }

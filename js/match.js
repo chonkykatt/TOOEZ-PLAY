@@ -58,7 +58,7 @@ P.route(/^\/ghep$/, view => {
   const drawLikers = () => { const L = likers(), b = $('[data-lk]', view); b.hidden = !L.length; b.innerHTML = `<span class="lk-av">${L.slice(0, 5).map(() => '<i></i>').join('')}</span><b>💘 ${L.length} người đang thích bạn</b><em>Ghép ngay ▶</em>`; };
   const newRound = (key) => {
     roundN++; let rr = null;
-    if (!key && roundN % 4 === 0) { const L = likers(); if (L.length) { key = P.pick(L); P.toast('💘 Một người đang thích bạn vừa xuất hiện!', 1400); } }
+    if (!key && roundN % 4 === 0) { const L = likers().filter(x => !r || x !== r.key); if (L.length) { key = P.pick(L); P.toast('💘 Một người đang thích bạn vừa xuất hiện!', 1400); } }
     for (let k = 0; k < 8 && !rr; k++) rr = round(k ? null : key);
     r = rr; i = 0; busy = false; sup = false; r.gold = Math.random() < 1 / 8 ? Math.floor(Math.random() * r.cands.length) : -1;
     tgt.innerHTML = `<small>${esc(r.ask)}</small><b class="${r.t === 'p2x' ? 'q' : ''}">${esc(r.target)}</b>${r.sub ? `<em>${esc(r.sub)}</em>` : ''}${r.lines ? '<button class="play sm" data-rep>🔊</button>' : ''}`;
