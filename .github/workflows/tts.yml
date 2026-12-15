@@ -23,7 +23,7 @@ concurrency:
 jobs:
   tts:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -36,3 +36,10 @@ jobs:
           TTS_CI_TOKEN: ${{ secrets.TTS_CI_TOKEN }}
           TTS_PARALLEL: 4
         run: node tools/tts/generate.mjs tools/tts/lines.json
+      # Web TOEIC Phản Xạ (12 ngày, Part 2 gián tiếp) dùng chung kho giọng. Danh sách câu do tools/tts_lines.mjs của web đó tạo ra.
+      - name: Giọng cho web TOEIC Phản Xạ
+        if: success() || failure()
+        env:
+          TTS_CI_TOKEN: ${{ secrets.TTS_CI_TOKEN }}
+          TTS_PARALLEL: 6
+        run: node tools/tts/generate.mjs tools/tts/phanxa_lines.json
